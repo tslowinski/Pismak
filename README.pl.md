@@ -27,7 +27,7 @@ W **Skany → Tekst ciągły** dodaj zdjęcia JPG, PNG lub wielostronicowy PDF b
 
 ## Uruchomienie lokalne
 
-Wersja 0.9.0 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.10.0 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv

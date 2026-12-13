@@ -2,8 +2,10 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
-## Unreleased
+## 0.10.0 · 2026-12-13
 
+- Scan review and corrections, A5 printing and A4 grids with up to 192 cells.
+- Font creation from plain handwriting without a QR code and an app version in the footer.
 - Multi-page handwriting import, six OCR languages, grid removal, perspective correction, line editing and up to five variants per character.
 - Adjustable smoothing, kerning for accented letters and FontTools 4.69.1 with bounded WOFF2 verification.
 

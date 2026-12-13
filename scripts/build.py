@@ -53,9 +53,11 @@ catalog = {
     )
 }
 (out / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False))
+version = json.loads(Path("package.json").read_text())["version"]
 for lang, name in (("pl", "index"), ("en", "en")):
     text = Path("static/index.html").read_text().replace('lang="pl"', f'lang="{lang}"')
     labels = json.loads(Path("locales", lang + ".json").read_text())
+    labels["appVersion"] = version
     (out / (name + ".html")).write_text(
         re.sub(r"{{(\w+)}}", lambda m, labels=labels: labels[m[1]], text)
     )

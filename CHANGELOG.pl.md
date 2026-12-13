@@ -2,8 +2,10 @@
 
 [English](CHANGELOG.md) · **Polski**
 
-## W przygotowaniu
+## 0.10.0 · 2026-12-13
 
+- Podgląd i korekta skanów, druk A5 oraz układy A4 do 192 pól.
+- Tworzenie fontu ze zwykłej kartki bez kodu QR i numer wersji aplikacji w stopce.
 - Import wielu stron tekstu, sześć języków OCR, filtr kratek, korekcja perspektywy, edycja wierszy i do pięciu wariantów znaku.
 - Regulacja wygładzania, kerning liter z diakrytykami i FontTools 4.69.1 z kontrolą rozmiaru WOFF2.
 

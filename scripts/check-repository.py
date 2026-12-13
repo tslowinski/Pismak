@@ -63,6 +63,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write-tree", action="store_true")
     args = parser.parse_args()
+    version = json.loads((ROOT / "package.json").read_text())["version"]
+    lock = json.loads((ROOT / "package-lock.json").read_text())
+    if not version == lock["version"] == lock["packages"][""]["version"]:
+        raise SystemExit("Package version mismatch / Niezgodne wersje pakietu")
+    for suffix in (".md", ".pl.md"):
+        log = (ROOT / ("CHANGELOG" + suffix)).read_text()
+        latest = re.search(r"^## (\d+\.\d+\.\d+) ", log, re.M)
+        if not latest or latest[1] != version or version not in (ROOT / ("README" + suffix)).read_text():
+            raise SystemExit("Update README and CHANGELOG / Zaktualizuj README i historię zmian")
     original = DOC.read_text(encoding="utf-8")
     before, block = original.split("```text\n", 1)
     _, after = block.split("```", 1)

@@ -27,7 +27,7 @@ In **Scans → Free handwriting**, add JPEGs, PNGs or multi-page PDFs without a 
 
 ## Run locally
 
-Version 0.9.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.10.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv
