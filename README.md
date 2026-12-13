@@ -18,12 +18,12 @@
 
 ## Make a font from a handwritten page
 
-In **Scans → Free handwriting**, add one JPEG, PNG or single-page PDF without a QR code. For best results, use dark ink on plain light paper, with separate left-to-right lines. Photograph the page straight on and crop away the background.
+In **Scans → Free handwriting**, add JPEGs, PNGs or multi-page PDFs without a QR code. Each batch supports up to 20 pages and 48 MB, with 32 megapixels per photo. Split dense documents into smaller batches if needed. Use left-to-right text. For automatic perspective correction, photograph a light sheet on a dark background with all four corners visible. Turn off rule removal if it erases strokes.
 
-1. Choose local Polish or English recognition (Tesseract.js) or manual transcription. OCR often misreads cursive. Check each line. Paste a transcript with matching line breaks or type just the lines you need. Each line supports up to 180 characters.
-2. Correct the text before moving the boundaries. Editing a line recalculates its cuts. Drag the blue lines to adjust them. If two rows merge, upload separate crops.
-3. Click samples to compare occurrences. Uncheck poor cuts. Confirm the table and review each glyph in the editor, especially dots, accents and joins. Replacing an existing base variant requires confirmation.
-4. The font only includes saved characters. Draw missing letters, import another page or print a sheet of missing cells. Preview and download the font.
+1. Choose local OCR in Polish, English, German, French, Spanish or Ukrainian, or transcribe manually. Each line shows the lowest word confidence reported by OCR. Check every assignment for cursive writing. Blank pages are skipped.
+2. Select a page. Merge fragments or place the cursor at the text break and select the cut height as a percentage from the top. Paste the current page transcript with matching line breaks (up to 180 characters per line). Clear lines to skip them. Drag the blue boundaries last, since editing a line recalculates its cuts.
+3. The table combines all pages. Choose up to five variants per character. Click the large sample to cycle through primary forms. Disable unwanted thumbnails. Replacing existing variants requires confirmation. Review accents, dots and joins in the editor.
+4. Draw missing letters or print missing cells. Adjust outline smoothing in the font settings and refresh the preview. Zero preserves the original contours. Automatic alternation requires OpenType `calt` support.
 
 ## Run locally
 

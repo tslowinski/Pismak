@@ -16,7 +16,7 @@ runtime.mkdir(parents=True, exist_ok=True)
 # Local OCR assets / lokalne zasoby OCR
 shutil.copy(node / "tesseract.js/dist/worker.min.js", runtime)
 shutil.copy(node / "tesseract.js-core/tesseract-core-lstm.wasm.js", runtime)
-for lang in ("pol", "eng"):
+for lang in ("pol", "eng", "deu", "fra", "spa", "ukr"):
     shutil.copy(node / f"@tesseract.js-data/{lang}/4.0.0_best_int/{lang}.traineddata.gz", runtime)
 for f in ("brotli_wasm.js", "brotli_wasm_bg.wasm"):
     shutil.copy(node / "brotli-wasm/pkg.web" / f, runtime)
@@ -82,7 +82,7 @@ for src, name in (
     )
 notices = [
     "Tesseract OCR and language models / Tesseract OCR i modele językowe "
-    "(pol, eng) · Apache-2.0 · https://github.com/tesseract-ocr/tessdata_fast",
+    "(pol, eng, deu, fra, spa, ukr) · Apache-2.0 · https://github.com/tesseract-ocr/tessdata_fast",
     Path("LICENSE").read_text(),
     "Pyodide source / źródła: https://github.com/pyodide/pyodide/tree/"
     + json.loads((node / "pyodide/package.json").read_text())["version"],

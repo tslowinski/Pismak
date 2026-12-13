@@ -6,14 +6,33 @@ async function init() {
   await codec.default();
   self.encodeBrotli = (buf) =>
     codec.compress(new Uint8Array(buf.toJs()), { quality: 6 });
-  self.decodeBrotli = (buf) => codec.decompress(new Uint8Array(buf.toJs()));
+  // Verify a complete WOFF2 payload within the output limit supplied by FontTools.
+  // Sprawdź pełny blok WOFF2 w granicach rozmiaru podanego przez FontTools.
+  self.decodeBrotli = (buf, limit) => {
+    const decoder = new codec.DecompressStream();
+    let result;
+    try {
+      result = decoder.decompress(new Uint8Array(buf.toJs()), limit);
+      if (result.code !== codec.BrotliStreamResultCode.ResultSuccess)
+        throw Error("Invalid WOFF2 size or incomplete stream");
+      return result.buf;
+    } finally {
+      result?.free();
+      decoder.free();
+    }
+  };
   py.runPython(`
 import js, sys, types, json
 brotli = types.ModuleType('brotli')
 brotli.MODE_FONT = 2
 brotli.MODE_TEXT = 1
 brotli.compress = lambda data,mode: bytes(js.encodeBrotli(data).to_py())
-brotli.decompress = lambda data: bytes(js.decodeBrotli(data).to_py())
+class FontDecoder:
+    def process(self, data, output_buffer_limit):
+        return bytes(js.decodeBrotli(data, output_buffer_limit).to_py())
+    def is_finished(self):
+        return True
+brotli.Decompressor = FontDecoder
 sys.modules['brotli'] = brotli
 `);
   py.unpackArchive(await (await fetch("/fonttools.zip")).arrayBuffer(), "zip");

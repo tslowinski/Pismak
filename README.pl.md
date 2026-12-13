@@ -18,12 +18,12 @@
 
 ## Font ze zwykłej kartki
 
-W **Skany → Tekst ciągły** dodaj zdjęcie JPG, PNG lub jednostronicowy PDF bez kodu QR. Wczytuj po jednej stronie. Najlepiej działa ciemne pismo na jasnym, gładkim papierze, w oddzielonych wierszach od lewej do prawej. Fotografuj prostopadle i przytnij tło.
+W **Skany → Tekst ciągły** dodaj zdjęcia JPG, PNG lub wielostronicowy PDF bez kodu QR. Jedna partia obejmuje do 20 stron i 48 MB, do 32 megapikseli na zdjęcie. Przy bardzo gęstych dokumentach podziel materiał na mniejsze partie. Pisz od lewej do prawej. Do korekcji perspektywy sfotografuj jasną kartkę na ciemnym tle z widocznymi czterema narożnikami. Filtr kratek i linii można wyłączyć, jeśli usuwa część pisma.
 
-1. Wybierz polski lub angielski odczyt lokalny (Tesseract.js) albo ręczną transkrypcję. Przy kursywie OCR często myli litery. Porównaj tekst z każdym wierszem. Możesz wkleić całą transkrypcję z takim samym podziałem na wiersze lub przepisać tylko wybrane linie. Limit wynosi 180 znaków na wiersz.
-2. Popraw tekst przed regulacją granic. Zmiana treści ponownie dzieli wiersz. Przesuń niebieskie linie, aby skorygować cięcia. Jeśli dwa wiersze zlały się w jeden, wczytaj osobno ich wycinki.
-3. Klikaj próbkę w tabeli, aby porównać wystąpienia. Odznacz nieudane wycięcia. Po zatwierdzeniu sprawdź każdy znak w edytorze, zwłaszcza kropki, ogonki i połączenia. Wybrane próbki zastępują podstawowy wariant po potwierdzeniu.
-4. Font obejmuje tylko zapisane znaki. Brakujące litery można dorysować, pobrać z kolejnej strony albo uzupełnić na wydruku brakujących pól. Sprawdź wynik w podglądzie i pobierz font.
+1. Wybierz lokalny odczyt po polsku, angielsku, niemiecku, francusku, hiszpańsku lub ukraińsku albo wpisz tekst ręcznie. Wynik przy wierszu dotyczy najmniej pewnego słowa według OCR. Przy kursywie sprawdź każde przypisanie. Puste strony są pomijane.
+2. Wybierz stronę. Połącz rozdzielone fragmenty lub ustaw kursor w miejscu podziału i wskaż wysokość cięcia w procentach od góry. Wklej transkrypcję bieżącej strony z zachowaniem podziału na wiersze (do 180 znaków na wiersz). Wyczyszczenie wiersza pomija go. Przeciągnij niebieskie linie na końcu, bo zmiana tekstu ponownie wyznacza granice.
+3. Tabela zbiera próbki ze wszystkich stron. Wybierz do pięciu wariantów litery, kliknij dużą próbkę, aby zmienić główną wersję, i wyłącz zbędne miniatury. Nadpisanie istniejących wariantów wymaga potwierdzenia. Popraw w edytorze zwłaszcza ogonki, kropki i połączenia.
+4. Uzupełnij brakujące znaki rysunkiem lub wydrukiem brakujących pól. W ustawieniach fontu dobierz wygładzanie konturów i odśwież podgląd. Wartość zero zachowuje oryginalne kontury. Warianty przełączają się w programach obsługujących funkcję OpenType `calt`.
 
 ## Uruchomienie lokalne
 

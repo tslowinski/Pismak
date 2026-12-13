@@ -1,10 +1,125 @@
 import { createWorker } from "tesseract.js";
 import { canvas } from "../templates/sheet";
-import { trace } from "./vector";
+import { trace, project } from "./vector";
 
 // Adaptive threshold removes slow variations in paper brightness.
 // Lokalny próg kompensuje nierównomierne oświetlenie papieru.
-function inkMask(page) {
+// Require a bright sheet on a dark background with all four edges visible.
+// Prostuj jasną kartkę wyłącznie przy widocznych krawędziach na ciemnym tle.
+function rectify(page) {
+  const { width: w, height: h } = page;
+  if (Math.min(w, h) < 200) return;
+  const ctx = page.getContext("2d", { willReadFrequently: true });
+  const d = ctx.getImageData(0, 0, w, h).data;
+  const gray = new Uint8Array(w * h);
+  for (let i = 0; i < gray.length; i++)
+    gray[i] = (d[i * 4] + 2 * d[i * 4 + 1] + d[i * 4 + 2]) >> 2;
+  const corners = [];
+  for (const [sx, sy] of [
+    [1, 1],
+    [-1, 1],
+    [-1, -1],
+    [1, -1],
+  ]) {
+    let best = Infinity,
+      point;
+    for (let j = 0; j < h * 0.32; j += 2) {
+      const y = sy === 1 ? j : h - 1 - j;
+      for (let i = 0; i < w * 0.32; i += 2) {
+        const x = sx === 1 ? i : w - 1 - i;
+        const index = y * w + x;
+        if (
+          gray[index] < 188 ||
+          gray[index + sx * 4] < 188 ||
+          gray[index + sy * 4 * w] < 188
+        )
+          continue;
+        const cost = i / w + j / h;
+        if (cost < best) {
+          point = [x, y];
+          best = cost;
+        }
+        break;
+      }
+    }
+    if (
+      !point ||
+      point[0] < 5 ||
+      point[0] > w - 6 ||
+      point[1] < 5 ||
+      point[1] > h - 6
+    )
+      return;
+    corners.push(point);
+  }
+  const sample = project(corners, gray, w);
+  for (let edge = 0; edge < 4; edge++) {
+    let valid = 0;
+    for (let i = 1; i <= 19; i++) {
+      const t = i / 20;
+      const at = (r) =>
+        [
+          () => sample(t, r),
+          () => sample(1 - r, t),
+          () => sample(t, 1 - r),
+          () => sample(r, t),
+        ][edge]();
+      if (at(0.012) - at(-0.008) > 38) valid++;
+    }
+    if (valid < 15) return;
+  }
+  const dist = (i, j) =>
+    Math.hypot(corners[i][0] - corners[j][0], corners[i][1] - corners[j][1]);
+  const width = Math.min(w, Math.round(Math.max(dist(0, 1), dist(2, 3))));
+  const height = Math.min(h, Math.round(Math.max(dist(1, 2), dist(3, 0))));
+  const out = ctx.createImageData(width, height);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const i = 4 * (y * width + x);
+      out.data[i] =
+        out.data[i + 1] =
+        out.data[i + 2] =
+          sample(0.006 + (0.988 * x) / width, 0.006 + (0.988 * y) / height);
+      out.data[i + 3] = 255;
+    }
+  page.width = width;
+  page.height = height;
+  ctx.putImageData(out, 0, 0);
+}
+
+// Suppress long notebook rules, preserving strokes that cross them.
+// Usuń długie linie zeszytu, zachowując przecinające je kreski.
+function removeRules(mask, w, h) {
+  function sweep(n, count, step, stride) {
+    const before = mask.slice();
+    for (let j = 0; j < count; j++) {
+      let start = 0;
+      for (let i = 0; i <= n; i++) {
+        if (i < n && before[j * stride + i * step]) continue;
+        if (i - start > n * 0.32) {
+          for (let k = start; k < i; k++) {
+            const index = j * stride + k * step;
+            let a = j,
+              b = j;
+            while (a > 0 && j - a < 8 && before[index - (j - a + 1) * stride])
+              a--;
+            while (
+              b < count - 1 &&
+              b - j < 8 &&
+              before[index + (b - j + 1) * stride]
+            )
+              b++;
+            if (b - a < Math.max(3, Math.round(n / 300))) mask[index] = 0;
+          }
+        }
+        start = i + 1;
+      }
+    }
+  }
+  sweep(w, h, 1, w);
+  sweep(h, w, w, 1);
+}
+function inkMask(page, clean) {
   const { width: w, height: h } = page,
     ctx = page.getContext("2d", { willReadFrequently: true });
   const image = ctx.getImageData(0, 0, w, h),
@@ -37,6 +152,7 @@ function inkMask(page) {
       mask[y * w + x] = d[4 * (y * w + x)] < Math.min(200, avg - 34);
     }
   }
+  if (clean) removeRules(mask, w, h);
   // Estimate the skew using horizontal projections of sampled ink pixels.
   // Oszacuj nachylenie wierszy z rzutów poziomych próbek atramentu.
   const points = [];
@@ -61,22 +177,27 @@ function inkMask(page) {
       slope = m;
     }
   }
-  const rows = new Uint32Array(h);
+  const rows = new Uint32Array(h),
+    corrected = new Uint8Array(w * h);
   for (let x = 0; x < w; x++) {
     const dy = Math.round((x - w / 2) * slope);
     for (let y = 0; y < h; y++) {
       const i = y * w + x,
         dark = mask[i + dy * w] || 0;
-      rows[y] += dark;
-      d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = dark ? 0 : 255;
+      corrected[i] = dark;
     }
+  }
+  if (clean) removeRules(corrected, w, h);
+  for (let i = 0; i < corrected.length; i++) {
+    rows[Math.floor(i / w)] += corrected[i];
+    d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = corrected[i] ? 0 : 255;
   }
   ctx.putImageData(image, 0, 0);
   return { rows, d };
 }
-function detect(page) {
+function detect(page, clean) {
   const { width: w, height: h } = page,
-    { rows, d } = inkMask(page);
+    { rows, d } = inkMask(page, clean);
   const bands = [],
     gap = Math.max(3, Math.round(w / 160));
   for (let y = 0; y < h; y++)
@@ -85,7 +206,11 @@ function detect(page) {
       if (!last || y - last.end > gap) bands.push({ start: y, end: y + 1 });
       else last.end = y + 1;
     }
-  const lines = [];
+  return extract(page, d, bands);
+}
+function extract(page, d, bands) {
+  const w = page.width,
+    lines = [];
   for (const { start, end } of bands) {
     const height = end - start;
     if (height < Math.max(5, w / 220)) continue;
@@ -131,7 +256,12 @@ function detect(page) {
     if (limit - left < 5) continue;
     const strip = canvas(limit - left, height);
     strip.getContext("2d").drawImage(temp, -left, 0);
+    const source = new Uint8Array(Math.ceil((w * height) / 8));
+    for (let i = 0; i < w * height; i++)
+      if (!d[4 * (start * w + i)]) source[i >> 3] |= 1 << (i % 8);
     lines.push({
+      source,
+      width: w,
       x: x + left - pad,
       start,
       end,
@@ -144,6 +274,40 @@ function detect(page) {
   if (!lines.length) throw Error("noLines");
   if (lines.length > 100) throw Error("limit");
   return lines;
+}
+// Rebuild only the affected rows from a packed monochrome copy.
+// Odtwórz zmieniane wiersze z jednobitowej kopii skanu.
+export function reshape(rows, percent) {
+  const { width: w, start, page: pageNumber } = rows[0],
+    end = rows.at(-1).end,
+    h = end - start;
+  const c = canvas(w, h),
+    ctx = c.getContext("2d"),
+    im = ctx.createImageData(w, h);
+  im.data.fill(255);
+  for (const row of rows)
+    for (let i = 0; i < w * (row.end - row.start); i++) {
+      if (row.source[i >> 3] & (1 << (i % 8))) {
+        const pos = 4 * ((row.start - start) * w + i);
+        im.data[pos] = im.data[pos + 1] = im.data[pos + 2] = 0;
+      }
+    }
+  ctx.putImageData(im, 0, 0);
+  const cut = Math.round((h * percent) / 100);
+  const bands = percent
+    ? [
+        { start: 0, end: cut },
+        { start: cut, end: h },
+      ]
+    : [{ start: 0, end: h }];
+  const result = extract(c, im.data, bands);
+  if (result.length !== bands.length) throw Error("noLines");
+  for (const l of result) {
+    l.start += start;
+    l.end += start;
+    l.page = pageNumber;
+  }
+  return result;
 }
 async function recognize(page, lang) {
   let worker,
@@ -178,8 +342,9 @@ async function recognize(page, lang) {
     await worker?.terminate();
   }
 }
-export async function inspect(page, lang) {
-  const lines = detect(page);
+export async function inspect(page, lang, clean) {
+  rectify(page);
+  const lines = detect(page, clean);
   if (lang !== "off") {
     try {
       const tsv = await recognize(page, lang);
@@ -190,7 +355,13 @@ export async function inspect(page, lang) {
         const line = lines.find(
           (l) => l.start <= y + h / 2 && l.end > y + h / 2,
         );
-        if (line) line.words.push({ x: x - line.x, w, text: parts[11].trim() });
+        if (line)
+          line.words.push({
+            x: x - line.x,
+            w,
+            confidence: Number(parts[10]),
+            text: parts[11].trim(),
+          });
       }
     } catch (e) {
       console.warn("OCR", e);

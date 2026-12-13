@@ -433,3 +433,105 @@ test("manual transcription, joined strokes, mobile and empty page", async ({
   await page.click("#acceptSamples");
   await expect(page.locator("#scanGrid button")).toHaveCount(2);
 });
+test("two notebook pages, manual line corrections and alternate glyphs", async ({
+  page,
+}) => {
+  await start(page);
+  const { jsPDF } = require("jspdf");
+  const pdf = new jsPDF();
+  for (const n of [0, 1]) {
+    if (n) pdf.addPage();
+    pdf.setDrawColor(152, 165, 190);
+    for (let y = 10; y < 290; y += 10) pdf.line(8, y, 202, y);
+    for (let x = 10; x < 201; x += 10) pdf.line(x, 10, x, 290);
+    pdf.setFont(n ? "courier" : "helvetica", n ? "bold" : "normal");
+    if (n) pdf.setCharSpace(2);
+    pdf.setFontSize(35);
+    pdf.text("ma", 22, 48);
+    pdf.text("ta", 22, 69);
+  }
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  await page.setInputFiles("#files", {
+    name: "notes.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(pdf.output("arraybuffer")),
+  });
+  await page.click("#read");
+  const fields = page.locator("#lines input");
+  await expect(fields).toHaveCount(2, { timeout: 16000 });
+  await fields.first().fill("ma");
+  await fields.last().fill("ta");
+  await page.getByText("Połącz z następnym", { exact: true }).click();
+  await expect(fields).toHaveCount(1);
+  await expect(fields).toHaveValue("ma ta");
+  await fields.evaluate((el) => el.setSelectionRange(2, 2));
+  await page.getByText("Podziel wiersz", { exact: true }).click();
+  await expect(fields).toHaveCount(2);
+  await page.selectOption("#writingPage", { value: "1" });
+  await expect(fields.first()).toHaveValue("");
+  await fields.first().fill("ma");
+  await fields.last().fill("ta");
+  await page.selectOption("#writingPage", "0");
+  await expect(fields.first()).toHaveValue("ma");
+  await page.selectOption("#sampleVariants", "2");
+  await expect(page.locator(".extraForms button")).toHaveCount(3);
+  await page.locator(".extraForms button").first().click();
+  await page.click("#acceptSamples");
+  await expect(page.locator("#scanGrid button")).toHaveCount(5);
+  await page.click("#project");
+  const project = JSON.parse((await download(page, "#backup")).toString());
+  expect(project.ink[JSON.stringify(["a", 1])].paths.length).toBeGreaterThan(0);
+  await page.click("#manage .close");
+  await page.click('nav [data-step="3"]');
+  await page.locator(".stage:visible summary").click();
+  await page.locator("#smoothing").press("End");
+  await page.selectOption("#format", "TTF");
+  const bytes = await download(page, "#save");
+  expect(bytes.includes(Buffer.from("calt"))).toBe(true);
+});
+test("perspective on dark background and mixed blank pages", async ({
+  page,
+}) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  const data = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 900;
+    c.height = 1220;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, c.width, c.height);
+    const blank = c.toDataURL();
+    ctx.fillStyle = "#41414c";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "white";
+    ctx.fill(new Path2D("M130 160 L815 60 L852 1140 L53 1160 Z"));
+    ctx.fillStyle = "black";
+    ctx.font = "68px sans-serif";
+    ctx.rotate(-0.11);
+    ctx.fillText("Ala ma kota", 185, 355);
+    ctx.fillText("Kot ma Ale", 185, 480);
+    return [blank, c.toDataURL()].map((a) => a.split(",")[1]);
+  });
+  await page.setInputFiles(
+    "#files",
+    data.map((d, i) => ({
+      name: i + ".png",
+      mimeType: "image/png",
+      buffer: Buffer.from(d, "base64"),
+    })),
+  );
+  await page.click("#read");
+  await expect(page.locator("#emptyPages")).toContainText("1");
+  await expect(page.locator("#lines input")).toHaveCount(2);
+  expect(
+    await page
+      .locator("#lines canvas")
+      .first()
+      .evaluate((c) => c.width / c.height),
+  ).toBeGreaterThan(4);
+});

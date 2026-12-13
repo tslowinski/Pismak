@@ -13,6 +13,20 @@ export function paint(glyph, width = 240) {
   ctx.fill("evenodd");
   return c;
 }
+// Limit displacement and keep tiny marks intact / Chroń kropki i drobne akcenty.
+function smooth(line, strength) {
+  if (line.length < 8) return line;
+  return line.map(([x, y], i) => {
+    const a = line[(i + line.length - 1) % line.length],
+      b = line[(i + 1) % line.length];
+    const dx = (a[0] + b[0]) / 2 - x,
+      dy = (a[1] + b[1]) / 2 - y;
+    const factor = strength * Math.min(0.45, 2 / Math.hypot(dx, dy));
+    return [x + dx * factor, y + dy * factor].map(
+      (v) => Math.round(v * 100) / 100,
+    );
+  });
+}
 export function prepare(entries, opts) {
   const glyphs = [],
     files = {};
@@ -27,6 +41,8 @@ export function prepare(entries, opts) {
       paths = trace(c);
     }
     if (!paths.length) continue;
+    if (+opts.smoothing)
+      paths = paths.map((line) => smooth(line, +opts.smoothing / 100));
     const id = [...char].map((c) => c.codePointAt(0).toString(16)).join("-");
     files["svg/U+" + id + "-" + (v + 1) + ".svg"] = new TextEncoder().encode(
       svg(paths),

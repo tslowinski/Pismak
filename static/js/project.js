@@ -30,6 +30,7 @@ export const defaults = {
   spacing: "55",
   space: "330",
   weight: "0",
+  smoothing: "0",
   slant: "0",
   normalize: true,
   kern: true,
@@ -94,6 +95,7 @@ export function validate(data) {
     ["spacing", 0, 180],
     ["space", 100, 800],
     ["weight", -2, 5],
+    ["smoothing", 0, 100],
     ["slant", -40, 40],
   ]) {
     const n = Number(p.options[k]);

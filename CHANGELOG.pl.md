@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## W przygotowaniu
+
+- Import wielu stron tekstu, sześć języków OCR, filtr kratek, korekcja perspektywy, edycja wierszy i do pięciu wariantów znaku.
+- Regulacja wygładzania, kerning liter z diakrytykami i FontTools 4.69.1 z kontrolą rozmiaru WOFF2.
+
 ## 0.9.0 · 2026-12-13
 
 - Przeniesiono przetwarzanie skanów i generowanie fontów do przeglądarki. Usunięto PyMuPDF i serwerowe punkty `/template` oraz `/font`. Wymagane jest zbudowanie aplikacji z Node.js 24 i Pythonem 3.12.

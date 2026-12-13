@@ -61,3 +61,13 @@ class Fonts(unittest.TestCase):
                 {"calt", "salt", "liga"},
             )
             self.assertAlmostEqual(font["head"].fontRevision, 2.1, places=4)
+
+    def test_accented_kerning(self):
+        glyphs = [
+            {"char": c, "paths": [[[0, 0], [0, h], [300, h], [300, 0]]]}
+            for c, h in [("Ł", 610), ("ą", 420)]
+        ]
+        for kern in (True, False):
+            data = build({"options": {"kern": kern}, "glyphs": glyphs})
+            font = TTFont(io.BytesIO(data))
+            self.assertEqual("GPOS" in font, kern)

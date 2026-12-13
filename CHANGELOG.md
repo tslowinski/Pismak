@@ -2,6 +2,11 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## Unreleased
+
+- Multi-page handwriting import, six OCR languages, grid removal, perspective correction, line editing and up to five variants per character.
+- Adjustable smoothing, kerning for accented letters and FontTools 4.69.1 with bounded WOFF2 verification.
+
 ## 0.9.0 · 2026-12-13
 
 - Moved scans and font creation into the browser. Removed PyMuPDF and the server-side `/template` and `/font` endpoints. Rebuild with Node.js 24 and Python 3.12.

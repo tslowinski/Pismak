@@ -1263,3 +1263,43 @@ nav button {
   max-height: 88px;
   height: auto;
 }
+.paperRules,
+.rowTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.rowTools small {
+  margin-right: auto;
+  font-size: 13px;
+}
+.rowTools button,
+.rowTools select {
+  border: 1px solid #aeb8d3;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 13px;
+}
+#sampleGrid {
+  margin-top: 15px;
+}
+.extraForms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+#sampleGrid .extraForms button {
+  padding: 1px;
+  border-radius: 6px;
+  margin-top: 4px;
+  border: 2px solid #4656ed;
+}
+#sampleGrid .extraForms button[aria-pressed="false"] {
+  opacity: 0.42;
+  border-color: #aaa;
+}
+#emptyPages:empty {
+  display: none;
+}

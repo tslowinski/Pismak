@@ -62,8 +62,16 @@ def features(groups, cmap, metrics, profiles, kern):
         rules.append("feature calt { " + " ".join(cycle) + " } calt;")
     if kern:
         pairs = []
-        for a in "ATVWYFLPrvwy":
-            for b in 'AVWTYoaeu.,"':
+        # Include diacritics while measuring the actual accented outlines.
+        # Uwzględnij litery diakrytyczne, mierząc ich rzeczywiste kontury.
+        def matching(letters):
+            return [
+                c for c in groups
+                if len(c) == 1 and ud.normalize("NFD", c)[0] in letters
+            ]
+
+        for a in matching("ATVWYFLPrvwyŁ"):
+            for b in matching('AVWTYoaeu.,"„”'):
                 for left in groups.get(a, []):
                     for right in groups.get(b, []):
                         gaps = [
@@ -118,8 +126,13 @@ def build(payload, fmt="ttf"):
         metrics[name] = (max(80, high - low + 2 * pad), pad)
         paths[name] = [[(x - low + pad, y) for x, y in line] for line in lines]
         rows = defaultdict(list)
-        for x, y in coordinates:
-            rows[y // 65].append(x - low + pad)
+        # Sample long segments as well as vertices / Uwzględnij też długie odcinki.
+        for line in lines:
+            for (x, y), (x2, y2) in zip(line, line[1:] + line[:1]):
+                steps = 1 + abs(y2 - y) // 24
+                for j in range(steps):
+                    row = (y + (y2 - y) * j // steps) // 48
+                    rows[row].append(x + (x2 - x) * j // steps - low + pad)
         profiles[name] = {y: (min(row), max(row)) for y, row in rows.items()}
     if not groups:
         raise ValueError("empty")

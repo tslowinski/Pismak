@@ -453,21 +453,41 @@ function setMode(on) {
   $("sheets").setAttribute("aria-pressed", !on);
   $("writing").setAttribute("aria-pressed", on);
   $("plainOptions").hidden = !on;
-  $("sheetHelp").hidden = $("batchLimit").hidden = on;
-  $("files").multiple = !on;
+  $("sheetHelp").hidden = on;
   $("read").textContent = t(on ? "findSamples" : "read_scans");
 }
 $("sheets").onclick = () => setMode(false);
 $("writing").onclick = () => setMode(true);
 $("read").onclick = run(async () => {
   if (continuous) {
-    const [lines] = await readFiles(files, progress, (c) =>
-      inspect(c, $("ocr").value),
+    let pixels = 0;
+    const batch = await readFiles(files, progress, async (c) => {
+      try {
+        const rows = await inspect(c, $("ocr").value, $("rules").checked);
+        for (const row of rows) pixels += row.strip.width * row.strip.height;
+        if (pixels > 44000000) throw Error("limit");
+        return rows;
+      } catch (e) {
+        if (e.message === "noLines") return [];
+        throw e;
+      } finally {
+        c.width = 0;
+      }
+    });
+    const lines = batch.flatMap((rows, page) =>
+      rows.map((l) => Object.assign(l, { page })),
     );
+    if (!lines.length) throw Error("noLines");
+    $("emptyPages").textContent = batch.some((r) => !r.length)
+      ? t("ignoredPages") +
+        " " +
+        batch.flatMap((r, i) => (r.length ? [] : [i + 1])).join(", ")
+      : "";
+
     $("busy").close();
     reviewWriting(lines, $, t, (glyphs) => {
       if (
-        glyphs.some((g) => p.ink[key([g.char, 0])]) &&
+        glyphs.some((g) => p.ink[key([g.char, g.v])]) &&
         !confirm(t("overwriteSamples"))
       )
         return false;
@@ -477,7 +497,15 @@ $("read").onclick = run(async () => {
     });
     return;
   }
-  const batch = await readFiles(files, progress);
+  let batch;
+  try {
+    batch = await readFiles(files, progress);
+  } catch (e) {
+    if (e.message !== "markers" || !confirm(t("tryWriting"))) throw e;
+    setMode(true);
+    $("busy").close();
+    return $("read").onclick();
+  }
   const blank = !batch.some((s) => s.glyphs.some((g) => g.paths.length));
   if (
     batch.some((s) => s.id !== p.id) &&

@@ -1,4 +1,9 @@
-import { segment, sample, drawSample } from "../../app/processing/writing";
+import {
+  segment,
+  sample,
+  drawSample,
+  reshape,
+} from "../../app/processing/writing";
 import { canvas } from "../../app/templates/sheet";
 import { valid } from "./project";
 
@@ -7,6 +12,18 @@ export function reviewWriting(lines, $, t, commit) {
     choices = new Map(),
     skip = new Set();
   let groups, timer, selected;
+  const pages = [...new Set(lines.map((l) => l.page))];
+  const excluded = new WeakMap();
+  $("pageChoice").hidden = pages.length === 1;
+  $("writingPage").replaceChildren(
+    ...pages.map((page) => new Option(String(page + 1), page)),
+  );
+  $("sampleVariants").value = "1";
+  $("sampleVariants").onchange = render;
+  for (const l of lines) {
+    l.value = l.words.map((a) => a.text).join(" ");
+    Object.assign(l, segment(l, l.value));
+  }
   function render() {
     clearTimeout(timer);
     groups = new Map();
@@ -43,15 +60,14 @@ export function reviewWriting(lines, $, t, commit) {
       pick.disabled = items.length === 1;
       pick.setAttribute("aria-label", t("nextSample") + " " + char);
       function show(i) {
-        selected.set(char, i);
+        selected.set(char, [i]);
         const { l, i: j } = items[i];
         drawSample(tile.getContext("2d"), l, j);
         counter.textContent =
           i + 1 + " / " + items.length + (items.length > 1 ? " ↻" : "");
       }
       // Prefer ink with clear boundaries / preferuj wycięcia z czystymi brzegami.
-      let best = 0,
-        low = Infinity;
+      const ranked = [];
       for (const [j, { l, i }] of items.entries()) {
         const x = l.cuts[i],
           end = l.cuts[i + 1],
@@ -61,18 +77,63 @@ export function reviewWriting(lines, $, t, commit) {
           (amount < 4 ? 100 : 0) +
           (l.pixels[x] + l.pixels[end - 1]) / h +
           Math.abs((end - x) / h - 0.55) * 0.1;
-        if (score < low) {
-          best = j;
-          low = score;
+        const mid = (x + end) / 2;
+        const word = l.words.find((a) => a.x <= mid && mid <= a.x + a.w);
+        const certainty = l.corrected ? 100 : (word?.confidence ?? 50);
+        ranked.push({ j, score: score + (100 - certainty) * 0.0015 });
+      }
+      ranked.sort((a, b) => a.score - b.score);
+      const chosen = choices.get(char);
+      const pos = items.findIndex((a) => a.l === chosen?.l && a.i === chosen.i);
+      const extras = document.createElement("div");
+      extras.className = "extraForms";
+      function forms(index) {
+        show(index);
+        extras.replaceChildren();
+        const n = Number($("sampleVariants").value);
+        if (n === 1) return;
+        const seen = new Set();
+        function signature({ l, i }) {
+          const c = canvas(24),
+            ctx = c.getContext("2d");
+          drawSample(ctx, l, i);
+          return c.toDataURL();
+        }
+        seen.add(signature(items[index]));
+        for (const { j, score } of ranked) {
+          if (j === index || score >= 100 || extras.childElementCount >= n - 1)
+            continue;
+          const item = items[j],
+            id = signature(item);
+          if (seen.has(id)) continue;
+          seen.add(id);
+          const button = document.createElement("button"),
+            thumb = canvas(72);
+          drawSample(thumb.getContext("2d"), item.l, item.i);
+          const disabled = excluded.get(item.l) ?? new Set();
+          excluded.set(item.l, disabled);
+          button.setAttribute(
+            "aria-label",
+            t("sampleVariants") + " " + char + " " + (j + 1),
+          );
+          button.setAttribute("aria-pressed", !disabled.has(item.i));
+          if (!disabled.has(item.i)) selected.get(char).push(j);
+          button.onclick = () => {
+            if (disabled.has(item.i)) disabled.delete(item.i);
+            else disabled.add(item.i);
+            forms(index);
+          };
+          button.append(thumb);
+          extras.append(button);
         }
       }
-      show(choices.has(char) ? choices.get(char) % items.length : best);
+      forms(pos >= 0 ? pos : ranked[0].j);
       pick.onclick = () => {
-        const index = (selected.get(char) + 1) % items.length;
-        choices.set(char, index);
-        show(index);
+        const index = (selected.get(char)[0] + 1) % items.length;
+        choices.set(char, items[index]);
+        forms(index);
       };
-      cell.append(label, pick);
+      cell.append(label, pick, extras);
       grid.append(cell);
     }
     count();
@@ -80,102 +141,174 @@ export function reviewWriting(lines, $, t, commit) {
   $("ocrWarning").hidden =
     $("ocr").value === "off" || lines.some((l) => l.words.length);
   const list = $("lines");
-  list.replaceChildren();
-  for (const [index, l] of lines.entries()) {
-    const wrap = document.createElement("div"),
-      view = canvas(l.strip.width, l.strip.height),
-      input = document.createElement("input");
-    input.type = "text";
-    input.maxLength = 180;
-    input.autocomplete = "off";
-    input.spellcheck = false;
-    input.placeholder = t("lineText") + " " + (index + 1);
-    input.setAttribute("aria-label", input.placeholder);
-    input.value = l.words
-      .map((a) => a.text)
-      .join(" ")
-      .slice(0, 180);
-    function draw() {
-      const ctx = view.getContext("2d");
-      ctx.drawImage(l.strip, 0, 0);
-      ctx.fillStyle = "#374fea";
-      const thick = Math.max(1, Math.round(view.width / 650));
-      for (const x of l.cuts.slice(1, -1))
-        ctx.fillRect(x - thick / 2, 0, thick, view.height);
-    }
-    function update() {
-      Object.assign(l, segment(l, input.value));
+  function showPage() {
+    list.replaceChildren();
+    $("transcript").value = "";
+    const current = lines.filter(
+      (l) => l.page === Number($("writingPage").value),
+    );
+    for (const [index, l] of current.entries()) {
+      const wrap = document.createElement("div"),
+        view = canvas(l.strip.width, l.strip.height),
+        input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 180;
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.placeholder = t("lineText") + " " + (index + 1);
+      input.setAttribute("aria-label", input.placeholder);
+      input.value = l.value;
+      const tools = document.createElement("div");
+      tools.className = "rowTools";
+      const badge = document.createElement("small");
+      function confidence() {
+        badge.textContent =
+          l.value.length > 180
+            ? t("tooLong")
+            : l.corrected || !l.words.length
+              ? ""
+              : t("confidence") +
+                " " +
+                Math.round(Math.min(...l.words.map((a) => a.confidence))) +
+                "%";
+      }
+      confidence();
+      const cut = document.createElement("select");
+      cut.setAttribute("aria-label", t("split"));
+      for (let i = 10; i <= 90; i += 5)
+        cut.add(new Option(i + "%", i, false, i === 50));
+      function change(split) {
+        const idx = lines.indexOf(l),
+          count = split ? 1 : 2;
+        const old = lines.slice(idx, idx + count);
+        const text = old
+          .map((row) => row.value)
+          .join(" ")
+          .trim();
+        if (!split && text.length > 180) {
+          alert(t("tooLong"));
+          return;
+        }
+        let rows;
+        try {
+          rows = reshape(old, split ? Number(cut.value) : 0);
+        } catch {
+          alert(t("noLines"));
+          return;
+        }
+        const pos = input.selectionStart || input.value.length;
+        for (const [i, row] of rows.entries()) {
+          row.value = split
+            ? (i ? l.value.slice(pos) : l.value.slice(0, pos)).trim()
+            : text;
+          row.corrected = true;
+          Object.assign(row, segment(row, row.value));
+        }
+        lines.splice(idx, count, ...rows);
+        showPage();
+        list.children[index]?.scrollIntoView({ block: "nearest" });
+      }
+      const split = document.createElement("button");
+      split.textContent = t("split");
+      split.onclick = () => change(true);
+      tools.append(badge, cut, split);
+      if (index < current.length - 1) {
+        const merge = document.createElement("button");
+        merge.textContent = t("joinRows");
+        merge.onclick = () => change(false);
+        tools.append(merge);
+      }
+      function draw() {
+        const ctx = view.getContext("2d");
+        ctx.drawImage(l.strip, 0, 0);
+        ctx.fillStyle = "#374fea";
+        const thick = Math.max(1, Math.round(view.width / 650));
+        for (const x of l.cuts.slice(1, -1))
+          ctx.fillRect(x - thick / 2, 0, thick, view.height);
+      }
+      function update() {
+        l.value = input.value;
+        l.corrected = true;
+        confidence();
+        excluded.delete(l);
+        Object.assign(l, segment(l, input.value));
+        draw();
+      }
+      input.oninput = () => {
+        update();
+        clearTimeout(timer);
+        timer = setTimeout(render, 180);
+      };
+      input.onchange = render;
+      let moving;
+      const coord = (e) =>
+        Math.round(
+          ((e.clientX - view.getBoundingClientRect().left) * view.width) /
+            view.getBoundingClientRect().width,
+        );
+      view.onpointerdown = (e) => {
+        if (l.cuts.length < 3) return;
+        const x = coord(e);
+        moving = 1;
+        for (let i = 2; i < l.cuts.length - 1; i++)
+          if (Math.abs(x - l.cuts[i]) < Math.abs(x - l.cuts[moving]))
+            moving = i;
+        view.setPointerCapture(e.pointerId);
+      };
+      view.onpointermove = (e) => {
+        if (!moving) return;
+        l.cuts[moving] = Math.max(
+          l.cuts[moving - 1] + 1,
+          Math.min(l.cuts[moving + 1] - 1, coord(e)),
+        );
+        draw();
+      };
+      view.onlostpointercapture = () => {
+        moving = 0;
+        render();
+      };
       draw();
+      const area = document.createElement("div");
+      area.className = "strip";
+      view.style.minWidth = Math.round((36 * view.width) / view.height) + "px";
+      area.append(view);
+      wrap.append(area, input, tools);
+      list.append(wrap);
     }
-    input.oninput = () => {
-      update();
-      clearTimeout(timer);
-      timer = setTimeout(render, 180);
-    };
-    input.onchange = render;
-    let moving;
-    const coord = (e) =>
-      Math.round(
-        ((e.clientX - view.getBoundingClientRect().left) * view.width) /
-          view.getBoundingClientRect().width,
-      );
-    view.onpointerdown = (e) => {
-      if (l.cuts.length < 3) return;
-      const x = coord(e);
-      moving = 1;
-      for (let i = 2; i < l.cuts.length - 1; i++)
-        if (Math.abs(x - l.cuts[i]) < Math.abs(x - l.cuts[moving])) moving = i;
-      view.setPointerCapture(e.pointerId);
-    };
-    view.onpointermove = (e) => {
-      if (!moving) return;
-      l.cuts[moving] = Math.max(
-        l.cuts[moving - 1] + 1,
-        Math.min(l.cuts[moving + 1] - 1, coord(e)),
-      );
-      draw();
-    };
-    view.onlostpointercapture = () => {
-      moving = 0;
+    const inputs = [...list.querySelectorAll("input")];
+    $("pasteText").onclick = () => {
+      const text = $("transcript")
+        .value.trim()
+        .split(/\r?\n/)
+        .filter((s) => s.trim());
+      if (text.length !== inputs.length || text.some((s) => s.length > 180)) {
+        alert(t("lineMismatch") + " " + inputs.length);
+        return;
+      }
+      choices.clear();
+      inputs.forEach((field, i) => {
+        field.value = text[i];
+        field.oninput();
+      });
       render();
+      $("bulk").open = false;
     };
-    update();
-    const area = document.createElement("div");
-    area.className = "strip";
-    view.style.minWidth = Math.round((36 * view.width) / view.height) + "px";
-    area.append(view);
-    wrap.append(area, input);
-    list.append(wrap);
-  }
-  const inputs = [...list.querySelectorAll("input")];
-  $("pasteText").onclick = () => {
-    const text = $("transcript")
-      .value.trim()
-      .split(/\r?\n/)
-      .filter((s) => s.trim());
-    if (text.length !== inputs.length || text.some((s) => s.length > 180)) {
-      alert(t("lineMismatch") + " " + inputs.length);
-      return;
-    }
-    choices.clear();
-    inputs.forEach((field, i) => {
-      field.value = text[i];
-      field.oninput();
-    });
     render();
-    $("bulk").open = false;
-  };
-  render();
+  }
+  $("writingPage").onchange = showPage;
+  showPage();
   $("acceptSamples").onclick = () => {
     render();
     const glyphs = [],
       invalid = [];
     for (const [char, items] of groups)
       if (!skip.has(char)) {
-        const { l, i } = items[selected.get(char)];
-        const g = sample(l, i);
-        if (g) glyphs.push(g);
-        else invalid.push(char);
+        for (const [v, index] of selected.get(char).entries()) {
+          const { l, i } = items[index];
+          const g = sample(l, i);
+          if (g) glyphs.push({ ...g, v });
+          else invalid.push(char);
+        }
       }
     if (invalid.length) {
       alert(t("emptySamples") + " " + invalid.join(" "));
@@ -185,6 +318,7 @@ export function reviewWriting(lines, $, t, commit) {
   };
   dialog.onclose = () => {
     clearTimeout(timer);
+    $("writingPage").onchange = $("sampleVariants").onchange = null;
     $("transcript").value = "";
     $("bulk").open = false;
     $("pasteText").onclick = $("acceptSamples").onclick = dialog.onclose = null;

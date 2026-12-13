@@ -32,7 +32,7 @@ async function recognise(c) {
 }
 export async function readFiles(files, progress, processPage = recognise) {
   const continuous = processPage !== recognise;
-  if (continuous && files.length !== 1) throw Error("onePage");
+  const resolution = continuous && files.length > 1 ? 2000 : 3000;
   if (
     files.length > 20 ||
     files.reduce((s, f) => s + f.size, 0) > 48 * 1024 ** 2
@@ -56,23 +56,31 @@ export async function readFiles(files, progress, processPage = recognise) {
       const timeout = setTimeout(() => task.destroy(), 90000);
       try {
         const doc = await task.promise;
-        if (continuous && doc.numPages !== 1) throw Error("onePage");
+        clearTimeout(timeout);
         if (doc.numPages + pages.length > 20) throw Error("limit");
         for (let i = 1; i <= doc.numPages; i++) {
-          const page = await doc.getPage(i),
-            v = page.getViewport({ scale: 1 });
-          const viewport = page.getViewport({
-            scale: 3000 / Math.max(v.width, v.height),
-          });
-          const c = canvas(
-            Math.round(viewport.width),
-            Math.round(viewport.height),
-          );
-          await page.render({ canvasContext: c.getContext("2d"), viewport })
-            .promise;
-          pages.push(await processPage(c));
-          page.cleanup();
-          await progress(pages.length);
+          const deadline = setTimeout(() => task.destroy(), 90000);
+          try {
+            const page = await doc.getPage(i),
+              v = page.getViewport({ scale: 1 });
+            const viewport = page.getViewport({
+              scale:
+                (continuous && doc.numPages > 1 ? 2000 : resolution) /
+                Math.max(v.width, v.height),
+            });
+            const c = canvas(
+              Math.round(viewport.width),
+              Math.round(viewport.height),
+            );
+            await page.render({ canvasContext: c.getContext("2d"), viewport })
+              .promise;
+            clearTimeout(deadline);
+            pages.push(await processPage(c));
+            page.cleanup();
+            await progress(pages.length);
+          } finally {
+            clearTimeout(deadline);
+          }
         }
       } finally {
         clearTimeout(timeout);
@@ -83,7 +91,7 @@ export async function readFiles(files, progress, processPage = recognise) {
       if (!w || !h || w * h > 32000000 || pages.length >= 20)
         throw Error("limit");
       const im = await createImageBitmap(file),
-        r = Math.min(1, 3000 / Math.max(im.width, im.height));
+        r = Math.min(1, resolution / Math.max(im.width, im.height));
       const c = canvas(Math.round(im.width * r), Math.round(im.height * r)),
         ctx = c.getContext("2d");
       ctx.fillStyle = "white";

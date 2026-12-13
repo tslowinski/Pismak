@@ -1,7 +1,7 @@
 import { inflateSync, strFromU8 } from "fflate";
 import jsQR from "jsqr";
 import { geometry, layouts, sizes } from "../templates/sheet";
-import { trace } from "./vector";
+import { trace, project } from "./vector";
 
 const legacy = [
   "1010001011011001010111100",
@@ -71,28 +71,6 @@ function corners(gray, w, h) {
   });
 }
 
-// EN: Map a unit square to the four marker centres by a projective transform.
-// PL: Przekształcenie rzutowe odwzorowuje kwadrat na środki znaczników.
-function project([a, b, c, d], gray, w) {
-  const dx = b[0] - c[0],
-    ex = d[0] - c[0],
-    dy = b[1] - c[1],
-    ey = d[1] - c[1];
-  const sx = a[0] - b[0] + c[0] - d[0],
-    sy = a[1] - b[1] + c[1] - d[1],
-    det = dx * ey - ex * dy;
-  if (Math.abs(det) < 1000) throw Error("markers");
-  const g = (sx * ey - ex * sy) / det,
-    k = (dx * sy - sx * dy) / det;
-  return (u, v) => {
-    const div = 1 + u * g + v * k;
-    const x =
-      (a[0] + u * ((1 + g) * b[0] - a[0]) + v * ((1 + k) * d[0] - a[0])) / div;
-    const y =
-      (a[1] + u * ((1 + g) * b[1] - a[1]) + v * ((1 + k) * d[1] - a[1])) / div;
-    return gray[Math.round(x) + Math.round(y) * w] ?? 255;
-  };
-}
 function findPage(points, gray, w) {
   for (let r = 0; r < 4; r++) {
     const p = points.slice(r).concat(points.slice(0, r)),

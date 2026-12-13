@@ -166,8 +166,15 @@
             <select id="ocr">
               <option value="pol">{{polish}}</option>
               <option value="eng">{{english}}</option>
+              <option value="deu">Deutsch</option>
+              <option value="fra">Français</option>
+              <option value="spa">Español</option>
+              <option value="ukr">Українська</option>
               <option value="off">{{manualText}}</option>
             </select></label
+          >
+          <label class="paperRules"
+            ><input id="rules" type="checkbox" checked />{{rules}}</label
           >
         </div>
         <p id="sheetHelp">
@@ -254,6 +261,13 @@
             /></label>
             <label
               >{{weight}}<input type="range" min="-2" max="5" id="weight"
+            /></label>
+            <label
+              >{{smoothing}}<input
+                type="range"
+                min="0"
+                max="100"
+                id="smoothing"
             /></label>
             <label
               ><input type="checkbox" id="normalize" />{{align_heights}}</label
@@ -485,6 +499,11 @@
     <h2 id="sampleTitle">{{continuous}}</h2>
     <p>{{reviewText}}</p>
     <p id="ocrWarning" hidden>{{noOcr}}</p>
+    <p id="emptyPages"></p>
+    <label id="pageChoice"
+      >{{page}}
+      <select id="writingPage"></select
+    ></label>
     <details id="bulk">
       <summary>{{bulkText}}</summary>
       <textarea
@@ -499,6 +518,16 @@
     <div id="lines"></div>
     <h3>{{sampleTable}} · <span id="sampleCount" aria-live="polite"></span></h3>
     <p>{{sampleHint}}</p>
+    <label
+      >{{sampleVariants}}
+      <select id="sampleVariants">
+        <option>1</option>
+        <option>2</option>
+        <option>3</option>
+        <option>4</option>
+        <option>5</option>
+      </select></label
+    >
     <div id="sampleGrid"></div>
     <button class="primary" id="acceptSamples">{{toEditor}}</button>
   </dialog>
