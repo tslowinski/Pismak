@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pismak — Stwórz swój font</title>
+<link rel="stylesheet" href="/static/style.css">
+<header><div class="bar">
+<a href="/" class="brand"><svg viewBox="0 0 42 42" width="40" fill="#4355ee"><path d="M2 39 7 15l16-7 12 12-8 15-24 5 13-14a5 5 0 1 0-2-2Z"/><rect x="28" y="0" width="18" height="8" rx="2.5" transform="rotate(45 28 0)"/></svg>Pismak</a>
+<nav><button data-step="0"><b>1</b>Szablon</button><i></i><button data-step="1"><b>2</b>Wgraj skany</button><i></i><button data-step="2" disabled><b>3</b>Twój font</button></nav>
+<button id="help"><span data-icon="help"></span>Jak to działa?</button></div></header>
+<main>
+<section>
+<div class="stage">
+<h1>Stwórz swój <em>font<svg viewBox="0 0 130 16"><path d="M3 13Q60 -2 127 6 M26 14Q76 5 112 10"/></svg></em></h1>
+<p>Wybierz znaki i pobierz szablon do wypełnienia ręcznie.</p>
+<div class="field"><label id="langLabel">Języki</label>
+<button id="select" aria-labelledby="langLabel selected" aria-expanded="false"><span id="selected"></span><span data-icon="down"></span></button>
+<div id="languages" hidden></div></div>
+<div class="field"><label>Zestaw znaków</label>
+<div class="grid" id="types">
+<label><input type="checkbox" checked>Wielkie litery <small>A–Z</small></label>
+<label><input type="checkbox" checked>Małe litery <small>a–z</small></label>
+<label><input type="checkbox" checked>Cyfry <small>0–9</small></label>
+<label><input type="checkbox">Interpunkcja <small>! ? .</small></label>
+</div></div>
+<div class="field"><label>Znaki na stronie</label><div id="density"></div></div>
+<div class="summary"><span data-icon="file"></span><span id="stats"></span></div>
+<a class="primary" id="download"><span data-icon="download"></span>Pobierz szablon PDF</a>
+<button class="secondary" data-step="1">Mam już szablon <span data-icon="right"></span></button>
+</div>
+<div class="stage" hidden>
+<h1>Wgraj <em>skany</em></h1><p>Dodaj zdjęcia lub PDF wypełnionego szablonu. Zadbaj o dobre światło i widoczność czterech znaczników.</p>
+<label class="drop" id="drop"><span data-icon="upload"></span><strong>Wybierz pliki lub upuść je tutaj</strong>PDF, JPG, PNG · do 20 stron i 48 MB<input id="files" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple></label>
+<div id="list"></div>
+<label>Nazwa fontu<input id="name" type="text" maxlength="40" value="Moje pismo"></label>
+<p id="error" role="alert"></p>
+<button class="primary" id="make" disabled>Generuj font <span data-icon="right"></span></button>
+<button class="secondary" data-step="0">Wróć do ustawień szablonu</button>
+</div>
+<div class="stage" hidden>
+<h1>Twój <em>font</em></h1><p id="result"></p>
+<label>Sprawdź swoje pismo<textarea id="test" rows="4"></textarea></label>
+<details><summary>Brakujące znaki</summary><p id="missing"></p></details>
+<a class="primary" id="save"><span data-icon="download"></span>Pobierz font TTF</a>
+<button data-step="1" class="secondary">Edytuj skany</button>
+</div>
+</section>
+<aside>
+<div class="top"><span><span data-icon="eye"></span>Podgląd szablonu</span><button id="zoom" aria-label="Powiększ podgląd"><span data-icon="expand"></span></button></div>
+<div class="scene">
+<svg class="stars" viewBox="0 0 86 83"><path d="M32 13Q30 42 9 46Q30 46 34 74Q35 47 56 43Q34 40 32 13Z M65 4Q64 18 54 21Q66 21 68 35Q68 21 79 19Q67 18 65 4Z"/></svg>
+<svg class="loop" viewBox="0 0 120 130"><path d="M2 6C115 12 92 94 54 70C21 48 110 17 95 120M80 99L95 122L112 100"/></svg>
+<div class="stack"><div id="paper"></div></div>
+<svg class="pencil" viewBox="0 0 50 320">
+<defs>
+<linearGradient id="rubber"><stop stop-color="#e87962"/><stop offset=".35" stop-color="#ffa795"/><stop offset="1" stop-color="#ed6b64"/></linearGradient>
+<linearGradient id="metal"><stop stop-color="#74778b"/><stop offset=".3" stop-color="#f8f8ff"/><stop offset=".55" stop-color="#b5bdcc"/><stop offset=".8" stop-color="#696d81"/><stop offset="1" stop-color="#d0d6df"/></linearGradient>
+</defs>
+<rect x="7" y="3" width="36" height="45" rx="9" fill="url(#rubber)"/>
+<path fill="#f3bf85" d="M7 255H43L26 316H24Z"/><path fill="#ffd7a7" d="M7 255H26L24 314Z"/>
+<path fill="#28273a" d="M19 298Q25 301 31 298L26 316Q25 319 24 316Z"/>
+<path fill="#ffda59" d="M7 42H43V260L34 255L27 264L17 255L7 261Z"/>
+<path fill="#ffb519" d="M16 42H33V256L26 264L16 256Z"/><path fill="#e58a12" d="M33 42H43V261L33 256Z"/>
+<rect x="6" y="28" width="38" height="34" rx="2" fill="url(#metal)"/><path stroke="#363847" opacity=".5" stroke-width="2" d="M6 33H44M6 37H44M6 53H44M6 57H44"/>
+</svg>
+</div>
+<div class="pager"><button id="prev" aria-label="Poprzednia strona"><span data-icon="left"></span></button><span id="page"></span><button id="next" aria-label="Następna strona"><span data-icon="next"></span></button></div>
+</aside>
+</main>
+<dialog id="guide"><button class="close" aria-label="Zamknij">×</button><h2>Jak to działa?</h2>
+<h3>1. Pobierz i wydrukuj PDF</h3><p>Wybierz języki i znaki. Wspólne litery pojawią się tylko raz. Drukuj na A4. Niebieskie litery w podglądzie to przykład.</p>
+<h3>2. Wpisz znaki i wgraj skany</h3><p>Pisz czarnym pisakiem na dolnej linii, poniżej etykiet. Omijaj ramki. Sfotografuj osobno każdą kartkę z góry lub zeskanuj całość do PDF. Zachowaj te same ustawienia szablonu.</p>
+<h3>3. Pobierz font</h3><p>Serwer przetwarza przesłane strony podczas generowania fontu. Puste pola są pomijane. Sprawdź wynik i pobierz TTF do instalacji na urządzeniu.</p></dialog>
+<dialog id="large"><button class="close" aria-label="Zamknij">×</button><div></div></dialog>
+<script src="/static/main.js"></script>
+</html>
