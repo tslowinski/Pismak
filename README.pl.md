@@ -6,15 +6,19 @@
 
 [Drzewo repozytorium](docs/repository-tree.md) · [Prywatność](docs/privacy.pl.md) · [Licencja](docs/licensing.pl.md) · [Historia zmian](CHANGELOG.pl.md)
 
+**Korzystanie z Pismaka do celów niekomercyjnych jest bezpłatne. Użycie komercyjne wymaga wcześniejszego uzyskania odrębnej płatnej licencji.**
+
 ## Tworzenie fontu
 
 1. Połącz zestawy z 32 języków, zaznacz pojedyncze znaki, wpisz własny tekst Unicode lub dodaj symbole i ligatury. Wspólne litery pojawią się raz. Możesz przygotować do pięciu wariantów każdego znaku.
-2. Wybierz A3, A4, A5 lub US Letter oraz orientację. **Dopasuj do papieru** minimalizuje liczbę stron, a potem wybiera największe możliwe pola. Na A4 zmieścisz do 192 pól w pionie lub 180 w poziomie (bok co najmniej 15 mm). Na A5 wybierz 80 pól dla całego domyślnego zestawu polskiego na jednej kartce lub 30 dla większego pisma. Użyj przycisku **Drukuj** (do 20 stron) albo pobierz PDF. Ustaw właściwy papier i skalę 100%.
+2. Wybierz A3, A4, A5 lub US Letter oraz orientację. **Dopasuj do papieru** minimalizuje liczbę stron, a potem wybiera największe możliwe pola. Na A4 zmieścisz do 192 pól w pionie lub 180 w poziomie (bok co najmniej 15 mm). Na A5 wybierz 80 pól dla całego domyślnego zestawu polskiego na jednej kartce lub 30 dla większego pisma. Użyj przycisku **Drukuj** (do 20 stron) albo pobierz PDF. Powyżej 20 stron otrzymasz ZIP z plikami PDF po maksymalnie 20 stron. Ustaw właściwy papier i skalę 100%.
 3. Pisz ciemnym pisakiem pod etykietami. Opieraj litery na dolnej linii, zostawiając pod nią miejsce na wydłużenia. Omijaj ramki. Fotografuj pojedyncze, płasko ułożone kartki w równym świetle. Uwzględnij cztery znaczniki narożne i kod QR. Możesz wydrukować ponownie wybraną stronę.
 4. Dodaj pliki JPEG, PNG lub PDF w dowolnej kolejności. Jedna partia może obejmować 20 stron i 48 MB, a pojedynczy obraz do 32 megapikseli. QR identyfikuje stronę i pola. Przy długich zestawach niestandardowych zachowaj projekt, aby odtworzyć pełny wybór na innym urządzeniu. Działa również [pierwotny polski szablon](Pismak-PL.pdf).
 5. W podglądzie ostatniej partii skanów wybierz stronę i kliknij pole. Porównaj skan z wynikiem, ustaw czułość przed retuszem, popraw kreski i zapisz znak. Ponowna zmiana czułości odtwarza znak ze skanu. Wycinki pozostają w pamięci karty, a projekt przechowuje zapisane kontury. Sprawdź oznaczone i puste pola. Możesz wydrukować tylko brakujące znaki. Edytuj znak myszą, rysikiem lub strzałkami z Shift. Spacja stawia punkt. Aby wykorzystać pismo z rodzinnych dokumentów, wczytaj w edytorze przycięte zdjęcie jednego znaku za zgodą autora.
-6. Ustaw odstępy, wyrównanie do linii bazowej, pochylenie, grubość i metadane. Sprawdź podgląd przed pobraniem TTF, OTF, WOFF lub WOFF2. Możesz też wyeksportować próbkę PDF, kontury SVG albo ZIP ze wszystkimi formatami fontu, konturami i projektem do dalszej edycji.
-7. Przed zmianą urządzenia zapisz kopię **.pismak**. W menu **Projekt** znajdziesz profile pisma dziecka, rodzinnego, kaligrafii i symboli. Wybierz **Skany → Wypróbuj demo**, aby przetestować sztuczny przykład.
+6. Ustaw odstępy, wyrównanie do linii bazowej, pochylenie, grubość i metadane. Sprawdź podgląd przed pobraniem TTF, OTF, WOFF lub WOFF2. Możesz też wyeksportować próbkę PDF, kontury SVG albo ZIP ze wszystkimi formatami fontu i konturami SVG. ZIP pomija plik roboczy i wykluczone znaki.
+7. Przy ponownym skanowaniu arkusza Pismak domyślnie uzupełnia braki. Porównaj próbki, aby zastąpić konkretny znak lub dodać wariant. Puste pola nie usuwają zapisanych liter.
+8. W razie konfliktu kart pobierz dodatkowy zapis w menu **Projekt**. Aby do niego wrócić, otwórz pobraną kopię w świeżo wczytanej karcie. Przy nieobsługiwanej wersji zapisu pobierz oryginał. Po potwierdzeniu możesz go zachować w menu **Projekt** i wznowić zapis.
+9. Przed zmianą urządzenia zapisz kopię **.pismak**. W menu **Projekt** znajdziesz profile pisma dziecka, rodzinnego, kaligrafii i symboli. Wybierz **Skany → Wypróbuj demo**, aby przetestować sztuczny przykład.
 
 ## Font ze zwykłej kartki
 
@@ -29,7 +33,7 @@ Gdy odczyt jest niepewny, Pismak ponownie analizuje wyprostowaną kopię wiersza
 
 ## Uruchomienie lokalne
 
-Wersja 0.11.0 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.12.0 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv

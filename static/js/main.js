@@ -1,7 +1,7 @@
 import { inspect } from "../../app/processing/writing";
 import { reviewWriting } from "./samples";
 import example from "../../examples/demo.json";
-import { zipSync, strToU8 } from "fflate";
+import { zipSync } from "fflate";
 import {
   geometry,
   capacities,
@@ -24,6 +24,9 @@ import {
   paginate,
   fresh,
   storage,
+  saveProject,
+  recoveryKeys,
+  recovery,
   validate,
   settings,
   fromSheet,
@@ -67,18 +70,87 @@ let p = fresh(),
   active = 0,
   version = 0,
   previewVersion = -1;
+let blocked = false,
+  queue = Promise.resolve(),
+  starting = true;
+function storageMessage(code) {
+  $("storageMessage").textContent = t(code);
+  $("storageNotice").hidden = false;
+}
 try {
   const stored = await storage();
-  if (stored) p = validate(stored);
+  if (stored !== undefined) {
+    try {
+      p = validate(stored);
+    } catch {
+      blocked = true;
+      storageMessage("damaged");
+      $("rawBackup").hidden = $("resumeSave").hidden = false;
+      $("resumeSave").onclick = run(async () => {
+        if (!confirm(t("archiveOriginal"))) return;
+        const current = await saveProject(p, true);
+        blocked = false;
+        $("rawBackup").hidden = $("resumeSave").hidden = true;
+        $("rawBackup").onclick = $("resumeSave").onclick = null;
+        if (current) $("storageNotice").hidden = true;
+        else storageMessage("conflict");
+      });
+      $("rawBackup").onclick = () =>
+        download(JSON.stringify(stored), "recovery.pismak", "application/json");
+    }
+  }
 } catch {
-  notify("quota");
+  blocked = true;
+  storageMessage("dbError");
 }
 function notify(code) {
   $("alert").textContent = t(code) || t("failed");
   $("alert").hidden = false;
 }
 $("alert").onclick = () => ($("alert").hidden = true);
-const persist = () => storage(p).catch(() => notify("quota"));
+function persist() {
+  if (starting || blocked) return Promise.resolve(false);
+  const state = structuredClone(p);
+  queue = queue
+    .then(async () => {
+      const current = await saveProject(state);
+      if (!current) storageMessage("conflict");
+      else $("storageNotice").hidden = true;
+      return true;
+    })
+    .catch(() => {
+      storageMessage("quota");
+      return false;
+    });
+  return queue;
+}
+async function copies() {
+  const target = $("copies");
+  target.replaceChildren();
+  try {
+    await queue;
+    for (const id of await recoveryKeys()) {
+      const label = new Date(Number(id.split("-")[1])).toLocaleString(ui);
+      const row = document.createElement("div");
+      row.append(
+        button(t("recoverCopy") + " " + label, async () => {
+          const data = await recovery(id);
+          if (data)
+            download(JSON.stringify(data), id + ".pismak", "application/json");
+        }),
+        button(t("remove"), async () => {
+          if (confirm(t("deleteCopy"))) {
+            await recovery(id, true);
+            row.remove();
+          }
+        }),
+      );
+      target.append(row);
+    }
+  } catch {
+    storageMessage("dbError");
+  }
+}
 const progress = async (i, n) => {
   const bar = document.querySelector("progress");
   if (n) {
@@ -234,6 +306,7 @@ function update() {
     b.setAttribute("aria-pressed", +b.textContent === p.count);
   });
   const { side } = geometry({ ...p.options, count: p.count });
+  $("sheetNote").hidden = !!settings(p) && pages.length <= 20;
   $("stats").textContent =
     t("chars") +
     " " +
@@ -315,7 +388,7 @@ document.querySelector(".closePick").onclick = () => $("chooser").close();
 async function pdf(group, selection, o = options()) {
   if (!group.length) throw Error("empty");
   selection ??= group.map((_, i) => i);
-  if (selection.length > 150) {
+  if (selection.length > 20) {
     const bundles = {};
     for (let start = 0; start < selection.length; start += 20) {
       const subset = selection.slice(start, start + 20);
@@ -352,14 +425,17 @@ for (const [id, target] of Object.entries({
   project: "manage",
   privacy: "data",
 }))
-  $(id).onclick = () => $(target).showModal();
+  $(id).onclick = () => {
+    if (id === "project") copies();
+    $(target).showModal();
+  };
 all(".close").forEach((b) => {
   b.setAttribute("aria-label", t("close"));
   b.onclick = () => b.parentNode.close();
 });
 $("ui").value = ui;
 $("ui").onchange = async () => {
-  await persist();
+  if (!(await persist())) return;
   location.href = $("ui").value === "en" ? "/en.html" : "/";
 };
 const theme = () =>
@@ -379,12 +455,18 @@ theme();
 function snapshot() {
   previous = structuredClone(p);
 }
+function clearScans() {
+  scans = [];
+  showOriginal = true;
+  $("scanPage").replaceChildren();
+  $("scanGrid").replaceChildren();
+  $("raw").width = 120;
+  $("scanView").hidden = true;
+}
 function replace(next) {
   if (Object.keys(p.ink).length && !confirm(t("replace"))) return false;
   previous = null;
-  scans = [];
-  $("scanGrid").replaceChildren();
-  $("raw").width = 120;
+  clearScans();
   p = next;
   files = [];
   setMode(false);
@@ -400,6 +482,8 @@ function replace(next) {
 $("undoProject").onclick = () => {
   if (previous) {
     [previous, p] = [p, previous];
+    clearScans();
+    $("filter").value = "all";
     sync();
     $("manage").close();
     step(2);
@@ -513,18 +597,123 @@ $("read").onclick = run(async () => {
     !confirm(t("merge"))
   )
     return;
+  const first = batch[0];
+  const target =
+    !Object.keys(p.ink).length && first.id !== p.id && first.id !== "legacy"
+      ? fromSheet(first)
+      : p;
+  const changes = await planSheets(batch, target);
+  if (!changes) return;
   snapshot();
-  if (!Object.keys(p.ink).length) {
-    const s = batch[0];
-    if (s.id !== p.id && s.id !== "legacy") {
-      const next = fromSheet(s);
-      p = next;
-    }
-  }
-  importScans(batch);
+  p = target;
+  importScans(batch, changes);
   if (blank) notify("blank");
 });
-function importScans(batch) {
+
+// Stage every choice before committing so cancelling leaves the project intact.
+async function planSheets(batch, target) {
+  const changes = [],
+    conflicts = [],
+    taken = new Set(Object.keys(target.ink)),
+    seen = new Set();
+  let empty = 0,
+    repeated = 0;
+  for (const s of batch)
+    for (const g of s.glyphs) {
+      const k = key([g.char, g.v]);
+      if (!g.paths.length) {
+        empty++;
+        continue;
+      }
+      if (seen.has(k)) repeated++;
+      seen.add(k);
+      if (!taken.has(k)) {
+        taken.add(k);
+        changes.push(g);
+      } else conflicts.push({ g, page: s.index + 1, k });
+    }
+  if (!conflicts.length) return changes;
+  const dialog = $("collision"),
+    selector = $("whichScan"),
+    action = $("scanAction");
+  $("scanSummary").textContent = [
+    ["newCount", changes.length],
+    ["existingCount", conflicts.length - repeated],
+    ["blankCount", empty],
+    ["duplicateCount", repeated],
+  ]
+    .map(([k, n]) => t(k) + " " + n)
+    .join(" · ");
+  selector.replaceChildren(
+    ...conflicts.map(
+      ({ g, page }, i) =>
+        new Option(
+          i +
+            1 +
+            ". " +
+            g.char +
+            " · " +
+            (g.v + 1) +
+            " / " +
+            t("page") +
+            " " +
+            page,
+          i,
+        ),
+    ),
+  );
+  const choices = new Map(),
+    reserved = new Set();
+  const free = (char) =>
+    [0, 1, 2, 3, 4].find(
+      (v) => !taken.has(key([char, v])) && !reserved.has(key([char, v])),
+    );
+  function show() {
+    const row = conflicts[selector.selectedIndex],
+      { g, k } = row;
+    const before =
+      target.ink[k] || changes.find((x) => key([x.char, x.v]) === k);
+    $("compareScans").replaceChildren(paint(before, 100), paint(g, 100));
+    action.value = choices.get(row)?.action || "keep";
+    $("asVariant").disabled =
+      action.value !== "extra" && free(g.char) === undefined;
+  }
+  selector.onchange = show;
+  action.onchange = () => {
+    const row = conflicts[selector.selectedIndex],
+      old = choices.get(row);
+    if (old?.action === "extra") reserved.delete(key([row.g.char, old.v]));
+    choices.delete(row);
+    if (action.value === "extra") {
+      const v = free(row.g.char);
+      if (v !== undefined) {
+        reserved.add(key([row.g.char, v]));
+        choices.set(row, { action: "extra", v });
+      }
+    } else if (action.value === "replace") {
+      for (const [other, choice] of choices)
+        if (other.k === row.k && choice.action === "replace")
+          choices.delete(other);
+      choices.set(row, { action: "replace", v: row.g.v });
+    }
+    show();
+  };
+  show();
+  $("busy").close();
+  dialog.returnValue = "";
+  dialog.showModal();
+  await new Promise((resolve) =>
+    dialog.addEventListener("close", resolve, { once: true }),
+  );
+  selector.onchange = action.onchange = null;
+  if (dialog.returnValue !== "ok") return null;
+  for (const [{ g }, choice] of choices) {
+    g.v = choice.v;
+    changes.push(g);
+  }
+  return changes;
+}
+function importScans(batch, changes = batch.flatMap((s) => s.glyphs)) {
   const selected = new Set(list(p).items.map(key));
   scans = batch.sort((a, b) => a.index - b.index);
   showOriginal = true;
@@ -534,13 +723,18 @@ function importScans(batch) {
         new Option(t("page") + " " + (s.index + 1) + " / " + s.total, i),
     ),
   );
+  for (const g of changes) {
+    const k = key([g.char, g.v]);
+    if (batch[0].writing) p.excluded = p.excluded.filter((c) => c !== g.char);
+    if (g.paths.length) p.ink[k] = { paths: g.paths, warn: g.warn };
+  }
+  const imported = new Set(p.imported);
   for (const s of scans)
     for (const g of s.glyphs) {
       const k = key([g.char, g.v]);
-      if (!selected.has(k) && !p.imported.includes(k)) p.imported.push(k);
-      p.excluded = p.excluded.filter((c) => c !== g.char);
-      if (g.paths.length) p.ink[k] = { paths: g.paths, warn: g.warn };
+      if (!selected.has(k) && !p.excluded.includes(g.char)) imported.add(k);
     }
+  p.imported = [...imported];
   files = [];
   fileList();
   sync();
@@ -754,7 +948,6 @@ $("save").onclick = run(async () => {
     if (fmt === "zip") {
       for (const ext of ["ttf", "otf", "woff", "woff2"])
         files[name + "." + ext] = await generate(ext, glyphs);
-      files[name + ".pismak"] = strToU8(JSON.stringify(p));
     }
     download(zipSync(files), name + ".zip", "application/zip");
   } else download(await generate(fmt, glyphs), name + "." + fmt, "font/" + fmt);
@@ -765,10 +958,11 @@ await Promise.all([
   document.fonts.load("800 16px Manrope"),
 ]);
 sync();
+starting = false;
 step(0);
 if ("serviceWorker" in navigator)
   navigator.serviceWorker
     .register("/sw.js")
     .then(() => navigator.serviceWorker.ready)
     .then(() => ($("offline").textContent = t("available")))
-    .catch(console.error);
+    .catch(() => ($("offline").textContent = t("offlineFailed")));

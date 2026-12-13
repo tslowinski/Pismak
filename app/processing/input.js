@@ -63,19 +63,31 @@ export async function readFiles(files, progress, processPage = recognise) {
           try {
             const page = await doc.getPage(i),
               v = page.getViewport({ scale: 1 });
-            const viewport = page.getViewport({
-              scale:
-                (continuous && doc.numPages > 1 ? 2000 : resolution) /
-                Math.max(v.width, v.height),
-            });
-            const c = canvas(
-              Math.round(viewport.width),
-              Math.round(viewport.height),
-            );
-            await page.render({ canvasContext: c.getContext("2d"), viewport })
-              .promise;
-            clearTimeout(deadline);
-            pages.push(await processPage(c));
+            const scales = continuous
+              ? [doc.numPages > 1 ? 2000 : resolution]
+              : [resolution, 3600, 4200];
+            for (const pixels of scales) {
+              const viewport = page.getViewport({
+                scale: pixels / Math.max(v.width, v.height),
+              });
+              const c = canvas(
+                Math.round(viewport.width),
+                Math.round(viewport.height),
+              );
+              try {
+                await page.render({
+                  canvasContext: c.getContext("2d"),
+                  viewport,
+                }).promise;
+                pages.push(await processPage(c));
+                break;
+              } catch (e) {
+                if (e.message !== "markers" || pixels === scales.at(-1))
+                  throw e;
+              } finally {
+                c.width = 0;
+              }
+            }
             page.cleanup();
             await progress(pages.length);
           } finally {

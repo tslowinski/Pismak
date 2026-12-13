@@ -206,17 +206,59 @@ const db = new Promise((resolve, reject) => {
   req.onsuccess = () => resolve(req.result);
   req.onerror = () => reject(req.error);
 });
-export async function storage(p) {
+async function transaction(mode, action) {
   const database = await db;
   return new Promise((resolve, reject) => {
-    const tx = database.transaction("projects", p ? "readwrite" : "readonly");
-    const store = tx.objectStore("projects");
-    const req = p ? store.put(p, "current") : store.get("current");
-    tx.oncomplete = () => resolve(req.result);
+    const tx = database.transaction("projects", mode);
+    const result = action(tx.objectStore("projects"));
+    tx.oncomplete = () => resolve(result.result);
     tx.onabort = () => reject(tx.error);
   });
 }
+const load = (id) => transaction("readonly", (store) => store.get(id));
+let base, revision, conflict;
+export async function storage() {
+  base = await load("current");
+  revision = base?.revision;
+  return base;
+}
 
+// Compare and write within a single transaction, including legacy records.
+export async function saveProject(project, archiveOriginal = false) {
+  const next = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+  await transaction("readwrite", (store) => {
+    const read = store.get("current");
+    read.onsuccess = () => {
+      const current = read.result;
+      if (
+        !conflict &&
+        (revision
+          ? current?.revision !== revision
+          : JSON.stringify(current) !== JSON.stringify(base))
+      ) {
+        conflict = "copy-" + Date.now() + "-" + next;
+      }
+      if (archiveOriginal && !conflict) {
+        store.add(current, "copy-" + Date.now() + "-" + next);
+      }
+      store.put({ ...project, revision: next }, conflict || "current");
+    };
+    return read;
+  });
+  revision = next;
+  base = undefined;
+  return !conflict;
+}
+export function recoveryKeys() {
+  return transaction("readonly", (store) =>
+    store.getAllKeys(IDBKeyRange.bound("copy-", "copy-~")),
+  );
+}
+export async function recovery(id, remove = false) {
+  if (!id.startsWith("copy-")) throw Error("badfile");
+  if (remove) return transaction("readwrite", (store) => store.delete(id));
+  return load(id);
+}
 export function settings(p) {
   const mask = categories.reduce(
     (n, k, i) => (p.groups.includes(k) ? n + (1 << i) : n),

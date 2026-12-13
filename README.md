@@ -6,15 +6,19 @@
 
 [Repository tree](docs/repository-tree.md) · [Privacy](docs/privacy.md) · [License](docs/licensing.md) · [Changelog](CHANGELOG.md)
 
+**Noncommercial use of Pismak is free. Commercial use requires a separate paid license in advance.**
+
 ## Create a font
 
 1. Combine character sets from 32 languages, select individual characters, add custom Unicode text or include symbols and ligatures. Shared letters appear once. You can request up to five forms of each character.
-2. Choose A3, A4, A5 or US Letter and the orientation. **Fit to paper** minimizes the page count, then picks the largest possible cells. A4 fits up to 192 cells in portrait or 180 in landscape (at least 15 mm per side). On A5, select 80 cells for the default Polish set on a single page or 30 for larger writing. Use **Print** (up to 20 pages) or download a PDF. Select the matching paper size and print at 100%.
+2. Choose A3, A4, A5 or US Letter and the orientation. **Fit to paper** minimizes the page count, then picks the largest possible cells. A4 fits up to 192 cells in portrait or 180 in landscape (at least 15 mm per side). On A5, select 80 cells for the default Polish set on a single page or 30 for larger writing. Use **Print** (up to 20 pages) or download a PDF. Over 20 pages, a ZIP contains PDFs with up to 20 pages each. Select the matching paper size and print at 100%.
 3. Write below each label in dark ink. Rest letters on the lowest guide, leaving room below for descenders. Keep borders clear. Photograph one flat sheet at a time in even light. Include all four corner markers and the QR code. You can reprint an individual page.
 4. Add JPEG, PNG or PDF files in any order. Each batch supports 20 pages, 48 MB and 32 megapixels per image. The QR identifies the page and its cells. For long custom selections, keep your project to recover the full selection across devices. The [original Polish sample](Pismak-PL.pdf) also works.
 5. Choose a page from the latest scan batch and click a cell. Compare the scan with the result, adjust sensitivity before retouching, fix the strokes and save the glyph. Changing sensitivity again rebuilds the glyph from the scan. Crops stay in tab memory. The project keeps the saved outlines. Inspect flagged or missing cells and reprint just the missing ones. Edit a glyph with a pointer, stylus or Shift and arrow keys. Use Space to draw a dot. To work from family papers, import your own cropped image of one character in the editor with permission from the author.
-6. Set spacing, baseline alignment, slant, weight and font metadata. Preview your writing before downloading TTF, OTF, WOFF or WOFF2. Export a PDF specimen, SVG outlines or a ZIP with all font formats, outlines and the editable project.
-7. Save a **.pismak** backup before switching devices. Use **Project** for child handwriting, family, calligraphy and symbol presets. Use **Scans → Try demo** to explore a synthetic example.
+6. Set spacing, baseline alignment, slant, weight and font metadata. Preview your writing before downloading TTF, OTF, WOFF or WOFF2. Export a PDF specimen, SVG outlines or a ZIP with all font formats and SVG outlines. This ZIP omits the editable project and excluded glyphs.
+7. Repeated sheet scans fill gaps by default. Compare samples to replace a glyph or add a variant. Blank cells preserve saved outlines.
+8. If tabs conflict, download the extra copy under **Project**. Reopen the downloaded copy in a freshly loaded tab. For unsupported data, download the original record. You can confirm archiving it under **Project** to resume saving.
+9. Save a **.pismak** backup before switching devices. Use **Project** for child handwriting, family, calligraphy and symbol presets. Use **Scans → Try demo** to explore a synthetic example.
 
 ## Make a font from a handwritten page
 
@@ -29,7 +33,7 @@ For uncertain readings, Pismak retries OCR on a straightened copy of the line. W
 
 ## Run locally
 
-Version 0.11.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.12.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv

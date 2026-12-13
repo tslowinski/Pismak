@@ -44,6 +44,11 @@
       </div>
     </div>
   </header>
+  <div id="storageNotice" role="alert" hidden>
+    <span id="storageMessage"></span>
+    <button id="rawBackup" hidden>{{rawBackup}}</button>
+    <button id="resumeSave" hidden>{{resumeSave}}</button>
+  </div>
   <main>
     <section>
       <div class="stage">
@@ -143,6 +148,7 @@
         <div class="summary">
           <span data-icon="file"></span><span id="stats"></span>
         </div>
+        <small id="sheetNote" hidden>{{sheetNote}}</small>
         <div class="printActions">
           <button class="primary" id="download">
             <span data-icon="download"></span>{{download_pdf_template}}
@@ -303,7 +309,7 @@
               <option>WOFF2</option>
               <option>SVG ZIP</option>
               <option>PDF</option>
-              <option>ZIP</option>
+              <option value="ZIP">{{publicZip}}</option>
             </select></label
           >
         </div>
@@ -418,6 +424,24 @@
       {{scans_and_fonts_are_processed_locally_pismak_does_not_upload_them_your_project_including_extracted_glyphs_is_saved_in_this_browser_on_a_shared_computer_clear_it_via_project_new_project_only_use_handwriting_you_have_permission_to_use}}
     </p>
   </dialog>
+  <dialog id="collision" aria-labelledby="scanTitle">
+    <h2 id="scanTitle">{{compareTitle}}</h2>
+    <p id="scanSummary"></p>
+    <p>{{compareHelp}}</p>
+    <label>{{sampleChoice}}<select id="whichScan"></select></label>
+    <div id="compareScans"></div>
+    <label
+      >{{decision}}<select id="scanAction">
+        <option value="keep">{{keepScan}}</option>
+        <option value="replace">{{replaceScan}}</option>
+        <option id="asVariant" value="extra">{{extraScan}}</option>
+      </select></label
+    >
+    <form method="dialog">
+      <button class="primary" value="ok">{{acceptScans}}</button>
+      <button class="link" value="cancel">{{close}}</button>
+    </form>
+  </dialog>
   <dialog id="manage">
     <button class="close">×</button>
     <h2>{{project}} <span id="pid"></span></h2>
@@ -431,6 +455,7 @@
       </select></label
     >
     <button id="reset" class="secondary">{{new_project}}</button>
+    <div id="copies"></div>
     <button id="backup" class="primary">{{save_project}} .pismak</button>
     <label class="drop"
       >{{open_project}}<input id="open" type="file" accept=".pismak"
@@ -493,6 +518,7 @@
         id="single"
         accept="image/jpeg,image/png"
     /></label>
+    <p id="drawError" role="alert" hidden></p>
     <button class="primary" id="apply">{{save_glyph}}</button>
   </dialog>
   <dialog id="samples" aria-labelledby="sampleTitle">

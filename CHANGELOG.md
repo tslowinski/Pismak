@@ -2,6 +2,14 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.12.0 · 2026-12-13
+
+- Noncommercial use of Pismak is free. Commercial use requires a separate paid license in advance.
+- Protect work against tab conflicts, unsupported project records and failed outline tracing.
+- Compare duplicate sheet scans, preserve exclusions and clear stale previews on undo.
+- Separate shareable fonts from project backups, retry PDF recognition at higher resolution and split sheets into batches of 20.
+- Adjust letter boundaries with the keyboard in free handwriting mode.
+
 ## 0.11.0 · 2026-12-13
 
 - Retry uncertain lines using a straightened copy and compare suggestions with the “Alternative reading” button.

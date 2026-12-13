@@ -1,21 +1,64 @@
-MIT License
-
+Pismak — licencja niekomercyjna / Noncommercial License
 Copyright (c) 2026 Pismak contributors
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+PL
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Zakres
+Warunki dotyczą oryginalnego kodu, dokumentacji i przykładowych konturów
+Pismaka w wydaniu zawierającym tę licencję, w zakresie praw licencjodawców.
+Komponenty zewnętrzne pozostają na własnych licencjach. Uprawnienia już
+udzielone na licencji MIT pozostają w mocy dla objętych nią materiałów.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. Użycie niekomercyjne
+Licencjodawcy udzielają bezpłatnej, niewyłącznej licencji na całym świecie
+na uruchamianie, kopiowanie, modyfikowanie i rozpowszechnianie Pismaka
+wyłącznie do celów niekomercyjnych. Do rozpowszechnianych kopii i wersji
+zmodyfikowanych dołącz tę licencję i informacje o prawach autorskich.
+Oznacz zmiany. Zachowaj te warunki dla objętych nimi części Pismaka.
+
+3. Użycie komercyjne
+Przed użyciem Pismaka w celu uzyskania przychodu lub korzyści gospodarczej
+dla siebie albo innej osoby uzyskaj od uprawnionych odrębną płatną licencję.
+Dotyczy to także pracy na rzecz klienta, użytku w działalności gospodarczej,
+tworzenia fontów na sprzedaż oraz oferowania Pismaka jako płatnej usługi.
+Cenę i zakres uprawnień określa odrębna umowa.
+
+4. Własne materiały
+Zachowujesz prawa przysługujące Ci do własnego pisma i fontów. Ta licencja
+nie nakłada dodatkowych opłat za korzystanie z gotowego fontu stworzonego
+z własnych materiałów. Nie przyznaje praw do cudzej twórczości.
+
+5. Odpowiedzialność
+W granicach dopuszczonych prawem Pismak jest udostępniany bez gwarancji,
+a licencjodawcy nie odpowiadają za szkody wynikłe z jego używania.
+Licencja nie ogranicza uprawnień wynikających z bezwzględnie obowiązującego prawa.
+
+EN
+
+1. Scope
+These terms cover original Pismak code, documentation and example outlines
+in the release carrying this license, to the extent of the licensors' rights.
+Third-party components retain their own licenses. Permissions already granted
+under MIT remain in force for the material covered by those grants.
+
+2. Noncommercial use
+The licensors grant a free, worldwide, nonexclusive license to run, copy,
+modify and distribute Pismak solely for noncommercial purposes. Include
+this license and copyright notices with distributed copies and modified
+versions. Mark changes and preserve these terms for the covered portions.
+
+3. Commercial use
+Before using Pismak for revenue or commercial advantage for yourself or
+others, obtain a separate paid license from the rights holders. This includes
+client work, internal business use, making fonts for sale and offering Pismak
+as a paid service. A separate agreement sets the price and scope of rights.
+
+4. Your materials
+You retain your rights to your own handwriting and fonts. This license
+imposes no additional fee for using finished fonts made from your own
+materials. It grants no rights to other people's work.
+
+5. Liability
+To the extent permitted by law, Pismak is provided without warranties and
+the licensors are not liable for damages arising from its use. This license
+does not limit rights under mandatory law.

@@ -1303,3 +1303,32 @@ nav button {
 #emptyPages:empty {
   display: none;
 }
+
+#storageNotice,
+#drawError {
+  background: #fff1c8;
+  color: #522f00;
+  padding: 12px 18px;
+}
+#copies button,
+#storageNotice button {
+  padding: 10px;
+  text-decoration: underline;
+}
+#compareScans {
+  display: flex;
+  background: white;
+  justify-content: space-evenly;
+  margin: 12px 0;
+}
+#collision select {
+  width: 100%;
+  margin: 6px 0 16px;
+}
+#sheetNote {
+  display: block;
+  margin-top: 8px;
+}
+#sheetNote[hidden] {
+  display: none;
+}

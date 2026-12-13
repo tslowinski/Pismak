@@ -40,7 +40,7 @@ export function prepare(entries, opts) {
       ctx.stroke();
       paths = trace(c);
     }
-    if (!paths.length) continue;
+    if (!paths.length) throw Error("weightError");
     if (+opts.smoothing)
       paths = paths.map((line) => smooth(line, +opts.smoothing / 100));
     const id = [...char].map((c) => c.codePointAt(0).toString(16)).join("-");
@@ -75,19 +75,23 @@ export function editor($, t, commit) {
     erase = false;
   const copy = () => ctx.getImageData(0, 0, 240, 240);
   function replace(im) {
+    cleared = false;
     ctx.putImageData(im, 0, 0);
     reset();
     snapshot = null;
   }
   function save() {
+    cleared = false;
     undo.push(copy());
     undo = undo.slice(-25);
     redo = [];
     reset();
     snapshot = null;
   }
+  let cleared = false;
   $("clear").onclick = () => {
     save();
+    cleared = true;
     ctx.clearRect(0, 0, 240, 240);
   };
   $("undo").onclick = () => {
@@ -192,21 +196,35 @@ export function editor($, t, commit) {
         img.height * r,
       );
       img.close();
-      replace(
-        paint({ paths: trace(pad) })
-          .getContext("2d")
-          .getImageData(0, 0, 240, 240),
-      );
+      const paths = trace(pad);
+      if (!paths.length) {
+        drawError();
+        return;
+      }
+      replace(paint({ paths }).getContext("2d").getImageData(0, 0, 240, 240));
     } catch {
       alert(t("badfile"));
     }
   };
+  function drawError() {
+    $("drawError").textContent = t("traceError");
+    $("drawError").hidden = false;
+  }
   $("apply").onclick = () => {
     const paths = trace(pad);
+    if (
+      !paths.length &&
+      (!cleared || copy().data.some((v, i) => i % 4 === 3 && v))
+    ) {
+      drawError();
+      return;
+    }
     commit(current, paths.length ? { paths } : null);
     $("editor").close();
   };
   return (item, g, original) => {
+    cleared = false;
+    $("drawError").hidden = true;
     $("source").hidden =
       $("adjust").hidden =
       $("editedLabel").hidden =

@@ -75,6 +75,9 @@ test("offline export, project round trip, editing and undo", async ({
   await expect(page.locator("#save")).toBeVisible({ timeout: 25000 });
   await page.selectOption("#format", "ZIP");
   const archive = unzipSync(await download(page, "#save"));
+  expect(Object.keys(archive).some((name) => name.endsWith(".pismak"))).toBe(
+    false,
+  );
   for (const ext of ["ttf", "otf", "woff", "woff2"]) {
     const bytes = archive["Pismak." + ext];
     expect(
@@ -88,6 +91,16 @@ test("offline export, project round trip, editing and undo", async ({
   expect(Object.keys(archive).filter((k) => k.endsWith(".svg")).length).toBe(
     11,
   );
+  await page.click('nav [data-step="0"]');
+  await page.locator("summary").first().click();
+  await page.click("#pick");
+  await page.locator("#picks button").first().click();
+  await page.click(".closePick");
+  await page.click('nav [data-step="3"]');
+  const publicFiles = Object.keys(unzipSync(await download(page, "#save")));
+  expect(publicFiles).toHaveLength(14);
+  expect(publicFiles).not.toContain("svg/U+50-1.svg");
+  expect(publicFiles.some((s) => s.endsWith(".pismak"))).toBe(false);
   await page.selectOption("#format", "PDF");
   expect((await download(page, "#save")).subarray(0, 5).toString()).toBe(
     "%PDF-",
@@ -105,6 +118,10 @@ test("reject blank sheets and invalid files", async ({ page }) => {
   await page.selectOption("#scanPage", "1");
   await expect(page.locator("#scanGrid button")).toHaveCount(30);
   await page.click("#alert");
+  await page.click("#project");
+  await page.click("#undoProject");
+  await expect(page.locator("#scanGrid button")).toHaveCount(0);
+  await expect(page.locator("#scanView")).toBeHidden();
   await page.click('nav [data-step="1"]');
   await page.setInputFiles("#files", {
     name: "fake.jpg",
@@ -122,6 +139,7 @@ for (const [size, count, land] of [
   ["A5", 90, true],
   ["Letter", 6, false],
   ["A3", 56, false],
+  ["A3", 180, true],
 ]) {
   test("sheet " + size + " " + count, async ({ page }) => {
     await start(page);
@@ -311,6 +329,19 @@ test("rotated photograph and a diacritic", async ({ page }) => {
   await page.click("#restore");
   await page.click("#apply");
   await expect(page.locator("#report")).toContainText("Gotowe 1 / 80");
+
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "repeat.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(jpg, "base64"),
+  });
+  await page.click("#read");
+  await expect(page.locator("#collision")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator("#scanAction")).toHaveValue("keep");
+  await page.selectOption("#scanAction", "extra");
+  await page.click('#collision button[value="ok"]');
+  await expect(page.locator("#report")).toContainText("Gotowe 2 / 81");
 });
 test("fit and native A5 print", async ({ page }) => {
   await start(page);
@@ -423,6 +454,9 @@ test("manual transcription, joined strokes, mobile and empty page", async ({
       .evaluate((d) => d.scrollWidth <= d.clientWidth),
   ).toBe(true);
   const strip = page.locator("#lines canvas");
+  const cut = Number(await strip.getAttribute("aria-valuenow"));
+  await strip.press("ArrowRight");
+  await expect(strip).toHaveAttribute("aria-valuenow", String(cut + 1));
   const box = await strip.boundingBox();
   const before = await strip.evaluate((c) => c.toDataURL());
   await page.mouse.move(box.x + box.width * 0.35, box.y + 10);
@@ -628,4 +662,116 @@ test("second OCR pass reads slanted handwriting and preserves manual edits", asy
   await toggle.click();
   if ((await input.inputValue()) !== "Ręczna korekta") await toggle.click();
   await expect(input).toHaveValue("Ręczna korekta");
+});
+
+async function record(page, invalidate = false) {
+  return page.evaluate(
+    (invalidate) =>
+      new Promise((resolve, reject) => {
+        const db = indexedDB.open("pismak", 1);
+        db.onsuccess = () => {
+          const tx = db.result.transaction("projects", "readwrite"),
+            store = tx.objectStore("projects"),
+            read = store.get("current");
+          read.onsuccess = () => {
+            if (invalidate) store.put({ ...read.result, schema: 1 }, "current");
+          };
+          tx.oncomplete = () => {
+            db.result.close();
+            resolve(read.result);
+          };
+          tx.onabort = () => reject(tx.error);
+        };
+      }),
+    invalidate,
+  );
+}
+async function loadDemo(page) {
+  await page.click('nav [data-step="1"]');
+  await page.click("#demo");
+  await expect
+    .poll(async () => Object.keys((await record(page))?.ink || {}).length)
+    .toBe(11);
+}
+test("a stale tab saves a separate downloadable copy", async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  const stale = await context.newPage();
+  await start(stale);
+  await loadDemo(page);
+  await stale.selectOption("#size", "A5");
+  await expect(stale.locator("#storageNotice")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#stats")).toContainText("11");
+  await page.click("#project");
+  const copy = JSON.parse(await download(page, "#copies button:first-child"));
+  expect(copy.options.size).toBe("A5");
+  expect(Object.keys((await record(page)).ink)).toHaveLength(11);
+});
+test("unsupported local records survive reloads and remain downloadable", async ({
+  page,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  const original = await record(page, true);
+  for (let i = 0; i < 2; i++) {
+    await page.reload();
+    await expect(page.locator("#rawBackup")).toBeVisible();
+    await page.selectOption("#size", "A5");
+    expect(await record(page)).toEqual({ ...original, schema: 1 });
+  }
+  expect(JSON.parse(await download(page, "#rawBackup"))).toEqual({
+    ...original,
+    schema: 1,
+  });
+  page.once("dialog", (d) => d.accept());
+  await page.click("#resumeSave");
+  await expect(page.locator("#storageNotice")).toBeHidden();
+  expect((await record(page)).schema).toBe(2);
+  await page.click("#project");
+  expect(
+    JSON.parse(await download(page, "#copies button:first-child")),
+  ).toEqual({ ...original, schema: 1 });
+});
+test("trace failure preserves the drawing and previous outline", async ({
+  page,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  const original = await record(page);
+  await page.locator("#glyphs button").first().click();
+  await page.locator("#pad").evaluate((c) => {
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 240, 240);
+    for (let i = 8; i < 232; i += 5) ctx.fillRect(i, 20, 2, 190);
+  });
+  await page.click("#apply");
+  await expect(page.locator("#drawError")).toBeVisible();
+  expect(await record(page)).toEqual(original);
+});
+test("21 sheet pages split into independently readable PDF batches", async ({
+  page,
+}) => {
+  await start(page);
+  await page.locator("summary").first().click();
+  await page.fill(
+    "#custom",
+    Array.from({ length: 41 }, (_, i) => String.fromCodePoint(0x410 + i)).join(
+      "",
+    ),
+  );
+  await page.locator("#density button").filter({ hasText: /^6$/ }).click();
+  await expect(page.locator("#stats")).toContainText("21 ·");
+  const archive = unzipSync(await download(page, "#download"));
+  expect(Object.keys(archive)).toEqual(["Pismak-1.pdf", "Pismak-21.pdf"]);
+  for (const [name, bytes] of Object.entries(archive)) {
+    expect(bytes.length).toBeLessThan(48 * 1024 ** 2);
+    expect(
+      Buffer.from(bytes)
+        .toString("latin1")
+        .match(/\/Type \/Page\b/g),
+    ).toHaveLength(name === "Pismak-1.pdf" ? 20 : 1);
+  }
 });

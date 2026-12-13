@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.12.0 · 2026-12-13
+
+- Korzystanie z Pismaka do celów niekomercyjnych jest bezpłatne. Użycie komercyjne wymaga wcześniejszego uzyskania odrębnej płatnej licencji.
+- Ochrona pracy przy konflikcie kart, błędzie odczytu projektu i zbyt złożonym obrysie.
+- Porównanie powtórzonych skanów, zachowanie wykluczeń i czyszczenie podglądu po cofnięciu.
+- ZIP z fontami bez kopii projektu, ponowny odczyt PDF w większej rozdzielczości i podział arkuszy na partie po 20 stron.
+- Korekta granic liter klawiaturą w trybie tekstu ciągłego.
+
 ## 0.11.0 · 2026-12-13
 
 - Ponowny odczyt niepewnych wierszy na wyprostowanej kopii oraz porównanie propozycji przyciskiem „Inny odczyt”.

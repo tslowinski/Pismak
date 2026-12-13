@@ -254,14 +254,56 @@ export function reviewWriting(lines, $, t, commit) {
         merge.onclick = () => change(false);
         tools.append(merge);
       }
+      let boundary = 1;
+      view.setAttribute("role", "slider");
+      view.setAttribute("aria-label", t("cutKeys"));
+      view.title = t("cutKeys");
       function draw() {
+        boundary = Math.max(1, Math.min(boundary, l.cuts.length - 2));
+        view.tabIndex = l.cuts.length >= 3 ? 0 : -1;
+        view.setAttribute("aria-valuemin", l.cuts[boundary - 1] + 1 || 0);
+        view.setAttribute("aria-valuemax", l.cuts[boundary + 1] - 1 || 0);
+        view.setAttribute("aria-valuenow", l.cuts[boundary] || 0);
+        view.setAttribute(
+          "aria-valuetext",
+          boundary +
+            " / " +
+            Math.max(0, l.cuts.length - 2) +
+            " · " +
+            (l.cuts[boundary] || 0) +
+            " px",
+        );
         const ctx = view.getContext("2d");
         ctx.drawImage(l.strip, 0, 0);
         ctx.fillStyle = "#374fea";
         const thick = Math.max(1, Math.round(view.width / 650));
         for (const x of l.cuts.slice(1, -1))
           ctx.fillRect(x - thick / 2, 0, thick, view.height);
+        if (document.activeElement === view && l.cuts.length >= 3) {
+          ctx.fillStyle = "#be3500";
+          ctx.fillRect(l.cuts[boundary] - thick, 0, 2 * thick, view.height);
+        }
       }
+      view.onfocus = view.onblur = draw;
+      view.onkeydown = (e) => {
+        if (
+          l.cuts.length < 3 ||
+          !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)
+        )
+          return;
+        e.preventDefault();
+        if (e.key === "ArrowUp" || e.key === "ArrowDown")
+          boundary += e.key === "ArrowUp" ? -1 : 1;
+        else {
+          const delta = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 5 : 1);
+          l.cuts[boundary] = Math.max(
+            l.cuts[boundary - 1] + 1,
+            Math.min(l.cuts[boundary + 1] - 1, l.cuts[boundary] + delta),
+          );
+          render();
+        }
+        draw();
+      };
       function update() {
         l.value = input.value;
         l.corrected = true;
@@ -289,6 +331,7 @@ export function reviewWriting(lines, $, t, commit) {
         for (let i = 2; i < l.cuts.length - 1; i++)
           if (Math.abs(x - l.cuts[i]) < Math.abs(x - l.cuts[moving]))
             moving = i;
+        boundary = moving;
         view.setPointerCapture(e.pointerId);
       };
       view.onpointermove = (e) => {
