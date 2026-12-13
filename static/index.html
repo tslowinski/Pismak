@@ -87,12 +87,7 @@
           </details>
         </div>
         <div class="field">
-          <label>{{characters_per_page}}</label>
-          <div id="density"></div>
-        </div>
-        <details>
-          <summary>{{print_settings}}</summary>
-          <div class="grid fields">
+          <div class="row paperOptions">
             <label
               >{{paper}}<select id="size">
                 <option>A4</option>
@@ -101,6 +96,14 @@
                 <option>Letter</option>
               </select></label
             >
+            <button id="fit" class="link">{{fit}}</button>
+          </div>
+          <label>{{characters_per_page}}</label>
+          <div id="density"></div>
+        </div>
+        <details>
+          <summary>{{print_settings}}</summary>
+          <div class="grid fields">
             <label
               >{{variants_per_character}}<select id="variants">
                 <option>1</option>
@@ -140,9 +143,12 @@
         <div class="summary">
           <span data-icon="file"></span><span id="stats"></span>
         </div>
-        <button class="primary" id="download">
-          <span data-icon="download"></span>{{download_pdf_template}}
-        </button>
+        <div class="printActions">
+          <button class="primary" id="download">
+            <span data-icon="download"></span>{{download_pdf_template}}
+          </button>
+          <button id="print">{{print}}</button>
+        </div>
         <button class="secondary" data-step="1">
           {{upload_or_draw_instead}} <span data-icon="right"></span>
         </button>
@@ -278,7 +284,19 @@
         <button data-step="2" class="secondary">{{edit_glyphs}}</button>
       </div>
     </section>
-    <aside>
+    <aside id="scanView" hidden>
+      <div class="top">
+        <span><span data-icon="eye"></span>{{scanView}}</span
+        ><select id="scanPage" aria-label="{{page}}"></select>
+      </div>
+      <div class="row modes">
+        <button id="original" aria-pressed="true">{{original}}</button
+        ><button id="processed" aria-pressed="false">{{processed}}</button>
+      </div>
+      <div id="scanGrid"></div>
+      <p>{{scanHelp}}</p>
+    </aside>
+    <aside id="templateView">
       <div class="top">
         <span><span data-icon="eye"></span>{{template_preview}}</span
         ><button id="zoom" aria-label="{{zoom_in}}">
@@ -405,7 +423,23 @@
   <dialog id="editor" aria-labelledby="editing">
     <button class="close">×</button>
     <h2 id="editing"></h2>
-    <canvas id="pad" width="240" height="240" tabindex="0"></canvas>
+    <div id="comparison">
+      <div id="source" hidden>
+        <span>{{original}}</span
+        ><canvas width="120" height="120" id="raw"></canvas>
+      </div>
+      <div>
+        <span id="editedLabel" hidden>{{processed}}</span
+        ><canvas id="pad" width="240" height="240" tabindex="0"></canvas>
+      </div>
+    </div>
+    <div id="adjust" hidden>
+      <label
+        >{{threshold}}
+        <input id="threshold" type="range" min="60" max="220" value="160"
+      /></label>
+      <button id="restore" class="link">{{restore}}</button>
+    </div>
     <div class="row">
       <button id="eraser" aria-pressed="false">{{eraser}}</button
       ><button id="undo">{{undo}}</button><button id="redo">{{redo}}</button

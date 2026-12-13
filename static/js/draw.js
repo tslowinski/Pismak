@@ -35,6 +35,15 @@ export function prepare(entries, opts) {
   }
   return { glyphs, files };
 }
+export function showCrop(c, crop) {
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(120, 120);
+  for (let i = 0; i < crop.length; i++) {
+    img.data.fill(crop[i], 4 * i, 4 * i + 3);
+    img.data[4 * i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
 export function editor($, t, commit) {
   const pad = $("pad"),
     ctx = pad.getContext("2d", { willReadFrequently: true });
@@ -181,7 +190,42 @@ export function editor($, t, commit) {
     commit(current, paths.length ? { paths } : null);
     $("editor").close();
   };
-  return (item, g) => {
+  return (item, g, original) => {
+    $("source").hidden =
+      $("adjust").hidden =
+      $("editedLabel").hidden =
+        !original;
+    $("comparison").classList.toggle("compare", !!original);
+    $("threshold").value = 160;
+    if (original) {
+      showCrop($("raw"), original.crop);
+      $("restore").onclick = () => {
+        save();
+        ctx.clearRect(0, 0, 240, 240);
+        ctx.drawImage(paint(original), 0, 0);
+        $("threshold").value = 160;
+      };
+      let adjusting = false;
+      $("threshold").oninput = () => {
+        if (!adjusting) save();
+        adjusting = true;
+        ctx.clearRect(0, 0, 240, 240);
+        ctx.drawImage($("raw"), 0, 0, 240, 240);
+        ctx.clearRect(0, 0, 240, 51);
+        ctx.clearRect(0, 230, 240, 10);
+        ctx.clearRect(0, 0, 10, 240);
+        ctx.clearRect(230, 0, 10, 240);
+        const paths = trace(pad, +$("threshold").value);
+        ctx.clearRect(0, 0, 240, 240);
+        ctx.drawImage(paint({ paths }), 0, 0);
+      };
+      $("threshold").onchange = () => (adjusting = false);
+    }
+    $("editor").onclose = () => {
+      $("restore").onclick = null;
+      $("threshold").oninput = null;
+      $("raw").width = 120;
+    };
     erase = false;
     $("eraser").setAttribute("aria-pressed", "false");
     current = item;

@@ -2,6 +2,8 @@ import example from "../../examples/demo.json";
 import { zipSync, strToU8 } from "fflate";
 import {
   geometry,
+  capacities,
+  printSheets,
   layouts,
   draw,
   sheetPDF,
@@ -10,7 +12,7 @@ import {
 } from "../../app/templates/sheet";
 import { readFiles } from "../../app/processing/input";
 import { trace } from "../../app/processing/vector";
-import { paint, prepare, editor } from "./draw";
+import { paint, prepare, editor, showCrop } from "./draw";
 import {
   langs,
   categories,
@@ -50,6 +52,8 @@ all("[data-icon]").forEach(
 const ui = document.documentElement.lang,
   t = (k) => (ui === "pl" ? pl : en)[k] || "",
   display = new Intl.DisplayNames(ui, { type: "language" });
+let scans = [],
+  showOriginal = true;
 let p = fresh(),
   items = [],
   pages = [],
@@ -153,6 +157,16 @@ for (const count of Object.keys(layouts))
       update();
     }),
   );
+$("fit").onclick = () => {
+  const candidates = capacities(p.options).map((count) => ({
+    count,
+    side: geometry({ ...p.options, count }).side,
+    length: list({ ...p, count }).pages.length,
+  }));
+  candidates.sort((a, b) => a.length - b.length || b.side - a.side);
+  p.count = candidates[0].count;
+  update();
+};
 $("select").onclick = () => {
   $("languages").hidden = !$("languages").hidden;
   $("select").setAttribute("aria-expanded", !$("languages").hidden);
@@ -197,6 +211,8 @@ function sync() {
 }
 function update() {
   version++;
+  const counts = capacities(p.options);
+  if (!counts.includes(p.count)) p.count = counts.at(-1);
   const data = list(p);
   items = data.items;
   pages = data.pages;
@@ -211,6 +227,7 @@ function update() {
     $("selected").prepend(f);
   }
   all("#density button").forEach((b) => {
+    b.hidden = !counts.includes(+b.textContent);
     b.classList.toggle("on", +b.textContent === p.count);
     b.setAttribute("aria-pressed", +b.textContent === p.count);
   });
@@ -239,7 +256,10 @@ function options() {
 function render() {
   $("prev").disabled = !page;
   $("next").disabled = page >= pages.length - 1;
-  $("one").disabled = $("download").disabled = !items.length;
+  $("print").disabled =
+    $("one").disabled =
+    $("download").disabled =
+      !items.length;
   $("page").textContent =
     t("page") + " " + (pages.length ? page + 1 : 0) + " / " + pages.length;
   const c = draw(options(), pages[page] || [], page, pages.length, 5, true);
@@ -316,6 +336,7 @@ async function pdf(group, selection, o = options()) {
     "application/pdf",
   );
 }
+$("print").onclick = run(() => printSheets(options(), pages, progress));
 $("download").onclick = run(() => pdf(pages));
 $("one").onclick = run(() => pdf(pages, [page]));
 $("calibrate").onclick = run(() =>
@@ -359,6 +380,9 @@ function snapshot() {
 function replace(next) {
   if (Object.keys(p.ink).length && !confirm(t("replace"))) return false;
   previous = null;
+  scans = [];
+  $("scanGrid").replaceChildren();
+  $("raw").width = 120;
   p = next;
   files = [];
   fileList();
@@ -420,25 +444,32 @@ $("drop").ondrop = (e) => {
   fileList();
 };
 $("read").onclick = run(async () => {
-  const scans = await readFiles(files, progress);
-  if (!scans.some((s) => s.glyphs.some((g) => g.paths.length)))
-    throw Error("blank");
+  const batch = await readFiles(files, progress);
+  const blank = !batch.some((s) => s.glyphs.some((g) => g.paths.length));
   if (
-    scans.some((s) => s.id !== p.id) &&
+    batch.some((s) => s.id !== p.id) &&
     Object.keys(p.ink).length &&
     !confirm(t("merge"))
   )
     return;
   snapshot();
   if (!Object.keys(p.ink).length) {
-    const s = scans[0];
+    const s = batch[0];
     if (s.id !== p.id && s.id !== "legacy") {
       const next = fromSheet(s);
       p = next;
     }
   }
   const selected = new Set(list(p).items.map(key));
-  for (const s of scans.sort((a, b) => a.index - b.index))
+  scans = batch.sort((a, b) => a.index - b.index);
+  showOriginal = true;
+  $("scanPage").replaceChildren(
+    ...scans.map(
+      (s, i) =>
+        new Option(t("page") + " " + (s.index + 1) + " / " + s.total, i),
+    ),
+  );
+  for (const s of scans)
     for (const g of s.glyphs) {
       const k = key([g.char, g.v]);
       if (!selected.has(k) && !p.imported.includes(k)) p.imported.push(k);
@@ -449,6 +480,7 @@ $("read").onclick = run(async () => {
   fileList();
   sync();
   step(2);
+  if (blank) notify("blank");
 });
 $("demo").onclick = async () => {
   const demo = fresh();
@@ -476,12 +508,64 @@ const edit = editor($, t, (item, g) => {
   persist();
   gallery();
 });
+function sourceFor(a) {
+  const current = scans[+$("scanPage").value];
+  for (const s of [current, ...scans]) {
+    const source = s?.glyphs.find((g) => g.char === a[0] && g.v === a[1]);
+    if (source) return source;
+  }
+}
+function review() {
+  const s = scans[+$("scanPage").value];
+  const visible = active === 2 && !!s;
+  $("scanView").hidden = !visible;
+  $("templateView").hidden = visible;
+  if (!visible) return;
+  const columns = s.id === "legacy" ? 5 : layouts[s.count][s.land ? 1 : 0];
+  $("original").setAttribute("aria-pressed", showOriginal);
+  $("processed").setAttribute("aria-pressed", !showOriginal);
+  const grid = $("scanGrid");
+  grid.style.gridTemplateColumns = "repeat(" + columns + ",minmax(36px,1fr))";
+  grid.replaceChildren(
+    ...s.glyphs.map((g) => {
+      const a = [g.char, g.v],
+        current = p.ink[key(a)];
+      const cell = button("", () => edit(a, current, g));
+      cell.setAttribute(
+        "aria-label",
+        t("edit") + " " + g.char + " · " + (g.v + 1),
+      );
+      cell.title = g.char + " · " + (g.v + 1);
+      const image = canvas(120);
+      if (showOriginal) showCrop(image, g.crop);
+      else {
+        image.getContext("2d").drawImage(paint(current, 120), 0, 0);
+        const label = document.createElement("span");
+        label.textContent = g.char;
+        cell.append(label);
+      }
+      if (current?.warn) cell.className = "warning";
+      cell.append(image);
+      return cell;
+    }),
+  );
+}
+$("original").onclick = () => {
+  showOriginal = true;
+  review();
+};
+$("processed").onclick = () => {
+  showOriginal = false;
+  review();
+};
+$("scanPage").onchange = review;
 function ready() {
   return items
     .map((a) => [...a, p.ink[key(a)]])
     .filter((a) => a[2]?.paths.length);
 }
 function gallery() {
+  review();
   const filled = ready();
   all("nav button")[3].disabled = $("make").disabled = !filled.length;
   $("missing").disabled = filled.length === items.length;
@@ -508,7 +592,7 @@ function gallery() {
       continue;
     const label =
       a[0] + (a[1] ? " ·" + (a[1] + 1) : "") + (g?.warn ? " ⚠" : "");
-    const b = button(label, () => edit(a, g));
+    const b = button(label, () => edit(a, g, sourceFor(a)));
     b.setAttribute(
       "aria-label",
       label + " " + (g ? t("readyLabel") : t("missing")),
@@ -521,6 +605,7 @@ function gallery() {
 $("filter").onchange = gallery;
 function step(n) {
   active = n;
+  if (n !== 2) review();
   all(".stage").forEach((s, i) => (s.hidden = n !== i));
   all("nav button").forEach((b, i) => {
     b.classList.toggle("active", i === n);

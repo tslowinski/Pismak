@@ -43,7 +43,7 @@ export function fresh(preset) {
     languages: ["pl"],
     groups: categories.slice(0, 3),
     excluded: [],
-    count: 30,
+    count: 80,
     ink: {},
     imported: [],
   };

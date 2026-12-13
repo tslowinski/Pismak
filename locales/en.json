@@ -137,5 +137,14 @@
   "fallback": "Missing characters use a system font.",
   "many": "Too many characters for one file. Select a smaller set.",
   "merge": "Different project. Add its glyphs and replace matching cells?",
-  "refreshNote": "Settings changed. Update the preview to see the result."
+  "refreshNote": "Settings changed. Update the preview to see the result.",
+  "fit": "Fit to paper",
+  "print": "Print",
+  "scanView": "Scan preview",
+  "original": "Original",
+  "processed": "Edited",
+  "scanHelp": "Select a cell to compare and edit the extracted glyph. The preview shows the latest batch.",
+  "threshold": "Ink sensitivity",
+  "restore": "Restore extraction",
+  "printLimit": "Direct printing supports up to 20 pages. For a larger set, download the PDF."
 }

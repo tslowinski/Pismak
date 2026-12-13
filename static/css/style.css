@@ -1018,3 +1018,150 @@ nav button {
     width: 100%;
   }
 }
+.paperOptions label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.printActions {
+  display: flex;
+  gap: 10px;
+}
+#print {
+  border: 1px solid var(--blue);
+  border-radius: 12px;
+  padding: 0 20px;
+}
+#printSheets {
+  display: none;
+}
+#scanView {
+  color: #191a30;
+  gap: 16px;
+}
+#scanView .row {
+  margin: 0;
+  gap: 0;
+  justify-content: center;
+}
+#scanView .modes button {
+  min-height: 44px;
+  background: white;
+  color: #232644;
+  padding: 8px 18px;
+  font-size: 14px;
+}
+#scanView .modes button:first-child {
+  border-radius: 12px 0 0 12px;
+}
+#scanView .modes button:last-child {
+  border-radius: 0 12px 12px 0;
+}
+#scanView .modes button[aria-pressed="true"] {
+  background: #3946d7;
+  color: white;
+}
+#scanView p {
+  margin: 0;
+  color: #464962;
+  font-size: 14px;
+}
+#scanGrid {
+  display: grid;
+  max-height: 58vh;
+  overflow: auto;
+  align-content: start;
+  gap: 1px;
+  background: #d7d9e3;
+  padding: 1px;
+}
+#scanGrid button {
+  position: relative;
+  background: white;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+#scanGrid button:hover,
+#scanGrid button:focus-visible {
+  outline: 3px solid #4656ed;
+  outline-offset: -3px;
+  z-index: 1;
+}
+#scanGrid .warning:after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: #c7370b;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}
+#scanGrid span {
+  position: absolute;
+  left: 4%;
+  top: 0;
+  font-size: 10px;
+  color: #333;
+}
+#scanGrid canvas {
+  width: 100%;
+  display: block;
+}
+#comparison.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  text-align: center;
+}
+.compare canvas {
+  width: 100%;
+  display: block;
+  border: 1px solid #9faedd;
+  margin-top: 8px;
+}
+.compare #pad {
+  width: 100%;
+  margin-top: 8px;
+}
+#adjust {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#adjust label {
+  margin: 0;
+  font-size: 14px;
+}
+#adjust input {
+  vertical-align: middle;
+}
+@media (max-width: 810px) {
+  #scanView {
+    order: -1;
+    position: static;
+  }
+  #scanGrid {
+    max-height: 36vh;
+  }
+  #scanView .modes button {
+    padding: 7px 12px;
+  }
+  #print {
+    padding: 0 10px;
+  }
+  .printActions .primary {
+    font-size: 14px;
+  }
+}
+@media print {
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+}

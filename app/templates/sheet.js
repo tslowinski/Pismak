@@ -1,3 +1,4 @@
+import { deflateSync, strToU8 } from "fflate";
 import QR from "qrcode";
 import { jsPDF } from "jspdf";
 export const sizes = {
@@ -14,7 +15,12 @@ export const layouts = {
   42: [6, 7],
   56: [7, 8],
   72: [8, 9],
+  80: [8, 10],
   90: [9, 10],
+  120: [10, 12],
+  165: [11, 15],
+  180: [10, 18],
+  192: [12, 16],
 };
 export function canvas(w, h = w) {
   const c = document.createElement("canvas");
@@ -32,7 +38,8 @@ export function geometry(o) {
   const side = Math.min((w - 26) / nx, (h - 57) / ny);
   const cell = (i) => [
     (w - side * nx) / 2 + (i % nx) * side,
-    42 + (h - 57 - side * ny) / 2 + Math.floor(i / nx) * side,
+    Math.min(42 + (h - 57 - side * ny) / 2, h - 16.4 - side * ny) +
+      Math.floor(i / nx) * side,
     side,
     side,
   ];
@@ -48,6 +55,18 @@ export function geometry(o) {
       [12, h - 12],
     ],
   };
+}
+// EN: Keep the original presets for existing sheets. Dense grids need 15 mm cells.
+// PL: Zachowaj starsze układy. Gęste siatki wymagają pól o boku 15 mm.
+export function capacities(options) {
+  return Object.keys(layouts)
+    .map(Number)
+    .filter((count) => {
+      if (count <= 90) return true;
+      if ((count === 180 && !options.land) || (count === 192 && options.land))
+        return false;
+      return geometry({ ...options, count }).side >= 15;
+    });
 }
 export function draw(o, items, index, total, scale = 7, preview = false) {
   const { w, h, anchors, cell } = geometry(o);
@@ -84,7 +103,16 @@ export function draw(o, items, index, total, scale = 7, preview = false) {
     ligatures,
     o.settings,
   ]);
-  const code = QR.create("PS3" + body, { errorCorrectionLevel: "M" }).modules;
+  const payload =
+    o.count > 90
+      ? [
+          {
+            mode: "byte",
+            data: new Uint8Array([80, 83, 52, ...deflateSync(strToU8(body))]),
+          },
+        ]
+      : "PS3" + body;
+  const code = QR.create(payload, { errorCorrectionLevel: "M" }).modules;
   const unit = (32 * scale) / code.size;
   ctx.save();
   ctx.resetTransform();
@@ -206,4 +234,38 @@ export function specimen(text, face, sz) {
   }
   emit();
   return doc.output("arraybuffer");
+}
+
+export async function printSheets(o, pages, progress) {
+  if (!pages.length) throw Error("empty");
+  if (pages.length > 20) throw Error("printLimit");
+  const { w, h } = geometry(o);
+  const host = document.createElement("div");
+  host.id = "printSheets";
+  const style = document.createElement("style");
+  style.textContent =
+    "@media print {@page { size: " +
+    w +
+    "mm " +
+    h +
+    "mm; margin:0 } body > :not(#printSheets){display:none!important} #printSheets{display:block} #printSheets canvas{width:" +
+    w +
+    "mm;height:" +
+    h +
+    "mm;display:block;break-inside:avoid} #printSheets canvas+canvas{break-before:page}}";
+  try {
+    document.head.append(style);
+    document.body.append(host);
+    for (let i = 0; i < pages.length; i++) {
+      host.append(
+        draw(o, pages[i], i, pages.length, Math.min(10, 3000 / Math.max(w, h))),
+      );
+      await progress(i + 1, pages.length);
+    }
+    document.getElementById("busy").close();
+    window.print();
+  } finally {
+    host.remove();
+    style.remove();
+  }
 }

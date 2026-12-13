@@ -101,7 +101,11 @@ test("reject blank sheets and invalid files", async ({ page }) => {
   await expect(page.locator("#alert")).toContainText("Nie wykryto", {
     timeout: 15000,
   });
-  await page.locator("#list button").click();
+  await expect(page.locator("#scanPage option")).toHaveCount(3);
+  await page.selectOption("#scanPage", "1");
+  await expect(page.locator("#scanGrid button")).toHaveCount(30);
+  await page.click("#alert");
+  await page.click('nav [data-step="1"]');
   await page.setInputFiles("#files", {
     name: "fake.jpg",
     mimeType: "image/jpeg",
@@ -112,19 +116,23 @@ test("reject blank sheets and invalid files", async ({ page }) => {
 });
 for (const [size, count, land] of [
   ["A4", 30, false],
+  ["A4", 192, false],
+  ["A4", 180, true],
+  ["A5", 80, false],
   ["A5", 90, true],
   ["Letter", 6, false],
   ["A3", 56, false],
 ]) {
   test("sheet " + size + " " + count, async ({ page }) => {
     await start(page);
+    await page.locator("summary").nth(1).click();
+    await page.selectOption("#size", size);
+    if (land) await page.check("#land");
+    if (count > 90) await page.selectOption("#variants", "3");
     await page
       .locator("#density button")
       .filter({ hasText: new RegExp("^" + count + "$") })
       .click();
-    await page.locator("summary").nth(1).click();
-    await page.selectOption("#size", size);
-    if (land) await page.check("#land");
     await page.evaluate(
       ({ size, count, land }) => {
         const original = HTMLCanvasElement.prototype.toDataURL;
@@ -136,9 +144,15 @@ for (const [size, count, land] of [
               A5: [148, 210],
               Letter: [215.9, 279.4],
             }[size];
-            let [nx, ny] = { 6: [2, 3], 30: [5, 6], 56: [7, 8], 90: [9, 10] }[
-              count
-            ];
+            let [nx, ny] = {
+              6: [2, 3],
+              30: [5, 6],
+              56: [7, 8],
+              80: [8, 10],
+              90: [9, 10],
+              180: [10, 18],
+              192: [12, 16],
+            }[count];
             if (land) {
               [w, h] = [h, w];
               [nx, ny] = [ny, nx];
@@ -151,7 +165,8 @@ for (const [size, count, land] of [
             ctx.fillText(
               "A",
               (w - a * nx) / 2 + 0.5 * a,
-              42 + (h - 57 - a * ny) / 2 + 0.77 * a,
+              Math.min(42 + (h - 57 - a * ny) / 2, h - 16.4 - a * ny) +
+                0.77 * a,
             );
           }
           return original.apply(this, args);
@@ -174,7 +189,12 @@ for (const [size, count, land] of [
     await page.click("#read");
     await expect(page.locator("#busy")).not.toBeVisible({ timeout: 22000 });
     expect(await page.locator("#alert").innerText()).toBe("");
-    await expect(page.locator("#report")).toContainText("Gotowe 1 / 80");
+    await expect(page.locator("#report")).toContainText(
+      "Gotowe 1 / " + (count > 90 ? 240 : 80),
+    );
+    await expect(page.locator("#scanGrid button")).toHaveCount(
+      Math.min(count, count > 90 ? 240 : 80),
+    );
     if (size === "A5") await expect(page.locator("#stats")).toContainText("A5");
     await expect(
       page.locator("#glyphs button").first().locator("canvas"),
@@ -236,6 +256,7 @@ test("keyboard and alternative views", async ({ page }) => {
 });
 test("rotated photograph and a diacritic", async ({ page }) => {
   await start(page);
+  await page.locator("#density button").filter({ hasText: /^30$/ }).click();
   const jpg = await page.evaluate(() => {
     const original = document.querySelector("#paper canvas");
     const c = document.createElement("canvas");
@@ -271,4 +292,47 @@ test("rotated photograph and a diacritic", async ({ page }) => {
   await page.click("#project");
   const project = JSON.parse((await download(page, "#backup")).toString());
   expect(Object.values(project.ink)[0].paths).toHaveLength(2);
+  expect(project.ink[Object.keys(project.ink)[0]]).not.toHaveProperty("crop");
+  await page.click("#manage .close");
+  await page.locator("#scanGrid button").first().click();
+  await expect(page.locator("#raw")).toBeVisible();
+  const padImage = () =>
+    page.locator("#pad").evaluate((pad) => pad.toDataURL());
+  const firstRead = await padImage();
+  await page.locator("#threshold").press("Home");
+  expect((await padImage()) !== firstRead).toBe(true);
+  await page.click("#undo");
+  expect((await padImage()) === firstRead).toBe(true);
+  await page.click("#clear");
+  await page.click("#apply");
+  await expect(page.locator("#report")).toContainText("Gotowe 0 / 80");
+  await page.click("#processed");
+  await page.locator("#scanGrid button").first().click();
+  await page.click("#restore");
+  await page.click("#apply");
+  await expect(page.locator("#report")).toContainText("Gotowe 1 / 80");
+});
+test("fit and native A5 print", async ({ page }) => {
+  await start(page);
+  await expect(page.locator("#stats")).toContainText("Strony 1");
+  await page.selectOption("#size", "A5");
+  await page.locator("#density button").filter({ hasText: /^30$/ }).click();
+  await page.click("#fit");
+  await expect(page.locator("#stats")).toContainText("Strony 1 · A5");
+  await expect(page.locator("#density .on")).toHaveText("80");
+  await page.evaluate(
+    () =>
+      (window.print = () => {
+        window.layout = {
+          pages: document.querySelectorAll("#printSheets canvas").length,
+          style: document.head.querySelector("style:last-child").textContent,
+        };
+      }),
+  );
+  await page.click("#print");
+  await expect.poll(() => page.evaluate(() => window.layout?.pages)).toBe(1);
+  expect(await page.evaluate(() => window.layout.style)).toContain(
+    "148mm 210mm",
+  );
+  await expect(page.locator("#printSheets")).toHaveCount(0);
 });

@@ -137,5 +137,14 @@
   "fallback": "Brakujące znaki zastępuje font systemowy.",
   "many": "Za dużo znaków na jeden plik. Wybierz mniejszy zestaw.",
   "merge": "Inny projekt. Dodać znaki z arkusza i zastąpić powtarzające się pola?",
-  "refreshNote": "Ustawienia zmienione. Odśwież podgląd przed oceną wyniku."
+  "refreshNote": "Ustawienia zmienione. Odśwież podgląd przed oceną wyniku.",
+  "fit": "Dopasuj do papieru",
+  "print": "Drukuj",
+  "scanView": "Podgląd skanu",
+  "original": "Skan",
+  "processed": "Po poprawkach",
+  "scanHelp": "Wybierz pole, aby porównać skan z wyciętym znakiem i poprawić go. Podgląd obejmuje ostatnio wczytaną partię.",
+  "threshold": "Czułość odczytu",
+  "restore": "Przywróć odczyt",
+  "printLimit": "Bezpośredni wydruk obejmuje do 20 stron. Dla większego zestawu pobierz PDF."
 }

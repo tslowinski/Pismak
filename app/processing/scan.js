@@ -1,3 +1,4 @@
+import { inflateSync, strFromU8 } from "fflate";
 import jsQR from "jsqr";
 import { geometry, layouts, sizes } from "../templates/sheet";
 import { trace } from "./vector";
@@ -144,7 +145,19 @@ function findPage(points, gray, w) {
           data[start + 3] = 255;
         }
       const qr = jsQR(data, N, N, { inversionAttempts: "dontInvert" });
-      if (!qr?.data.startsWith("PS3")) continue;
+      if (!qr) continue;
+      const packed =
+        qr.binaryData[0] === 80 &&
+        qr.binaryData[1] === 83 &&
+        qr.binaryData[2] === 52;
+      if (!packed && !qr.data.startsWith("PS3")) continue;
+      const payload = packed
+        ? strFromU8(
+            inflateSync(Uint8Array.from(qr.binaryData.slice(3)), {
+              out: new Uint8Array(4096),
+            }),
+          )
+        : qr.data.slice(3);
       const [
         id,
         format,
@@ -156,7 +169,7 @@ function findPage(points, gray, w) {
         variants,
         ligatures,
         settings,
-      ] = JSON.parse(qr.data.slice(3));
+      ] = JSON.parse(payload);
       if (
         typeof id !== "string" ||
         !/^[a-z0-9-]{1,16}$/i.test(id) ||
@@ -168,7 +181,9 @@ function findPage(points, gray, w) {
         index < 0 ||
         index >= total ||
         total > 2000 ||
-        !/^([0-4]){0,90}$/.test(variants)
+        typeof variants !== "string" ||
+        variants.length > count ||
+        !/^[0-4]*$/.test(variants)
       )
         throw Error("markers");
       const lengths = new Map(ligatures),
@@ -227,6 +242,15 @@ export function scan({ width: w, height: h, data }) {
       ctx = c.getContext("2d");
     const image = ctx.createImageData(n, n),
       luma = new Uint8Array(n * n);
+    // EN: Keep a small grayscale crop only in memory for visual comparison.
+    // PL: Zachowaj mały wycinek w skali szarości tylko w pamięci do porównania.
+    const crop = new Uint8Array(120 * 120);
+    for (let row = 0; row < 120; row++)
+      for (let col = 0; col < 120; col++)
+        crop[row * 120 + col] = sample(
+          x + (col * a) / 120,
+          y + (row * b) / 120,
+        );
     let sum = 0,
       amount = 0;
     for (let j = 51; j < 231; j++)
@@ -253,7 +277,7 @@ export function scan({ width: w, height: h, data }) {
       }
     ctx.putImageData(image, 0, 0);
     const paths = trace(c);
-    return { char, v, paths, warn: edge || paths.length > 12 };
+    return { char, v, paths, crop, warn: edge || paths.length > 12 };
   });
   return { ...meta, glyphs };
 }
