@@ -20,6 +20,8 @@
 
 In **Scans → Free handwriting**, add JPEGs, PNGs or multi-page PDFs without a QR code. Each batch supports up to 20 pages and 48 MB, with 32 megapixels per photo. Split dense documents into smaller batches if needed. Use left-to-right text. For automatic perspective correction, photograph a light sheet on a dark background with all four corners visible. Turn off rule removal if it erases strokes.
 
+For uncertain readings, Pismak retries OCR on a straightened copy of the line. When results differ, use **Alternative reading** to compare them and return to your manual correction. This extra pass takes more time. Samples retain their original slant.
+
 1. Choose local OCR in Polish, English, German, French, Spanish or Ukrainian, or transcribe manually. Each line shows the lowest word confidence reported by OCR. Check every assignment for cursive writing. Blank pages are skipped.
 2. Select a page. Merge fragments or place the cursor at the text break and select the cut height as a percentage from the top. Paste the current page transcript with matching line breaks (up to 180 characters per line). Clear lines to skip them. Drag the blue boundaries last, since editing a line recalculates its cuts.
 3. The table combines all pages. Choose up to five variants per character. Click the large sample to cycle through primary forms. Disable unwanted thumbnails. Replacing existing variants requires confirmation. Review accents, dots and joins in the editor.
@@ -27,7 +29,7 @@ In **Scans → Free handwriting**, add JPEGs, PNGs or multi-page PDFs without a 
 
 ## Run locally
 
-Version 0.10.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.11.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv

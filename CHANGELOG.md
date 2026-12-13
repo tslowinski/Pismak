@@ -2,6 +2,11 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.11.0 · 2026-12-13
+
+- Retry uncertain lines using a straightened copy and compare suggestions with the “Alternative reading” button.
+- Improve faint handwriting detection, remove small specks and associate detached dots with letters below.
+
 ## 0.10.0 · 2026-12-13
 
 - Scan review and corrections, A5 printing and A4 grids with up to 192 cells.

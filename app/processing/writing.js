@@ -92,11 +92,20 @@ function rectify(page) {
 function removeRules(mask, w, h) {
   function sweep(n, count, step, stride) {
     const before = mask.slice();
+    // Require page-spanning ink before removing short vertical rule fragments.
+    // Krótkie fragmenty usuwaj tylko w kolumnach z długą linią.
+    const shortRun = Math.round(n * 0.08);
     for (let j = 0; j < count; j++) {
       let start = 0;
+      let threshold = n * 0.32;
+      if (step === w) {
+        let coverage = 0;
+        for (let i = 0; i < n; i++) coverage += before[j * stride + i * step];
+        if (coverage > n * 0.4) threshold = shortRun;
+      }
       for (let i = 0; i <= n; i++) {
         if (i < n && before[j * stride + i * step]) continue;
-        if (i - start > n * 0.32) {
+        if (i - start > threshold) {
           for (let k = start; k < i; k++) {
             const index = j * stride + k * step;
             let a = j,
@@ -119,6 +128,36 @@ function removeRules(mask, w, h) {
   sweep(w, h, 1, w);
   sweep(h, w, w, 1);
 }
+// Remove isolated dust by component size, keeping connected strokes and dots.
+// Usuwaj drobiny według wielkości, zachowując połączone kreski i kropki.
+function denoise(mask, w, h) {
+  const min = Math.max(3, Math.min(10, Math.round((w * h) / 900000)));
+  const queue = new Int32Array(min);
+  for (let i = 0; i < mask.length; i++) {
+    if (mask[i] !== 1) continue;
+    let size = 1,
+      connected = false;
+    queue[0] = i;
+    mask[i] = 2;
+    for (let j = 0; j < size && size < min && !connected; j++) {
+      const k = queue[j],
+        x = k % w;
+      for (let dy = -1; dy <= 1 && size < min; dy++) {
+        for (let dx = -1; dx <= 1 && size < min; dx++) {
+          if (x + dx < 0 || x + dx >= w) continue;
+          const q = k + dy * w + dx;
+          if (mask[q] === 3) connected = true;
+          if (mask[q] !== 1) continue;
+          mask[q] = 2;
+          queue[size++] = q;
+        }
+      }
+    }
+    for (let j = 0; j < size; j++)
+      mask[queue[j]] = connected || size >= min ? 3 : 0;
+  }
+  for (let i = 0; i < mask.length; i++) mask[i] = mask[i] ? 1 : 0;
+}
 function inkMask(page, clean) {
   const { width: w, height: h } = page,
     ctx = page.getContext("2d", { willReadFrequently: true });
@@ -137,6 +176,7 @@ function inkMask(page, clean) {
     }
   }
   const mask = new Uint8Array(w * h);
+  const strong = new Uint32Array(h);
   for (let y = 0; y < h; y++) {
     const a = Math.max(0, y - radius),
       b = Math.min(h, y + radius + 1);
@@ -149,10 +189,24 @@ function inkMask(page, clean) {
           integral[b * stride + l] +
           integral[a * stride + l]) /
         ((r - l) * (b - a));
-      mask[y * w + x] = d[4 * (y * w + x)] < Math.min(200, avg - 34);
+      const gray = d[4 * (y * w + x)];
+      if (gray < Math.min(200, avg - 34)) {
+        mask[y * w + x] = 1;
+        strong[y]++;
+      } else if (gray < Math.min(232, avg - 22)) mask[y * w + x] = 2;
     }
   }
+  // Enable light pencil strokes only where there is little dark ink.
+  // Wzmocnij jasne kreski tylko w pasach bez wyraźnego ciemnego pisma.
+  for (let y = 0; y < h; y++) {
+    let dark = 0;
+    for (let j = Math.max(0, y - radius); j <= Math.min(h - 1, y + radius); j++)
+      dark += strong[j];
+    const weak = dark < Math.max(3, radius * w * 0.002) ? 1 : 0;
+    for (let i = y * w; i < (y + 1) * w; i++) if (mask[i] === 2) mask[i] = weak;
+  }
   if (clean) removeRules(mask, w, h);
+  denoise(mask, w, h);
   // Estimate the skew using horizontal projections of sampled ink pixels.
   // Oszacuj nachylenie wierszy z rzutów poziomych próbek atramentu.
   const points = [];
@@ -188,6 +242,7 @@ function inkMask(page, clean) {
     }
   }
   if (clean) removeRules(corrected, w, h);
+  denoise(corrected, w, h);
   for (let i = 0; i < corrected.length; i++) {
     rows[Math.floor(i / w)] += corrected[i];
     d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = corrected[i] ? 0 : 255;
@@ -201,11 +256,42 @@ function detect(page, clean) {
   const bands = [],
     gap = Math.max(3, Math.round(w / 160));
   for (let y = 0; y < h; y++)
-    if (rows[y] >= Math.max(2, w / 900) && rows[y] < w * 0.82) {
+    if (rows[y] >= Math.max(3, w / 900) && rows[y] < w * 0.82) {
       const last = bands.at(-1);
       if (!last || y - last.end > gap) bands.push({ start: y, end: y + 1 });
       else last.end = y + 1;
     }
+  // Group detached accents and dots with the body directly below.
+  // Przypisz odłączone kropki i akcenty do liter tuż pod nimi.
+  for (let i = bands.length - 2; i >= 0; i--) {
+    const mark = bands[i],
+      body = bands[i + 1],
+      height = body.end - body.start;
+    if (
+      mark.end - mark.start > Math.min(height * 0.4, w / 50) ||
+      body.start - mark.end > Math.min(height * 0.52, w / 30)
+    )
+      continue;
+    let matches = 0,
+      total = 0;
+    const columns = new Uint8Array(w);
+    for (let y = body.start; y < body.end; y++)
+      for (let x = 0; x < w; x++) if (!d[4 * (y * w + x)]) columns[x] = 1;
+    const range = Math.ceil(height * 0.35);
+    for (let y = mark.start; y < mark.end; y++)
+      for (let x = 0; x < w; x++)
+        if (!d[4 * (y * w + x)]) {
+          total++;
+          if (
+            columns.subarray(Math.max(0, x - range), x + range + 1).includes(1)
+          )
+            matches++;
+        }
+    if (total && matches >= total * 0.65) {
+      body.start = mark.start;
+      bands.splice(i, 1);
+    }
+  }
   return extract(page, d, bands);
 }
 function extract(page, d, bands) {
@@ -309,7 +395,95 @@ export function reshape(rows, percent) {
   }
   return result;
 }
-async function recognize(page, lang) {
+// Keep original outlines and use a separate OCR view for upright, scaled rows.
+// Oryginalne kontury pozostają w projekcie. OCR czyta wyprostowaną kopię.
+function upright(lines) {
+  const regions = [];
+  let y = 14,
+    width = 0;
+  for (const l of lines) {
+    const scale = Math.min(48 / l.strip.height, 3200 / l.strip.width, 2);
+    const w = Math.round(scale * l.strip.width),
+      h = Math.max(1, Math.round(scale * l.strip.height));
+    regions.push({ line: l, scale, start: y, end: y + h, w });
+    width = Math.max(width, w);
+    y += h + 24;
+  }
+  const c = canvas(width + 40, y),
+    ctx = c.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingQuality = "high";
+  for (const { line, start, end, w } of regions)
+    ctx.drawImage(line.strip, 20, start, w, end - start);
+  return { c, regions };
+}
+function collect(tsv, regions) {
+  for (const record of tsv.split("\n")) {
+    const parts = record.split("\t");
+    if (parts[0] !== "5" || !parts[11]?.trim()) continue;
+    const [x, y, w, h] = parts.slice(6, 10).map(Number);
+    const region = regions.find(
+      (r) => r.start <= y + h / 2 && r.end > y + h / 2,
+    );
+    if (!region) continue;
+    const { line, scale } = region;
+    const left = scale ? (x - 20) / scale : x - line.x;
+    region.words.push({
+      x: left,
+      w: w / (scale || 1),
+      confidence: Number(parts[10]),
+      text: parts[11].trim(),
+    });
+  }
+  for (const r of regions) r.words.sort((a, b) => a.x - b.x);
+}
+function quality(words) {
+  if (!words.length) return -1;
+  let total = 0,
+    length = 0;
+  for (const word of words) {
+    const n = word.text.length;
+    total += word.confidence * n;
+    length += n;
+  }
+  return total / length;
+}
+// Compare overlapping words only. Never slide labels along the rest of the line.
+// Łącz tylko pokrywające się słowa, bez przesuwania dalszych etykiet.
+function combine(line, other) {
+  const original = line.words;
+  const [first, second] =
+    !original.length ||
+    (quality(original) < 65 && quality(other) > quality(original) + 10)
+      ? [other, original]
+      : [original, other];
+  const best = first.map((word) => {
+    const matches = second.filter(
+      (b) =>
+        Math.min(word.x + word.w, b.x + b.w) - Math.max(word.x, b.x) >
+        0.65 * Math.max(word.w, b.w),
+    );
+    const candidate = matches[0];
+    if (
+      matches.length !== 1 ||
+      word.confidence >= 70 ||
+      candidate.confidence < 90 ||
+      candidate.confidence <= word.confidence + 22
+    )
+      return word;
+    return candidate;
+  });
+  const text = (words) => words.map((a) => a.text).join(" ");
+  line.words = best;
+  line.alternatives = [original, other].filter(
+    (words, i) =>
+      words.length &&
+      text(words) !== text(best) &&
+      (!i || text(words) !== text(original)),
+  );
+}
+async function recognize(page, lang, lines) {
   let worker,
     timer,
     expired = false;
@@ -327,7 +501,26 @@ async function recognize(page, lang) {
       return;
     }
     await worker.setParameters({ tessedit_pageseg_mode: "6" });
-    return (await worker.recognize(page, {}, { tsv: true })).data.tsv;
+    const raw = lines.map((line) => ({
+      start: line.start,
+      end: line.end,
+      line,
+      words: line.words,
+    }));
+    collect((await worker.recognize(page, {}, { tsv: true })).data.tsv, raw);
+    const retry = lines.filter(
+      (l) => !l.words.length || l.words.some((w) => w.confidence < 86),
+    );
+    if (!retry.length || expired) return;
+    const { c, regions } = upright(retry);
+    try {
+      for (const r of regions) r.words = [];
+      const { data } = await worker.recognize(c, {}, { tsv: true });
+      collect(data.tsv, regions);
+      for (const r of regions) combine(r.line, r.words);
+    } finally {
+      c.width = 0;
+    }
   };
   try {
     return await Promise.race([
@@ -347,22 +540,7 @@ export async function inspect(page, lang, clean) {
   const lines = detect(page, clean);
   if (lang !== "off") {
     try {
-      const tsv = await recognize(page, lang);
-      for (const record of tsv.split("\n")) {
-        const parts = record.split("\t");
-        if (parts[0] !== "5" || !parts[11]?.trim()) continue;
-        const [x, y, w, h] = parts.slice(6, 10).map(Number);
-        const line = lines.find(
-          (l) => l.start <= y + h / 2 && l.end > y + h / 2,
-        );
-        if (line)
-          line.words.push({
-            x: x - line.x,
-            w,
-            confidence: Number(parts[10]),
-            text: parts[11].trim(),
-          });
-      }
+      await recognize(page, lang, lines);
     } catch (e) {
       console.warn("OCR", e);
     }

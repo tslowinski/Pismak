@@ -177,5 +177,6 @@
   "ignoredPages": "Pominięte strony bez wykrytych wierszy",
   "tryWriting": "Nie znaleziono znaczników arkusza. Spróbować odczytać całą partię jako tekst ciągły?",
   "sampleVariants": "Maksymalna liczba wariantów litery",
-  "smoothing": "Wygładzanie konturów"
+  "smoothing": "Wygładzanie konturów",
+  "otherRead": "Inny odczyt"
 }

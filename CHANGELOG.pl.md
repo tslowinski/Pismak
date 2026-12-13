@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.11.0 · 2026-12-13
+
+- Ponowny odczyt niepewnych wierszy na wyprostowanej kopii oraz porównanie propozycji przyciskiem „Inny odczyt”.
+- Lepsze wykrywanie jasnego pisma, odfiltrowywanie drobnych plamek i przypisywanie odłączonych kropek do liter poniżej.
+
 ## 0.10.0 · 2026-12-13
 
 - Podgląd i korekta skanów, druk A5 oraz układy A4 do 192 pól.

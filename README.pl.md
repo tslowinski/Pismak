@@ -20,6 +20,8 @@
 
 W **Skany → Tekst ciągły** dodaj zdjęcia JPG, PNG lub wielostronicowy PDF bez kodu QR. Jedna partia obejmuje do 20 stron i 48 MB, do 32 megapikseli na zdjęcie. Przy bardzo gęstych dokumentach podziel materiał na mniejsze partie. Pisz od lewej do prawej. Do korekcji perspektywy sfotografuj jasną kartkę na ciemnym tle z widocznymi czterema narożnikami. Filtr kratek i linii można wyłączyć, jeśli usuwa część pisma.
 
+Gdy odczyt jest niepewny, Pismak ponownie analizuje wyprostowaną kopię wiersza. Jeśli wyniki się różnią, przycisk **Inny odczyt** pozwala je porównać i wrócić do własnej korekty. Drugi odczyt wydłuża przetwarzanie. Oryginalne pochylenie liter zostaje zachowane w próbkach.
+
 1. Wybierz lokalny odczyt po polsku, angielsku, niemiecku, francusku, hiszpańsku lub ukraińsku albo wpisz tekst ręcznie. Wynik przy wierszu dotyczy najmniej pewnego słowa według OCR. Przy kursywie sprawdź każde przypisanie. Puste strony są pomijane.
 2. Wybierz stronę. Połącz rozdzielone fragmenty lub ustaw kursor w miejscu podziału i wskaż wysokość cięcia w procentach od góry. Wklej transkrypcję bieżącej strony z zachowaniem podziału na wiersze (do 180 znaków na wiersz). Wyczyszczenie wiersza pomija go. Przeciągnij niebieskie linie na końcu, bo zmiana tekstu ponownie wyznacza granice.
 3. Tabela zbiera próbki ze wszystkich stron. Wybierz do pięciu wariantów litery, kliknij dużą próbkę, aby zmienić główną wersję, i wyłącz zbędne miniatury. Nadpisanie istniejących wariantów wymaga potwierdzenia. Popraw w edytorze zwłaszcza ogonki, kropki i połączenia.
@@ -27,7 +29,7 @@ W **Skany → Tekst ciągły** dodaj zdjęcia JPG, PNG lub wielostronicowy PDF b
 
 ## Uruchomienie lokalne
 
-Wersja 0.10.0 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.11.0 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv

@@ -461,6 +461,13 @@ test("two notebook pages, manual line corrections and alternate glyphs", async (
   await page.click("#read");
   const fields = page.locator("#lines input");
   await expect(fields).toHaveCount(2, { timeout: 16000 });
+  const sizes = await page
+    .locator("#lines canvas")
+    .evaluateAll((rows) => rows.map((c) => [c.width, c.height]));
+  for (const [w, h] of sizes) {
+    expect(w).toBeLessThan(260);
+    expect(h).toBeLessThan(95);
+  }
   await fields.first().fill("ma");
   await fields.last().fill("ta");
   await page.getByText("Połącz z następnym", { exact: true }).click();
@@ -534,4 +541,91 @@ test("perspective on dark background and mixed blank pages", async ({
       .first()
       .evaluate((c) => c.width / c.height),
   ).toBeGreaterThan(4);
+});
+test("light pencil with dust and detached dots keeps both contours", async ({
+  page,
+}) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  const data = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 900;
+    c.height = 1100;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#cfcfcf";
+    for (const y of [100, 350]) {
+      for (const x of [230, 305, 380]) {
+        ctx.fillRect(x, y, 12, 12);
+        ctx.fillRect(x, y + 30, 12, 64);
+      }
+    }
+    for (let y = 0; y < c.height; y += 4)
+      for (let j = 0; j < 3; j++)
+        ctx.fillRect((y * 29 + j * 207) % 880, y, 1, 1);
+    return c.toDataURL().split(",")[1];
+  });
+  await page.setInputFiles("#files", {
+    name: "pencil.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(data, "base64"),
+  });
+  await page.click("#read");
+  await expect(page.locator("#lines input")).toHaveCount(2);
+  await page.locator("#lines input").first().fill("iii");
+  await page.click("#acceptSamples");
+  await expect(page.locator("#scanGrid button")).toHaveCount(1);
+  await page.click("#project");
+  const project = JSON.parse((await download(page, "#backup")).toString());
+  expect(project.ink[JSON.stringify(["i", 0])].paths).toHaveLength(2);
+});
+test("second OCR pass reads slanted handwriting and preserves manual edits", async ({
+  page,
+}) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  const data = await page.evaluate(async () => {
+    const c = document.createElement("canvas");
+    c.width = 1400;
+    c.height = 920;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#323232";
+    await document.fonts.load("88px Caveat");
+    ctx.font = "88px Caveat";
+    ctx.setTransform(1, 0, -0.43, 1, 340, 0);
+    const rows = [
+      "Dziś pójdę na spacer.",
+      "Wróciły żółte liście.",
+      "Pięć gęsi i źrebak.",
+      "Łąka pełna kwiatów.",
+      "Później zjemy obiad!",
+    ];
+    rows.forEach((s, i) => ctx.fillText(s, 0, 145 + i * 155));
+    return c.toDataURL().split(",")[1];
+  });
+  await page.setInputFiles("#files", {
+    name: "slant.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(data, "base64"),
+  });
+  await page.click("#read");
+  await expect(page.locator("#lines input")).toHaveCount(5, { timeout: 30000 });
+  const values = await page
+    .locator("#lines input")
+    .evaluateAll((fields) => fields.map((f) => f.value).join(" "));
+  expect(values).toMatch(/spacer|liście|źrebak|pełna|obiad/);
+  const toggle = page.getByRole("button", { name: "Inny odczyt" }).first();
+  const input = toggle.locator("../..").locator("input");
+  await input.fill("Ręczna korekta");
+  await toggle.click();
+  expect(await input.inputValue()).not.toBe("Ręczna korekta");
+  await toggle.click();
+  if ((await input.inputValue()) !== "Ręczna korekta") await toggle.click();
+  await expect(input).toHaveValue("Ręczna korekta");
 });

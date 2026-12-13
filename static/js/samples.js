@@ -13,7 +13,8 @@ export function reviewWriting(lines, $, t, commit) {
     skip = new Set();
   let groups, timer, selected;
   const pages = [...new Set(lines.map((l) => l.page))];
-  const excluded = new WeakMap();
+  const excluded = new WeakMap(),
+    saved = new WeakMap();
   $("pageChoice").hidden = pages.length === 1;
   $("writingPage").replaceChildren(
     ...pages.map((page) => new Option(String(page + 1), page)),
@@ -211,7 +212,42 @@ export function reviewWriting(lines, $, t, commit) {
       const split = document.createElement("button");
       split.textContent = t("split");
       split.onclick = () => change(true);
-      tools.append(badge, cut, split);
+      tools.append(badge);
+      if (l.alternatives?.length) {
+        const alternate = document.createElement("button");
+        alternate.textContent = t("otherRead");
+        const hint = () =>
+          (alternate.title =
+            saved.get(l.alternatives[0])?.value ??
+            l.alternatives[0].map((w) => w.text).join(" "));
+        hint();
+        alternate.onclick = () => {
+          // Keep manual text available when cycling through recognition candidates.
+          // Zachowaj ręczną korektę przy zmianie propozycji odczytu.
+          const next = l.alternatives.shift();
+          l.alternatives.push(l.words);
+          const previous = {
+            value: l.value,
+            corrected: l.corrected,
+            cuts: l.cuts,
+          };
+          saved.set(l.words, previous);
+          l.words = next;
+          const restored = saved.get(next);
+          input.value = restored?.value ?? next.map((w) => w.text).join(" ");
+          update();
+          l.corrected = restored?.corrected ?? false;
+          if (restored) {
+            l.cuts = restored.cuts;
+            draw();
+          }
+          confidence();
+          hint();
+          render();
+        };
+        tools.append(alternate);
+      }
+      tools.append(cut, split);
       if (index < current.length - 1) {
         const merge = document.createElement("button");
         merge.textContent = t("joinRows");

@@ -177,5 +177,6 @@
   "ignoredPages": "Pages skipped because no lines were detected",
   "tryWriting": "Sheet markers missing. Try reading the entire batch as free handwriting?",
   "sampleVariants": "Maximum variants per character",
-  "smoothing": "Outline smoothing"
+  "smoothing": "Outline smoothing",
+  "otherRead": "Alternative reading"
 }
