@@ -1,0 +1,274 @@
+const { test, expect } = require("@playwright/test");
+const { unzipSync } = require("fflate");
+const { readFileSync } = require("node:fs");
+const AxeBuilder = require("@axe-core/playwright").default;
+async function download(page, selector) {
+  const [file] = await Promise.all([
+    page.waitForEvent("download", { timeout: 20000 }),
+    page.click(selector),
+  ]);
+  return readFileSync(await file.path());
+}
+async function start(page) {
+  page.on("pageerror", (e) => console.error(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") console.log(m.text().slice(0, 320));
+  });
+  await page.goto("/");
+  await expect(page.locator("#stats")).toContainText("80");
+}
+test("Polish and English, mobile, selection and accessibility", async ({
+  page,
+}) => {
+  await start(page);
+  for (const width of [320, 375, 810, 1024, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
+  }
+  await page.click("#select");
+  await page.locator("#choices input[value=de]").check();
+  await page.click("#select");
+  await expect(page.locator("#stats")).toContainText("88");
+  await page.selectOption("#ui", "en");
+  await expect(page.locator("#stats")).toContainText("88");
+  await expect(page.locator("#download")).toContainText("Download");
+  for (const theme of ["light", "dark"]) {
+    await page.selectOption("#theme", theme);
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    for (const v of result.violations)
+      console.log(
+        theme,
+        v.id,
+        v.nodes.map((n) => n.target),
+      );
+    expect.soft(result.violations.map((v) => v.id)).toEqual([]);
+  }
+});
+test("offline export, project round trip, editing and undo", async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  await expect(page.locator("#offline")).not.toBeEmpty({ timeout: 15000 });
+  await context.setOffline(true);
+  await page.reload();
+  await page.click('nav [data-step="1"]');
+  await page.click("#demo");
+  await page.locator("#glyphs button").first().click();
+  await page.click("#clear");
+  await page.click("#undo");
+  await page.click("#apply");
+  await page.click("#project");
+  const project = await download(page, "#backup");
+  page.on("dialog", (d) => d.accept());
+  await page.click("#reset");
+  await page.click("#project");
+  await page.setInputFiles("#open", {
+    name: "sample.pismak",
+    mimeType: "application/json",
+    buffer: project,
+  });
+  await expect(page.locator("#manage")).not.toBeVisible();
+  await page.click('nav [data-step="3"]');
+  await expect(page.locator("#save")).toBeVisible({ timeout: 25000 });
+  await page.selectOption("#format", "ZIP");
+  const archive = unzipSync(await download(page, "#save"));
+  for (const ext of ["ttf", "otf", "woff", "woff2"]) {
+    const bytes = archive["Pismak." + ext];
+    expect(
+      await page.evaluate(
+        async (data) =>
+          (await new FontFace("verify", new Uint8Array(data)).load()).status,
+        Array.from(bytes),
+      ),
+    ).toBe("loaded");
+  }
+  expect(Object.keys(archive).filter((k) => k.endsWith(".svg")).length).toBe(
+    11,
+  );
+  await page.selectOption("#format", "PDF");
+  expect((await download(page, "#save")).subarray(0, 5).toString()).toBe(
+    "%PDF-",
+  );
+});
+test("reject blank sheets and invalid files", async ({ page }) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", "Pismak-PL.pdf");
+  await page.click("#read");
+  await expect(page.locator("#alert")).toContainText("Nie wykryto", {
+    timeout: 15000,
+  });
+  await page.locator("#list button").click();
+  await page.setInputFiles("#files", {
+    name: "fake.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from("not a photo"),
+  });
+  await page.click("#read");
+  await expect(page.locator("#alert")).toContainText("Nie można");
+});
+for (const [size, count, land] of [
+  ["A4", 30, false],
+  ["A5", 90, true],
+  ["Letter", 6, false],
+  ["A3", 56, false],
+]) {
+  test("sheet " + size + " " + count, async ({ page }) => {
+    await start(page);
+    await page
+      .locator("#density button")
+      .filter({ hasText: new RegExp("^" + count + "$") })
+      .click();
+    await page.locator("summary").nth(1).click();
+    await page.selectOption("#size", size);
+    if (land) await page.check("#land");
+    await page.evaluate(
+      ({ size, count, land }) => {
+        const original = HTMLCanvasElement.prototype.toDataURL;
+        HTMLCanvasElement.prototype.toDataURL = function (...args) {
+          if (args[0] === "image/jpeg" && this.width > 800) {
+            let [w, h] = {
+              A4: [210, 297],
+              A3: [297, 420],
+              A5: [148, 210],
+              Letter: [215.9, 279.4],
+            }[size];
+            let [nx, ny] = { 6: [2, 3], 30: [5, 6], 56: [7, 8], 90: [9, 10] }[
+              count
+            ];
+            if (land) {
+              [w, h] = [h, w];
+              [nx, ny] = [ny, nx];
+            }
+            const a = Math.min((w - 26) / nx, (h - 57) / ny);
+            const ctx = this.getContext("2d");
+            ctx.fillStyle = "black";
+            ctx.font = a * 0.6 + "px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(
+              "A",
+              (w - a * nx) / 2 + 0.5 * a,
+              42 + (h - 57 - a * ny) / 2 + 0.77 * a,
+            );
+          }
+          return original.apply(this, args);
+        };
+      },
+      { size, count, land },
+    );
+    const pdf = await download(page, "#one");
+    if (size === "A5") {
+      await page.click("#project");
+      await page.click("#reset");
+      await expect(page.locator("#stats")).toContainText("A4");
+    }
+    await page.click('nav [data-step="1"]');
+    await page.setInputFiles("#files", {
+      name: "scan.pdf",
+      mimeType: "application/pdf",
+      buffer: pdf,
+    });
+    await page.click("#read");
+    await expect(page.locator("#busy")).not.toBeVisible({ timeout: 22000 });
+    expect(await page.locator("#alert").innerText()).toBe("");
+    await expect(page.locator("#report")).toContainText("Gotowe 1 / 80");
+    if (size === "A5") await expect(page.locator("#stats")).toContainText("A5");
+    await expect(
+      page.locator("#glyphs button").first().locator("canvas"),
+    ).toHaveCount(1);
+  });
+}
+test("individual glyphs, variants, custom NFC text, handwriting and safety", async ({
+  page,
+}) => {
+  await start(page);
+  await page.locator("#types input").nth(0).uncheck();
+  await page.locator("#types input").nth(1).uncheck();
+  await page.locator("#types input").nth(2).uncheck();
+  await page.locator("summary").first().click();
+  await page.fill("#custom", "a\u0328ą");
+  await expect(page.locator("#stats")).toContainText("Znaki 1 ·");
+  await page.locator("summary").nth(1).click();
+  await page.selectOption("#variants", "2");
+  await page.click('nav [data-step="2"]');
+  await expect(page.locator("#glyphs button")).toHaveCount(2);
+  for (let i = 0; i < 2; i++) {
+    await page.locator("#glyphs button").nth(i).click();
+    const box = await page.locator("#pad").boundingBox();
+    await page.mouse.move(box.x + 40, box.y + 55);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.7, {
+      steps: 10,
+    });
+    await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.4, {
+      steps: 10,
+    });
+    await page.mouse.up();
+    await page.click("#apply");
+  }
+  await expect(page.locator("#report")).toContainText("2 / 2");
+  await page.click("#make");
+  await expect(page.locator("#save")).toBeVisible({ timeout: 20000 });
+  expect((await download(page, "#save")).length).toBeGreaterThan(500);
+  const resp = await page.request.post("/font", { data: "invalid" });
+  expect([404, 405]).toContain(resp.status());
+});
+test("keyboard and alternative views", async ({ page }) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  for (const action of ["#demo", "#glyphs button", "#apply", "#make"]) {
+    await page.locator(action).first().click();
+    await expect(page.locator("#busy")).not.toBeVisible({ timeout: 20000 });
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    for (const v of result.violations)
+      console.log(
+        action,
+        v.id,
+        v.nodes.slice(0, 2).map((n) => n.target),
+      );
+    expect.soft(result.violations.map((v) => v.id)).toEqual([]);
+  }
+});
+test("rotated photograph and a diacritic", async ({ page }) => {
+  await start(page);
+  const jpg = await page.evaluate(() => {
+    const original = document.querySelector("#paper canvas");
+    const c = document.createElement("canvas");
+    c.width = original.height + 220;
+    c.height = original.width + 220;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#eee";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.translate(c.width / 2, c.height / 2);
+    ctx.rotate(Math.PI / 2 + 0.065);
+    ctx.translate(-original.width / 2, -original.height / 2);
+    ctx.drawImage(original, 0, 0);
+    ctx.scale(5, 5);
+    // EN: Replace example writing with one dotted glyph.
+    // PL: Zastąp przykładowe pismo pojedynczym znakiem z kropką.
+    ctx.fillStyle = "white";
+    ctx.fillRect(12, 43, 186, 228);
+    ctx.fillStyle = "black";
+    ctx.fillRect(27, 71, 5, 7);
+    ctx.fillRect(28, 64, 3, 3);
+    return c.toDataURL("image/jpeg", 0.92).split(",")[1];
+  });
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "photo.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(jpg, "base64"),
+  });
+  await page.click("#read");
+  await expect(page.locator("#report")).toContainText("Gotowe 1 / 80", {
+    timeout: 15000,
+  });
+  await page.click("#project");
+  const project = JSON.parse((await download(page, "#backup")).toString());
+  expect(Object.values(project.ink)[0].paths).toHaveLength(2);
+});

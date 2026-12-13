@@ -1,0 +1,259 @@
+import jsQR from "jsqr";
+import { geometry, layouts, sizes } from "../templates/sheet";
+import { trace } from "./vector";
+
+const legacy = [
+  "1010001011011001010111100",
+  "0000111000000011011100110",
+  "1101011110000111011011101",
+  "0011010001011110000100001",
+  "1010000001011011011110001",
+  "1010100101011101000111111",
+];
+const pl = [..."abcdefghijklmnopqrstuvwxyząćęłńóśźż"]
+  .flatMap((c) => [c.toUpperCase(), c])
+  .concat([..."0123456789"]);
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+function corners(gray, w, h) {
+  const queue = new Int32Array(w * h),
+    used = new Uint8Array(w * h),
+    boxes = [];
+  const min = Math.min(w, h) * 0.013,
+    max = Math.max(w, h) * 0.09;
+  for (let i = 0; i < gray.length; i++) {
+    if (used[i] || gray[i] > 100) continue;
+    let lo = w,
+      hi = 0,
+      top = h,
+      bt = 0,
+      n = 1;
+    queue[0] = i;
+    used[i] = 1;
+    for (let j = 0; j < n; j++) {
+      const p = queue[j],
+        x = p % w,
+        y = Math.floor(p / w);
+      lo = Math.min(lo, x);
+      hi = Math.max(hi, x);
+      top = Math.min(top, y);
+      bt = Math.max(bt, y);
+      for (const q of [p - w, p + w, p - 1, p + 1]) {
+        if (!used[q] && gray[q] <= 100) {
+          queue[n++] = q;
+          used[q] = 1;
+        }
+      }
+    }
+    const a = hi - lo + 1,
+      b = bt - top + 1;
+    if (
+      Math.min(a, b) < min ||
+      Math.max(a, b) > max ||
+      n < 0.43 * a * b ||
+      a / b < 0.6 ||
+      a / b > 1.65
+    )
+      continue;
+    boxes.push([(hi + lo) / 2, (bt + top) / 2, Math.sqrt(a * b), n / (a * b)]);
+  }
+  return [
+    [0, 0],
+    [w, 0],
+    [w, h],
+    [0, h],
+  ].map((pt) => {
+    const score = (b) => dist(b, pt) / Math.min(w, h) - 0.06 * b[3];
+    const best = boxes.sort((a, b) => score(a) - score(b))[0];
+    if (!best || score(best) > 0.55) throw Error("markers");
+    return best;
+  });
+}
+
+// EN: Map a unit square to the four marker centres by a projective transform.
+// PL: Przekształcenie rzutowe odwzorowuje kwadrat na środki znaczników.
+function project([a, b, c, d], gray, w) {
+  const dx = b[0] - c[0],
+    ex = d[0] - c[0],
+    dy = b[1] - c[1],
+    ey = d[1] - c[1];
+  const sx = a[0] - b[0] + c[0] - d[0],
+    sy = a[1] - b[1] + c[1] - d[1],
+    det = dx * ey - ex * dy;
+  if (Math.abs(det) < 1000) throw Error("markers");
+  const g = (sx * ey - ex * sy) / det,
+    k = (dx * sy - sx * dy) / det;
+  return (u, v) => {
+    const div = 1 + u * g + v * k;
+    const x =
+      (a[0] + u * ((1 + g) * b[0] - a[0]) + v * ((1 + k) * d[0] - a[0])) / div;
+    const y =
+      (a[1] + u * ((1 + g) * b[1] - a[1]) + v * ((1 + k) * d[1] - a[1])) / div;
+    return gray[Math.round(x) + Math.round(y) * w] ?? 255;
+  };
+}
+function findPage(points, gray, w) {
+  for (let r = 0; r < 4; r++) {
+    const p = points.slice(r).concat(points.slice(0, r)),
+      sample = project(p, gray, w);
+    const bits = [0, 1, 2, 3].map((i) => {
+      let s = "";
+      for (let y = -2; y <= 2; y++)
+        for (let x = -2; x <= 2; x++)
+          s +=
+            sample(
+              +(i === 1 || i === 2) + (x * 4) / 536,
+              +(i > 1) + (y * 4) / 784,
+            ) > 128
+              ? "1"
+              : "0";
+      return legacy.findIndex(
+        (key) => [...key].filter((v, j) => v !== s[j]).length <= 2,
+      );
+    });
+    if (bits[0] >= 0 && bits[0] < 3 && bits.slice(1).join() === "3,4,5") {
+      const index = bits[0];
+      return {
+        id: "legacy",
+        index,
+        total: 3,
+        items: pl.slice(index * 30, index * 30 + 30).map((ch) => [ch, 0]),
+        sample,
+        cell: (i) => [
+          (8 + (i % 5) * 104) / 536,
+          (50 + Math.floor(i / 5) * 117) / 784,
+          104 / 536,
+          117 / 784,
+        ],
+      };
+    }
+    const ratio = dist(p[0], p[1]) / dist(p[0], p[3]);
+    for (const size of ["A4", "Letter", "A5", "A3"]) {
+      const land = ratio > 1;
+      const { w: W, h: H } = geometry({ size, land, count: 30 });
+      const N = 400,
+        data = new Uint8ClampedArray(N * N * 4);
+      for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++) {
+          const val = sample(
+            1 + (x * 0.1 - 48) / (W - 24),
+            (y * 0.1 - 9) / (H - 24),
+          );
+          const start = (x + y * N) * 4;
+          data[start] = data[start + 1] = data[start + 2] = val;
+          data[start + 3] = 255;
+        }
+      const qr = jsQR(data, N, N, { inversionAttempts: "dontInvert" });
+      if (!qr?.data.startsWith("PS3")) continue;
+      const [
+        id,
+        format,
+        wide,
+        count,
+        index,
+        total,
+        chars,
+        variants,
+        ligatures,
+        settings,
+      ] = JSON.parse(qr.data.slice(3));
+      if (
+        typeof id !== "string" ||
+        !/^[a-z0-9-]{1,16}$/i.test(id) ||
+        !Object.hasOwn(sizes, format) ||
+        !Object.hasOwn(layouts, count) ||
+        typeof chars !== "string" ||
+        !Number.isInteger(index) ||
+        !Number.isInteger(total) ||
+        index < 0 ||
+        index >= total ||
+        total > 2000 ||
+        !/^([0-4]){0,90}$/.test(variants)
+      )
+        throw Error("markers");
+      const lengths = new Map(ligatures),
+        symbols = [...chars],
+        items = [];
+      while (symbols.length) {
+        const n = lengths.get(items.length) ?? 1;
+        if (![1, 2, 3].includes(n) || items.length >= count)
+          throw Error("markers");
+        const s = symbols.splice(0, n).join("");
+        if (!/^(?:ffi|ffl|fi|fl|ff|[^\p{C}\s])$/u.test(s))
+          throw Error("markers");
+        items.push([s, Number(variants[items.length] || 0)]);
+      }
+      const geo = geometry({ size: format, land: wide, count });
+      return {
+        id,
+        index,
+        total,
+        items,
+        sample,
+        settings,
+        size: format,
+        land: !!wide,
+        count,
+        cell: (i) => {
+          const [x, y, a, b] = geo.cell(i);
+          return [
+            (x - 12) / (geo.w - 24),
+            (y - 12) / (geo.h - 24),
+            a / (geo.w - 24),
+            b / (geo.h - 24),
+          ];
+        },
+      };
+    }
+  }
+  throw Error("markers");
+}
+
+export function scan({ width: w, height: h, data }) {
+  const gray = new Uint8Array(w * h);
+  for (let i = 0; i < gray.length; i++)
+    gray[i] = Math.round(
+      data[i * 4] * 0.3 + data[i * 4 + 1] * 0.6 + data[i * 4 + 2] * 0.1,
+    );
+  const { sample, cell, items, ...meta } = findPage(
+    corners(gray, w, h),
+    gray,
+    w,
+  );
+  const glyphs = items.map(([char, v], i) => {
+    const [x, y, a, b] = cell(i),
+      n = 240,
+      c = new OffscreenCanvas(n, n),
+      ctx = c.getContext("2d");
+    const image = ctx.createImageData(n, n),
+      luma = new Uint8Array(n * n);
+    let sum = 0,
+      amount = 0;
+    for (let j = 51; j < 231; j++)
+      for (let k = 9; k < 231; k++) {
+        const val = sample(x + (k * a) / n, y + (j * b) / n);
+        luma[j * n + k] = val;
+        sum += val;
+        amount++;
+      }
+    const threshold = Math.min(161, (sum / amount) * 0.68);
+    let edge = false;
+    for (let j = 52; j < 230; j++)
+      for (let k = 10; k < 230; k++) {
+        const q = j * n + k;
+        if (luma[q] >= threshold) continue;
+        let dark = 0;
+        for (let r = -1; r <= 1; r++)
+          for (let t = -1; t <= 1; t++)
+            if (luma[q + r * n + t] < threshold) dark++;
+        if (dark >= 4) {
+          image.data[4 * q + 3] = 255;
+          if (j < 55 || j > 226 || k < 14 || k > 226) edge = true;
+        }
+      }
+    ctx.putImageData(image, 0, 0);
+    const paths = trace(c);
+    return { char, v, paths, warn: edge || paths.length > 12 };
+  });
+  return { ...meta, glyphs };
+}

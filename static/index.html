@@ -1,76 +1,437 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pismak — Stwórz swój font</title>
-<link rel="stylesheet" href="/static/style.css">
-<header><div class="bar">
-<a href="/" class="brand"><svg viewBox="0 0 42 42" width="40" fill="#4355ee"><path d="M2 39 7 15l16-7 12 12-8 15-24 5 13-14a5 5 0 1 0-2-2Z"/><rect x="28" y="0" width="18" height="8" rx="2.5" transform="rotate(45 28 0)"/></svg>Pismak</a>
-<nav><button data-step="0"><b>1</b>Szablon</button><i></i><button data-step="1"><b>2</b>Wgraj skany</button><i></i><button data-step="2" disabled><b>3</b>Twój font</button></nav>
-<button id="help"><span data-icon="help"></span>Jak to działa?</button></div></header>
-<main>
-<section>
-<div class="stage">
-<h1>Stwórz swój <em>font<svg viewBox="0 0 130 16"><path d="M3 13Q60 -2 127 6 M26 14Q76 5 112 10"/></svg></em></h1>
-<p>Wybierz znaki i pobierz szablon do wypełnienia ręcznie.</p>
-<div class="field"><label id="langLabel">Języki</label>
-<button id="select" aria-labelledby="langLabel selected" aria-expanded="false"><span id="selected"></span><span data-icon="down"></span></button>
-<div id="languages" hidden></div></div>
-<div class="field"><label>Zestaw znaków</label>
-<div class="grid" id="types">
-<label><input type="checkbox" checked>Wielkie litery <small>A–Z</small></label>
-<label><input type="checkbox" checked>Małe litery <small>a–z</small></label>
-<label><input type="checkbox" checked>Cyfry <small>0–9</small></label>
-<label><input type="checkbox">Interpunkcja <small>! ? .</small></label>
-</div></div>
-<div class="field"><label>Znaki na stronie</label><div id="density"></div></div>
-<div class="summary"><span data-icon="file"></span><span id="stats"></span></div>
-<a class="primary" id="download"><span data-icon="download"></span>Pobierz szablon PDF</a>
-<button class="secondary" data-step="1">Mam już szablon <span data-icon="right"></span></button>
-</div>
-<div class="stage" hidden>
-<h1>Wgraj <em>skany</em></h1><p>Dodaj zdjęcia lub PDF wypełnionego szablonu. Zadbaj o dobre światło i widoczność czterech znaczników.</p>
-<label class="drop" id="drop"><span data-icon="upload"></span><strong>Wybierz pliki lub upuść je tutaj</strong>PDF, JPG, PNG · do 20 stron i 48 MB<input id="files" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple></label>
-<div id="list"></div>
-<label>Nazwa fontu<input id="name" type="text" maxlength="40" value="Moje pismo"></label>
-<p id="error" role="alert"></p>
-<button class="primary" id="make" disabled>Generuj font <span data-icon="right"></span></button>
-<button class="secondary" data-step="0">Wróć do ustawień szablonu</button>
-</div>
-<div class="stage" hidden>
-<h1>Twój <em>font</em></h1><p id="result"></p>
-<label>Sprawdź swoje pismo<textarea id="test" rows="4"></textarea></label>
-<details><summary>Brakujące znaki</summary><p id="missing"></p></details>
-<a class="primary" id="save"><span data-icon="download"></span>Pobierz font TTF</a>
-<button data-step="1" class="secondary">Edytuj skany</button>
-</div>
-</section>
-<aside>
-<div class="top"><span><span data-icon="eye"></span>Podgląd szablonu</span><button id="zoom" aria-label="Powiększ podgląd"><span data-icon="expand"></span></button></div>
-<div class="scene">
-<svg class="stars" viewBox="0 0 86 83"><path d="M32 13Q30 42 9 46Q30 46 34 74Q35 47 56 43Q34 40 32 13Z M65 4Q64 18 54 21Q66 21 68 35Q68 21 79 19Q67 18 65 4Z"/></svg>
-<svg class="loop" viewBox="0 0 120 130"><path d="M2 6C115 12 92 94 54 70C21 48 110 17 95 120M80 99L95 122L112 100"/></svg>
-<div class="stack"><div id="paper"></div></div>
-<svg class="pencil" viewBox="0 0 50 320">
-<defs>
-<linearGradient id="rubber"><stop stop-color="#e87962"/><stop offset=".35" stop-color="#ffa795"/><stop offset="1" stop-color="#ed6b64"/></linearGradient>
-<linearGradient id="metal"><stop stop-color="#74778b"/><stop offset=".3" stop-color="#f8f8ff"/><stop offset=".55" stop-color="#b5bdcc"/><stop offset=".8" stop-color="#696d81"/><stop offset="1" stop-color="#d0d6df"/></linearGradient>
-</defs>
-<rect x="7" y="3" width="36" height="45" rx="9" fill="url(#rubber)"/>
-<path fill="#f3bf85" d="M7 255H43L26 316H24Z"/><path fill="#ffd7a7" d="M7 255H26L24 314Z"/>
-<path fill="#28273a" d="M19 298Q25 301 31 298L26 316Q25 319 24 316Z"/>
-<path fill="#ffda59" d="M7 42H43V260L34 255L27 264L17 255L7 261Z"/>
-<path fill="#ffb519" d="M16 42H33V256L26 264L16 256Z"/><path fill="#e58a12" d="M33 42H43V261L33 256Z"/>
-<rect x="6" y="28" width="38" height="34" rx="2" fill="url(#metal)"/><path stroke="#363847" opacity=".5" stroke-width="2" d="M6 33H44M6 37H44M6 53H44M6 57H44"/>
-</svg>
-</div>
-<div class="pager"><button id="prev" aria-label="Poprzednia strona"><span data-icon="left"></span></button><span id="page"></span><button id="next" aria-label="Następna strona"><span data-icon="next"></span></button></div>
-</aside>
-</main>
-<dialog id="guide"><button class="close" aria-label="Zamknij">×</button><h2>Jak to działa?</h2>
-<h3>1. Pobierz i wydrukuj PDF</h3><p>Wybierz języki i znaki. Wspólne litery pojawią się tylko raz. Drukuj na A4. Niebieskie litery w podglądzie to przykład.</p>
-<h3>2. Wpisz znaki i wgraj skany</h3><p>Pisz czarnym pisakiem na dolnej linii, poniżej etykiet. Omijaj ramki. Sfotografuj osobno każdą kartkę z góry lub zeskanuj całość do PDF. Zachowaj te same ustawienia szablonu.</p>
-<h3>3. Pobierz font</h3><p>Serwer przetwarza przesłane strony podczas generowania fontu. Puste pola są pomijane. Sprawdź wynik i pobierz TTF do instalacji na urządzeniu.</p></dialog>
-<dialog id="large"><button class="close" aria-label="Zamknij">×</button><div></div></dialog>
-<script src="/static/main.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pismak — {{create_your_font}}</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="manifest" href="/manifest.webmanifest" /><link
+    rel="icon"
+    href="/icon.png"
+  /><meta name="theme-color" content="#4656ed" />
+  <header>
+    <div class="bar">
+      <a href="/" class="brand"
+        ><svg viewBox="0 0 42 42" width="40" fill="#4355ee">
+          <path d="M2 39 7 15l16-7 12 12-8 15-24 5 13-14a5 5 0 1 0-2-2Z" />
+          <rect
+            x="28"
+            y="0"
+            width="18"
+            height="8"
+            rx="2.5"
+            transform="rotate(45 28 0)"
+          /></svg
+        >Pismak</a
+      >
+      <nav>
+        <button data-step="0"><b>1</b>{{template}}</button><i></i
+        ><button data-step="1"><b>2</b>{{scans}}</button><i></i
+        ><button data-step="2"><b>3</b>{{editor}}</button><i></i
+        ><button data-step="3"><b>4</b>Font</button>
+      </nav>
+      <div class="tools">
+        <select id="ui" aria-label="Language / Język">
+          <option value="pl">PL</option>
+          <option value="en">EN</option>
+        </select>
+        <select id="theme" aria-label="Theme / Motyw">
+          <option value="auto">◐ {{system}}</option>
+          <option value="light">☀ {{light}}</option>
+          <option value="dark">☾ {{dark}}</option>
+        </select>
+        <button id="project">{{project}}</button>
+        <button id="help"><span data-icon="help"></span>{{help}}</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section>
+      <div class="stage">
+        <h1>
+          {{create_your}}
+          <em
+            >font<svg viewBox="0 0 130 16">
+              <path d="M3 13Q60 -2 127 6 M26 14Q76 5 112 10" /></svg
+          ></em>
+        </h1>
+        <p>{{choose_characters_and_print_your_handwriting_template}}</p>
+        <div class="field">
+          <label id="langLabel">{{languages}}</label>
+          <button
+            id="select"
+            aria-labelledby="langLabel selected"
+            aria-expanded="false"
+          >
+            <span id="selected"></span><span data-icon="down"></span>
+          </button>
+          <div id="languages" hidden>
+            <label>{{find_language}}<input type="search" id="search" /></label>
+            <div id="choices"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>{{characters}}</label>
+          <div class="grid" id="types"></div>
+          <details>
+            <summary>{{symbols_ligatures_and_custom_characters}}</summary>
+            <div class="grid" id="extras"></div>
+            <label
+              >{{custom_characters}}<input
+                type="text"
+                id="custom"
+                maxlength="800"
+            /></label>
+            <button id="pick" class="link">
+              {{select_individual_characters}}
+            </button>
+          </details>
+        </div>
+        <div class="field">
+          <label>{{characters_per_page}}</label>
+          <div id="density"></div>
+        </div>
+        <details>
+          <summary>{{print_settings}}</summary>
+          <div class="grid fields">
+            <label
+              >{{paper}}<select id="size">
+                <option>A4</option>
+                <option>A3</option>
+                <option>A5</option>
+                <option>Letter</option>
+              </select></label
+            >
+            <label
+              >{{variants_per_character}}<select id="variants">
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+              </select></label
+            >
+            <label
+              >{{guide_width_mm}}<select id="line">
+                <option>0.15</option>
+                <option>0.25</option>
+                <option>0.4</option>
+              </select></label
+            >
+            <label
+              >{{guide_shade}}<select id="level">
+                <option value="#d4d7df">{{light}}</option>
+                <option value="#b6bbc3">{{medium}}</option>
+              </select></label
+            >
+            <label><input type="checkbox" id="land" />{{landscape}}</label>
+            <label><input type="checkbox" id="left" />{{left_handed}}</label>
+            <label><input type="checkbox" id="guides" />{{guidelines}}</label>
+            <label><input type="checkbox" id="eco" />{{save_ink}}</label>
+            <label
+              ><input
+                type="checkbox"
+                id="separate"
+              />{{split_categories}}</label
+            >
+            <label><input type="checkbox" id="order" />A B … a b</label>
+          </div>
+          <button class="link" id="calibrate">{{calibration_sheet}}</button>
+        </details>
+        <div class="summary">
+          <span data-icon="file"></span><span id="stats"></span>
+        </div>
+        <button class="primary" id="download">
+          <span data-icon="download"></span>{{download_pdf_template}}
+        </button>
+        <button class="secondary" data-step="1">
+          {{upload_or_draw_instead}} <span data-icon="right"></span>
+        </button>
+      </div>
+      <div class="stage" hidden>
+        <h1>{{your}} <em>{{writing}}</em></h1>
+        <p>
+          {{add_photos_or_a_pdf_include_all_four_corner_markers_and_the_qr_code_files_stay_on_this_device}}
+        </p>
+        <label class="drop" id="drop"
+          ><span data-icon="upload"></span
+          ><strong>{{choose_files_or_drop_them_here}}</strong>PDF, JPG, PNG · 20
+          {{pages}} · 48 MB · 32 MP<input
+            id="files"
+            type="file"
+            accept=".jpg,.jpeg,.png,.pdf"
+            multiple
+        /></label>
+        <div class="row">
+          <label class="camera link"
+            >{{take_a_photo}}<input
+              type="file"
+              id="camera"
+              capture="environment"
+              accept="image/jpeg,image/png" /></label
+          ><button id="demo" class="link">{{try_demo}}</button>
+        </div>
+        <div id="list"></div>
+        <button class="primary" id="read" disabled>{{read_scans}}</button>
+        <button class="secondary" data-step="2">
+          {{draw_by_hand}} <span data-icon="right"></span>
+        </button>
+      </div>
+      <div class="stage" hidden>
+        <h1>{{edit}} <em>{{glyphs}}</em></h1>
+        <p id="report"></p>
+        <div class="row">
+          <label
+            >{{filter}}
+            <select id="filter">
+              <option value="all">{{all}}</option>
+              <option value="empty">{{missing}}</option>
+              <option value="warn">{{review}}</option>
+              <option value="ready">{{ready}}</option>
+            </select></label
+          >
+          <button id="missing" class="link">{{missing_pdf}}</button>
+        </div>
+        <div id="glyphs"></div>
+        <button class="primary" id="make">
+          {{preview_font}} <span data-icon="right"></span>
+        </button>
+        <button class="secondary" data-step="1">{{add_scans}}</button>
+      </div>
+      <div class="stage" hidden>
+        <h1>{{your}} <em>font</em></h1>
+        <p id="result"></p>
+        <label
+          >{{font_name}}<input id="name" type="text" maxlength="48"
+        /></label>
+        <details>
+          <summary>{{typography_and_metadata}}</summary>
+          <div class="fields grid">
+            <label
+              >{{author}}<input id="author" type="text" maxlength="100"
+            /></label>
+            <label
+              >{{version}}<input type="text" id="version" maxlength="16"
+            /></label>
+            <label
+              >{{copyright}}<input id="copyright" type="text" maxlength="150"
+            /></label>
+            <label
+              >{{license}}<input id="license" type="text" maxlength="150"
+            /></label>
+            <label
+              >{{letter_spacing}}<input
+                type="range"
+                min="0"
+                max="180"
+                id="spacing"
+            /></label>
+            <label
+              >{{word_space}}<input type="range" min="100" max="800" id="space"
+            /></label>
+            <label
+              >{{slant}}<input type="range" min="-40" max="40" id="slant"
+            /></label>
+            <label
+              >{{weight}}<input type="range" min="-2" max="5" id="weight"
+            /></label>
+            <label
+              ><input type="checkbox" id="normalize" />{{align_heights}}</label
+            >
+            <label><input type="checkbox" id="kern" />Kerning</label>
+            <label
+              ><input
+                type="checkbox"
+                id="join"
+              />{{overlap_cursive_glyphs}}</label
+            >
+          </div>
+          <button id="refresh" class="secondary">{{update_preview}}</button>
+        </details>
+        <label
+          >{{try_your_font}}<textarea
+            id="test"
+            maxlength="2000"
+            rows="3"
+          ></textarea>
+        </label>
+        <label
+          >{{size}}
+          <input id="zoomText" type="range" min="14" max="100" value="44"
+        /></label>
+        <div class="row">
+          <label
+            >Format
+            <select id="format">
+              <option>TTF</option>
+              <option>OTF</option>
+              <option>WOFF</option>
+              <option>WOFF2</option>
+              <option>SVG ZIP</option>
+              <option>PDF</option>
+              <option>ZIP</option>
+            </select></label
+          >
+        </div>
+        <button id="save" class="primary">
+          <span data-icon="download"></span>{{download}}
+        </button>
+        <button data-step="2" class="secondary">{{edit_glyphs}}</button>
+      </div>
+    </section>
+    <aside>
+      <div class="top">
+        <span><span data-icon="eye"></span>{{template_preview}}</span
+        ><button id="zoom" aria-label="{{zoom_in}}">
+          <span data-icon="expand"></span>
+        </button>
+      </div>
+      <div class="scene">
+        <svg class="stars" viewBox="0 0 86 83">
+          <path
+            d="M32 13Q30 42 9 46Q30 46 34 74Q35 47 56 43Q34 40 32 13Z M65 4Q64 18 54 21Q66 21 68 35Q68 21 79 19Q67 18 65 4Z"
+          />
+        </svg>
+        <svg class="loop" viewBox="0 0 120 130">
+          <path
+            d="M2 6C115 12 92 94 54 70C21 48 110 17 95 120M80 99L95 122L112 100"
+          />
+        </svg>
+        <div class="stack"><div id="paper"></div></div>
+        <svg class="pencil" viewBox="0 0 50 320">
+          <defs>
+            <linearGradient id="rubber">
+              <stop stop-color="#e87962" />
+              <stop offset=".35" stop-color="#ffa795" />
+              <stop offset="1" stop-color="#ed6b64" />
+            </linearGradient>
+            <linearGradient id="metal">
+              <stop stop-color="#74778b" />
+              <stop offset=".3" stop-color="#f8f8ff" />
+              <stop offset=".55" stop-color="#b5bdcc" />
+              <stop offset=".8" stop-color="#696d81" />
+              <stop offset="1" stop-color="#d0d6df" />
+            </linearGradient>
+          </defs>
+          <rect x="7" y="3" width="36" height="45" rx="9" fill="url(#rubber)" />
+          <path fill="#f3bf85" d="M7 255H43L26 316H24Z" />
+          <path fill="#ffd7a7" d="M7 255H26L24 314Z" />
+          <path
+            fill="#28273a"
+            d="M19 298Q25 301 31 298L26 316Q25 319 24 316Z"
+          />
+          <path fill="#ffda59" d="M7 42H43V260L34 255L27 264L17 255L7 261Z" />
+          <path fill="#ffb519" d="M16 42H33V256L26 264L16 256Z" />
+          <path fill="#e58a12" d="M33 42H43V261L33 256Z" />
+          <rect x="6" y="28" width="38" height="34" rx="2" fill="url(#metal)" />
+          <path
+            stroke="#363847"
+            opacity=".5"
+            stroke-width="2"
+            d="M6 33H44M6 37H44M6 53H44M6 57H44"
+          />
+        </svg>
+      </div>
+      <div class="pager">
+        <button id="prev" aria-label="{{previous_page}}">
+          <span data-icon="left"></span></button
+        ><span id="page"></span
+        ><button id="next" aria-label="{{next_page}}">
+          <span data-icon="next"></span>
+        </button>
+      </div>
+      <button id="one" class="link">{{download_this_page}}</button>
+    </aside>
+  </main>
+  <footer>
+    <span id="offline" role="status"></span> ·
+    <button id="privacy">{{privacy}}</button> ·
+    <a href="/notices.txt">{{licenses}}</a>
+  </footer>
+  <dialog id="guide">
+    <button class="close">×</button>
+    <h2>{{how_does_it_work}}</h2>
+    <p>
+      {{1_choose_languages_and_characters_download_the_pdf_and_print_at_100_blue_letters_are_examples_only}}
+    </p>
+    <p>
+      {{2_use_dark_ink_below_the_labels_on_the_lower_line_avoid_borders_photograph_each_entire_sheet_from_above_in_even_light}}
+    </p>
+    <p>
+      {{3_add_scans_or_draw_directly_in_the_editor_click_a_character_to_edit_it_new_scans_replace_only_filled_cells}}
+    </p>
+    <p>
+      {{4_preview_your_work_missing_characters_use_a_system_font_export_your_font_and_save_your_project_for_later}}
+    </p>
+  </dialog>
+  <dialog id="data">
+    <button class="close">×</button>
+    <h2>{{privacy}}</h2>
+    <p>
+      {{scans_and_fonts_are_processed_locally_pismak_does_not_upload_them_your_project_including_extracted_glyphs_is_saved_in_this_browser_on_a_shared_computer_clear_it_via_project_new_project_only_use_handwriting_you_have_permission_to_use}}
+    </p>
+  </dialog>
+  <dialog id="manage">
+    <button class="close">×</button>
+    <h2>{{project}} <span id="pid"></span></h2>
+    <label
+      >{{new_project_preset}}<select id="preset">
+        <option value="default">{{standard}}</option>
+        <option value="child">{{child_handwriting}}</option>
+        <option value="family">{{family_handwriting}}</option>
+        <option value="art">{{calligraphy}}</option>
+        <option value="icons">{{symbols}}</option>
+      </select></label
+    >
+    <button id="reset" class="secondary">{{new_project}}</button>
+    <button id="backup" class="primary">{{save_project}} .pismak</button>
+    <label class="drop"
+      >{{open_project}}<input id="open" type="file" accept=".pismak"
+    /></label>
+    <button id="undoProject" class="link">{{undo_last_glyph_change}}</button>
+  </dialog>
+  <dialog id="chooser">
+    <button class="close">×</button>
+    <h2>{{choose_characters}}</h2>
+    <div class="row">
+      <button id="every">{{all}}</button><button id="none">{{none}}</button>
+    </div>
+    <div id="picks"></div>
+    <button class="primary closePick">OK</button>
+  </dialog>
+  <dialog id="large">
+    <button class="close">×</button>
+    <div></div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editing">
+    <button class="close">×</button>
+    <h2 id="editing"></h2>
+    <canvas id="pad" width="240" height="240" tabindex="0"></canvas>
+    <div class="row">
+      <button id="eraser" aria-pressed="false">{{eraser}}</button
+      ><button id="undo">{{undo}}</button><button id="redo">{{redo}}</button
+      ><button id="clear">{{clear}}</button>
+    </div>
+    <label
+      >{{brush}}<input type="range" id="brush" min="1" max="25" value="6"
+    /></label>
+    <div class="grid fields">
+      <label>X<input id="dx" type="range" min="-100" max="100" /></label
+      ><label>Y<input id="dy" type="range" min="-100" max="100" /></label>
+      <label
+        >{{scale}}<input id="scale" type="range" min="30" max="200" /></label
+      ><label
+        >{{rotate}}<input id="angle" type="range" min="-180" max="180"
+      /></label>
+    </div>
+    <label class="camera link"
+      >{{import_glyph_image}}<input
+        type="file"
+        id="single"
+        accept="image/jpeg,image/png"
+    /></label>
+    <button class="primary" id="apply">{{save_glyph}}</button>
+  </dialog>
+  <dialog id="busy"><span id="operation"></span><progress></progress></dialog>
+  <div id="alert" role="alert" hidden></div>
+  <script type="module" src="/main.js"></script>
 </html>

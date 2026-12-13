@@ -1,6 +1,8 @@
 import argparse
-from pathlib import Path
+import json
+import re
 import subprocess
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs/repository-tree.md"
@@ -9,17 +11,27 @@ NOTES = {
     "README.md": "English guide / instrukcja angielska",
     "README.pl.md": "Polish guide / instrukcja polska",
     "Pismak-PL.pdf": "Polish A4 sample / polski szablon A4",
-    "app.py": "Flask server and font generator / serwer Flask i generator fontów",
+    "app.py": "Local launcher / uruchamianie lokalne",
     "requirements.txt": "Python dependencies / zależności Pythona",
-    "test_app.py": "Scan processing tests / testy przetwarzania skanów",
+    "tests/": "Browser and font tests / testy przeglądarki i fontów",
+    ".github/": "Automation and issue templates / automatyzacja i szablony zgłoszeń",
+    "app/": "Server and browser modules / serwer i moduły przeglądarki",
+    "app/fonts/": "OpenType export / eksport OpenType",
+    "app/processing/": "Scan recognition / rozpoznawanie skanów",
+    "app/templates/": "Printable sheets / arkusze do druku",
+    "assets/": "Fonts, licenses and icons / fonty, licencje i ikony",
+    "data/": "Character catalogues / katalogi znaków",
+    "examples/": "Synthetic handwriting / sztuczne próbki pisma",
+    "locales/": "Interface translations / tłumaczenia interfejsu",
+    "scripts/build.py": "Offline build / budowanie aplikacji offline",
     "docs/": "Documentation / dokumentacja",
     "docs/repository-tree.md": "Generated tree / wygenerowane drzewo",
     "scripts/": "Maintenance scripts / skrypty pomocnicze",
     "scripts/check-repository.py": "Tree generator and check / generowanie i kontrola drzewa",
-    "static/": "Web interface, fonts and licenses / interfejs, fonty i licencje",
+    "static/": "Browser interface / interfejs przeglądarkowy",
     "static/index.html": "Page layout / układ strony",
-    "static/main.js": "Template setup and uploads / konfiguracja szablonu i przesyłanie plików",
-    "static/style.css": "Page styles / style strony",
+    "static/js/main.js": "Template setup and uploads / konfiguracja szablonu i przesyłanie plików",
+    "static/css/style.css": "Page styles / style strony",
 }
 
 
@@ -59,7 +71,28 @@ def main():
     if args.write_tree:
         DOC.write_text(expected, encoding="utf-8")
     elif original != expected:
-        raise SystemExit("Tree out of date / Nieaktualne drzewo. Run / Uruchom python scripts/check-repository.py --write-tree")
+        raise SystemExit(
+            "Tree out of date / Nieaktualne drzewo. Run / Uruchom python scripts/check-repository.py --write-tree"
+        )
+    for file in [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md")]:
+        body = file.read_text(encoding="utf-8")
+        for link in re.findall(r"\]\(([^)]+)\)", body):
+            if "://" not in link and not (file.parent / link.split("#")[0]).exists():
+                raise SystemExit(f"{file}: {link}")
+        if file != DOC:
+            other = (
+                file.name.replace(".pl.md", ".md")
+                if file.name.endswith(".pl.md")
+                else file.stem + ".pl.md"
+            )
+            if f"]({other})" not in body:
+                raise SystemExit(f"{file}: {other}")
+    labels = [
+        json.loads((ROOT / "locales" / f"{lang}.json").read_text())
+        for lang in ("pl", "en")
+    ]
+    if labels[0].keys() != labels[1].keys():
+        raise SystemExit("Locale mismatch / Niezgodne klucze tłumaczeń")
     print("Repository tree OK / Drzewo zgodne z indeksem Git")
 
 

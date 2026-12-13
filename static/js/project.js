@@ -1,0 +1,258 @@
+import { layouts, sizes } from "../../app/templates/sheet";
+import { languages, sets, scripts } from "../../dist/catalog.json";
+export const id = () =>
+  crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+export const langs = Object.keys(languages);
+export const categories = [
+  "upper",
+  "lower",
+  "digits",
+  "punctuation",
+  ...Object.keys(sets).filter((k) => !["digits", "punctuation"].includes(k)),
+];
+export const defaults = {
+  size: "A4",
+  variants: "1",
+  line: "0.15",
+  level: "#d4d7df",
+  land: false,
+  left: false,
+  guides: true,
+  eco: false,
+  order: false,
+  separate: false,
+  custom: "",
+  name: "Pismak",
+  author: "",
+  version: "1.000",
+  license: "",
+  copyright: "",
+  spacing: "55",
+  space: "330",
+  weight: "0",
+  slant: "0",
+  normalize: true,
+  kern: true,
+  join: false,
+};
+export function fresh(preset) {
+  const p = {
+    schema: 2,
+    id: id(),
+    options: { ...defaults },
+    languages: ["pl"],
+    groups: categories.slice(0, 3),
+    excluded: [],
+    count: 30,
+    ink: {},
+    imported: [],
+  };
+  if (preset === "art") {
+    p.count = 6;
+    p.options.join = true;
+  }
+  if (preset === "child") {
+    p.count = 12;
+    p.options.normalize = false;
+  }
+  if (preset === "family") {
+    p.count = 20;
+    p.options.variants = "3";
+  }
+  if (preset === "icons") {
+    p.count = 12;
+    p.groups = ["symbols", "arrows"];
+  }
+  return p;
+}
+export const key = ([c, v]) => JSON.stringify([c, v]);
+export const valid = (s) =>
+  typeof s === "string" && /^(?:ffi|ffl|fi|fl|ff|[^\p{C}\s])$/u.test(s);
+export function validate(data) {
+  if (
+    data.schema !== 2 ||
+    typeof data.id !== "string" ||
+    !Array.isArray(data.imported) ||
+    data.imported.length > 8000 ||
+    Object.keys(data.ink).length > 8000 ||
+    !/^[a-z0-9-]{1,16}$/i.test(data.id) ||
+    !Object.hasOwn(layouts, data.count) ||
+    !Object.hasOwn(sizes, data.options.size)
+  )
+    throw Error("badfile");
+  const p = fresh();
+  p.id = data.id;
+  p.count = +data.count;
+  for (const [k, v] of Object.entries(defaults)) {
+    const raw = data.options[k];
+    if (typeof v === typeof raw && String(raw).length <= 800)
+      p.options[k] = raw;
+  }
+  for (const [k, min, max] of [
+    ["variants", 1, 5],
+    ["line", 0.1, 0.4],
+    ["spacing", 0, 180],
+    ["space", 100, 800],
+    ["weight", -2, 5],
+    ["slant", -40, 40],
+  ]) {
+    const n = Number(p.options[k]);
+    if (!Number.isFinite(n) || n < min || n > max) throw Error("badfile");
+  }
+  if (
+    !["#d4d7df", "#b6bbc3"].includes(p.options.level) ||
+    !/^[1-5]$/.test(p.options.variants)
+  )
+    throw Error("badfile");
+  p.languages = [...new Set(data.languages.filter((k) => langs.includes(k)))];
+  p.groups = categories.filter((k) => data.groups.includes(k));
+  p.excluded = data.excluded.filter(valid);
+  const included = new Set(data.imported);
+  for (const k of new Set([...included, ...Object.keys(data.ink)])) {
+    const item = JSON.parse(k);
+    if (
+      !Array.isArray(item) ||
+      !valid(item[0]) ||
+      !Number.isInteger(item[1]) ||
+      item[1] < 0 ||
+      item[1] > 4 ||
+      key(item) !== k
+    )
+      throw Error("badfile");
+    if (included.has(k)) p.imported.push(k);
+    const g = data.ink[k];
+    if (!g) continue;
+    if (
+      !g.paths.length ||
+      g.paths.flat().length > 14000 ||
+      !g.paths.every(
+        (path) =>
+          path.length >= 3 &&
+          path.every(
+            (pt) =>
+              pt.length === 2 &&
+              pt.every((n) => Number.isInteger(n) && n >= 0 && n <= 240),
+          ),
+      )
+    )
+      throw Error("badfile");
+    p.ink[k] = g;
+  }
+  return p;
+}
+export function list(p) {
+  let upper = [],
+    lower = [],
+    paired = [];
+  for (const code of p.languages) {
+    const { script, letters } = languages[code];
+    const chars = [...new Set(letters.replace("+", scripts[script]))];
+    const cmp = new Intl.Collator(code);
+    chars.sort(cmp.compare);
+    for (const c of chars) {
+      const cap = c === "ß" ? "ẞ" : c.toLocaleUpperCase(code);
+      if (p.groups.includes("upper") && valid(cap)) {
+        upper.push(cap);
+        paired.push(cap);
+      }
+      if (p.groups.includes("lower")) {
+        lower.push(c);
+        paired.push(c);
+      }
+    }
+  }
+  const groups = [
+    ...(p.options.order || p.options.separate ? [upper, lower] : [paired]),
+    ...p.groups.filter((g) => sets[g]).map((g) => [...sets[g]]),
+    [...p.options.custom.normalize("NFC")].filter(valid),
+  ];
+  const all = [
+    ...new Set([...groups.flat(), ...p.imported.map((k) => JSON.parse(k)[0])]),
+  ];
+  const seen = new Set(p.excluded);
+  const parts = groups.map((group) => {
+    const entries = [];
+    for (const c of group)
+      if (!seen.has(c)) {
+        seen.add(c);
+        for (let v = 0; v < +p.options.variants; v++) entries.push([c, v]);
+      }
+    return entries;
+  });
+  const chosen = new Set(parts.flat().map(key));
+  parts.push(
+    p.imported
+      .filter((k) => !chosen.has(k) && !p.excluded.includes(JSON.parse(k)[0]))
+      .map((k) => JSON.parse(k)),
+  );
+  const items = parts.flat();
+  return {
+    all,
+    items,
+    pages: paginate(p.options.separate ? parts : [items], p.count),
+  };
+}
+export function paginate(parts, count) {
+  const pages = [];
+  for (const a of parts)
+    for (let i = 0; i < a.length; i += count) pages.push(a.slice(i, i + count));
+  return pages;
+}
+const db = new Promise((resolve, reject) => {
+  const req = indexedDB.open("pismak", 1);
+  req.onupgradeneeded = () => req.result.createObjectStore("projects");
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+});
+export async function storage(p) {
+  const database = await db;
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction("projects", p ? "readwrite" : "readonly");
+    const store = tx.objectStore("projects");
+    const req = p ? store.put(p, "current") : store.get("current");
+    tx.oncomplete = () => resolve(req.result);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+export function settings(p) {
+  const mask = categories.reduce(
+    (n, k, i) => (p.groups.includes(k) ? n + (1 << i) : n),
+    0,
+  );
+  const flags = ["order", "separate", "left", "guides", "eco"].reduce(
+    (n, k, i) => (p.options[k] ? n + (1 << i) : n),
+    0,
+  );
+  const compact = [
+    p.languages.join(""),
+    mask,
+    flags,
+    +p.options.variants,
+    p.options.custom,
+    p.excluded,
+  ];
+  return !p.imported.length && JSON.stringify(compact).length <= 96
+    ? compact
+    : null;
+}
+export function fromSheet(s) {
+  const next = fresh();
+  next.id = s.id;
+  next.options.size = s.size;
+  next.options.land = s.land;
+  next.count = s.count;
+  next.groups = [];
+  if (s.settings) {
+    const [codes, mask, flags, v, custom, excluded] = s.settings;
+    next.languages = codes.match(/../g) || [];
+    next.groups = categories.filter((k, i) => mask & (1 << i));
+    next.options.variants = String(v);
+    next.options.custom = custom;
+    next.excluded = excluded;
+    ["order", "separate", "left", "guides", "eco"].forEach(
+      (k, i) => (next.options[k] = !!(flags & (1 << i))),
+    );
+  }
+  return validate(next);
+}

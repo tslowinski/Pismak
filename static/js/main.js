@@ -1,0 +1,620 @@
+import example from "../../examples/demo.json";
+import { zipSync, strToU8 } from "fflate";
+import {
+  geometry,
+  layouts,
+  draw,
+  sheetPDF,
+  specimen,
+  canvas,
+} from "../../app/templates/sheet";
+import { readFiles } from "../../app/processing/input";
+import { trace } from "../../app/processing/vector";
+import { paint, prepare, editor } from "./draw";
+import {
+  langs,
+  categories,
+  defaults,
+  key,
+  list,
+  paginate,
+  fresh,
+  storage,
+  validate,
+  settings,
+  fromSheet,
+} from "./project";
+import en from "../../locales/en.json";
+import pl from "../../locales/pl.json";
+const $ = (id) => document.getElementById(id);
+const all = (q) => [...document.querySelectorAll(q)];
+const icons = {
+  help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.2",
+  eye: "M2 12Q12 -4 22 12Q12 28 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  down: "M6 9l6 6 6-6",
+  left: "M15 6l-6 6 6 6",
+  next: "M9 6l6 6-6 6",
+  right: "M4 12h16m-6-6 6 6-6 6",
+  file: "M6 2h8l5 5v15H5V2h1M14 2v6h5M9 12h6M9 16h6",
+  expand: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+  download: "M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6",
+  upload: "M12 15V3m-5 5 5-5 5 5M4 15v6h16v-6",
+};
+all("[data-icon]").forEach(
+  (s) =>
+    (s.innerHTML =
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+      icons[s.dataset.icon] +
+      '"/></svg>'),
+);
+const ui = document.documentElement.lang,
+  t = (k) => (ui === "pl" ? pl : en)[k] || "",
+  display = new Intl.DisplayNames(ui, { type: "language" });
+let p = fresh(),
+  items = [],
+  pages = [],
+  allChars = [],
+  page = 0,
+  files = [],
+  previous,
+  worker,
+  active = 0,
+  version = 0,
+  previewVersion = -1;
+try {
+  const stored = await storage();
+  if (stored) p = validate(stored);
+} catch {
+  notify("quota");
+}
+function notify(code) {
+  $("alert").textContent = t(code) || t("failed");
+  $("alert").hidden = false;
+}
+$("alert").onclick = () => ($("alert").hidden = true);
+const persist = () => storage(p).catch(() => notify("quota"));
+const progress = async (i, n) => {
+  const bar = document.querySelector("progress");
+  if (n) {
+    bar.max = n;
+    bar.value = i;
+  } else bar.removeAttribute("value");
+  $("operation").textContent = t("loading") + "… " + (i || "");
+  await new Promise((resolve) => setTimeout(resolve, 10));
+};
+function run(action) {
+  return async () => {
+    $("alert").hidden = true;
+    $("busy").showModal();
+    try {
+      await progress();
+      await action();
+    } catch (e) {
+      console.error(e);
+      notify(e.message);
+    } finally {
+      $("busy").close();
+    }
+  };
+}
+$("busy").oncancel = (e) => e.preventDefault();
+function download(data, name, type = "application/octet-stream") {
+  const a = document.createElement("a"),
+    link = URL.createObjectURL(new Blob([data], { type }));
+  a.href = link;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(link), 60000);
+}
+function button(text, fn) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.onclick = fn;
+  return b;
+}
+function checkbox(parent, k, label, kind, hint) {
+  const l = document.createElement("label"),
+    c = document.createElement("input");
+  c.type = "checkbox";
+  c.value = k;
+  c.className = kind;
+  l.append(c, document.createTextNode(label));
+  if (hint) {
+    const sm = document.createElement("small");
+    sm.textContent = hint;
+    l.append(sm);
+  }
+  $(parent).append(l);
+  c.onchange = () => {
+    p[kind] = all("." + kind + ":checked").map((el) => el.value);
+    update();
+  };
+}
+for (const k of [
+  "pl",
+  ...langs
+    .filter((c) => c !== "pl")
+    .sort((a, b) => display.of(a).localeCompare(display.of(b), ui)),
+])
+  checkbox("choices", k, display.of(k), "languages");
+categories.forEach((g, i) =>
+  checkbox(
+    i < 4 ? "types" : "extras",
+    g,
+    t(g),
+    "groups",
+    ["A–Z", "a–z", "0–9", "! ? ."][i],
+  ),
+);
+for (const count of Object.keys(layouts))
+  $("density").append(
+    button(count, () => {
+      p.count = +count;
+      update();
+    }),
+  );
+$("select").onclick = () => {
+  $("languages").hidden = !$("languages").hidden;
+  $("select").setAttribute("aria-expanded", !$("languages").hidden);
+  if (!$("languages").hidden) $("search").focus();
+};
+function hideMenu() {
+  $("languages").hidden = true;
+  $("select").setAttribute("aria-expanded", false);
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#languages,#select")) hideMenu();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    hideMenu();
+    $("alert").hidden = true;
+  }
+});
+$("search").oninput = () =>
+  all("#choices label").forEach(
+    (l) =>
+      (l.hidden = !l.textContent
+        .toLowerCase()
+        .includes($("search").value.toLowerCase())),
+  );
+for (const k in defaults)
+  $(k).oninput = () => {
+    p.options[k] = typeof defaults[k] === "boolean" ? $(k).checked : $(k).value;
+    if (active === 0) update();
+    else {
+      version++;
+      persist();
+      $("result").textContent = t("refreshNote");
+    }
+  };
+function sync() {
+  for (const k in defaults)
+    $(k)[typeof defaults[k] === "boolean" ? "checked" : "value"] = p.options[k];
+  for (const k of ["languages", "groups"])
+    all("." + k).forEach((c) => (c.checked = p[k].includes(c.value)));
+  update();
+}
+function update() {
+  version++;
+  const data = list(p);
+  items = data.items;
+  pages = data.pages;
+  allChars = data.all;
+  page = 0;
+  $("pid").textContent = p.id;
+  $("selected").textContent =
+    p.languages.map((k) => display.of(k)).join(", ") || t("choose");
+  if (p.languages[0] === "pl") {
+    const f = document.createElement("i");
+    f.className = "flag";
+    $("selected").prepend(f);
+  }
+  all("#density button").forEach((b) => {
+    b.classList.toggle("on", +b.textContent === p.count);
+    b.setAttribute("aria-pressed", +b.textContent === p.count);
+  });
+  const { side } = geometry({ ...p.options, count: p.count });
+  $("stats").textContent =
+    t("chars") +
+    " " +
+    items.length +
+    " · " +
+    t("pagesLabel") +
+    " " +
+    pages.length +
+    " · " +
+    p.options.size +
+    " · " +
+    side.toFixed(1) +
+    " × " +
+    side.toFixed(1) +
+    " mm";
+  render();
+  persist();
+}
+function options() {
+  return { ...p.options, id: p.id, count: p.count, ui, settings: settings(p) };
+}
+function render() {
+  $("prev").disabled = !page;
+  $("next").disabled = page >= pages.length - 1;
+  $("one").disabled = $("download").disabled = !items.length;
+  $("page").textContent =
+    t("page") + " " + (pages.length ? page + 1 : 0) + " / " + pages.length;
+  const c = draw(options(), pages[page] || [], page, pages.length, 5, true);
+  $("paper").style.aspectRatio = c.width + "/" + c.height;
+  $("paper").replaceChildren(c);
+}
+$("prev").onclick = () => {
+  page--;
+  render();
+};
+$("next").onclick = () => {
+  page++;
+  render();
+};
+$("zoom").onclick = () => {
+  $("large")
+    .querySelector("div")
+    .replaceChildren(
+      draw(options(), pages[page] || [], page, pages.length, 6, true),
+    );
+  $("large").showModal();
+};
+function picks() {
+  $("picks").replaceChildren(
+    ...allChars.map((c) => {
+      const b = button(c, () => {
+        if (p.excluded.includes(c))
+          p.excluded = p.excluded.filter((x) => x !== c);
+        else p.excluded.push(c);
+        b.setAttribute("aria-pressed", !p.excluded.includes(c));
+      });
+      b.setAttribute("aria-pressed", !p.excluded.includes(c));
+      return b;
+    }),
+  );
+}
+$("pick").onclick = () => {
+  picks();
+  $("chooser").showModal();
+};
+$("every").onclick = () => {
+  p.excluded = [];
+  picks();
+};
+$("none").onclick = () => {
+  p.excluded = [...allChars];
+  picks();
+};
+$("chooser").onclose = update;
+document.querySelector(".closePick").onclick = () => $("chooser").close();
+async function pdf(group, selection, o = options()) {
+  if (!group.length) throw Error("empty");
+  selection ??= group.map((_, i) => i);
+  if (selection.length > 150) {
+    const bundles = {};
+    for (let start = 0; start < selection.length; start += 20) {
+      const subset = selection.slice(start, start + 20);
+      bundles["Pismak-" + (start + 1) + ".pdf"] = new Uint8Array(
+        await sheetPDF(o, group, subset, (n) =>
+          progress(start + n, selection.length),
+        ),
+      );
+    }
+    download(
+      zipSync(bundles, { level: 0 }),
+      "Pismak-" + p.id + ".zip",
+      "application/zip",
+    );
+    return;
+  }
+  download(
+    await sheetPDF(o, group, selection, progress),
+    "Pismak-" + p.id + ".pdf",
+    "application/pdf",
+  );
+}
+$("download").onclick = run(() => pdf(pages));
+$("one").onclick = run(() => pdf(pages, [page]));
+$("calibrate").onclick = run(() =>
+  pdf([[..."AaĄąig"].map((c) => [c, 0])], null, { ...options(), count: 6 }),
+);
+$("missing").onclick = run(() =>
+  pdf(paginate([items.filter((c) => !p.ink[key(c)])], p.count)),
+);
+for (const [id, target] of Object.entries({
+  help: "guide",
+  project: "manage",
+  privacy: "data",
+}))
+  $(id).onclick = () => $(target).showModal();
+all(".close").forEach((b) => {
+  b.setAttribute("aria-label", t("close"));
+  b.onclick = () => b.parentNode.close();
+});
+$("ui").value = ui;
+$("ui").onchange = async () => {
+  await persist();
+  location.href = $("ui").value === "en" ? "/en.html" : "/";
+};
+const theme = () =>
+  (document.documentElement.dataset.theme =
+    $("theme").value === "auto"
+      ? matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light"
+      : $("theme").value);
+$("theme").value = localStorage.theme || "auto";
+$("theme").onchange = () => {
+  localStorage.theme = $("theme").value;
+  theme();
+};
+matchMedia("(prefers-color-scheme: dark)").onchange = theme;
+theme();
+function snapshot() {
+  previous = structuredClone(p);
+}
+function replace(next) {
+  if (Object.keys(p.ink).length && !confirm(t("replace"))) return false;
+  previous = null;
+  p = next;
+  files = [];
+  fileList();
+  $("test").value = "";
+  $("manage").close();
+  $("filter").value = "all";
+  $("alert").hidden = true;
+  sync();
+  step(0);
+  return true;
+}
+$("undoProject").onclick = () => {
+  if (previous) {
+    [previous, p] = [p, previous];
+    sync();
+    $("manage").close();
+    step(2);
+  }
+};
+$("reset").onclick = () => replace(fresh($("preset").value));
+$("backup").onclick = () =>
+  download(JSON.stringify(p), p.id + ".pismak", "application/json");
+$("open").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 64 * 1024 ** 2) throw Error();
+    replace(validate(JSON.parse(await f.text())));
+  } catch {
+    alert(t("badfile"));
+  }
+};
+function fileList() {
+  $("list").replaceChildren();
+  files.forEach((f, i) => {
+    const row = document.createElement("div");
+    row.append(
+      button(t("remove"), () => {
+        files.splice(i, 1);
+        fileList();
+      }),
+      document.createTextNode(f.name),
+    );
+    $("list").append(row);
+  });
+  $("read").disabled = !files.length;
+}
+for (const id of ["files", "camera"])
+  $(id).onchange = (e) => {
+    files.push(...e.target.files);
+    e.target.value = "";
+    fileList();
+  };
+$("drop").ondragover = (e) => e.preventDefault();
+$("drop").ondrop = (e) => {
+  e.preventDefault();
+  files.push(...e.dataTransfer.files);
+  fileList();
+};
+$("read").onclick = run(async () => {
+  const scans = await readFiles(files, progress);
+  if (!scans.some((s) => s.glyphs.some((g) => g.paths.length)))
+    throw Error("blank");
+  if (
+    scans.some((s) => s.id !== p.id) &&
+    Object.keys(p.ink).length &&
+    !confirm(t("merge"))
+  )
+    return;
+  snapshot();
+  if (!Object.keys(p.ink).length) {
+    const s = scans[0];
+    if (s.id !== p.id && s.id !== "legacy") {
+      const next = fromSheet(s);
+      p = next;
+    }
+  }
+  const selected = new Set(list(p).items.map(key));
+  for (const s of scans.sort((a, b) => a.index - b.index))
+    for (const g of s.glyphs) {
+      const k = key([g.char, g.v]);
+      if (!selected.has(k) && !p.imported.includes(k)) p.imported.push(k);
+      p.excluded = p.excluded.filter((c) => c !== g.char);
+      if (g.paths.length) p.ink[k] = { paths: g.paths, warn: g.warn };
+    }
+  files = [];
+  fileList();
+  sync();
+  step(2);
+});
+$("demo").onclick = async () => {
+  const demo = fresh();
+  demo.groups = [];
+  demo.options.custom = Object.keys(example).join("");
+  for (const c of demo.options.custom) {
+    const tile = canvas(240),
+      ctx = tile.getContext("2d");
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 11;
+    ctx.stroke(new Path2D(example[c]));
+    demo.ink[key([c, 0])] = { paths: trace(tile) };
+  }
+  if (replace(demo)) {
+    $("test").value = "Pismak  Ąą  Żż";
+    step(2);
+  }
+};
+const edit = editor($, t, (item, g) => {
+  snapshot();
+  if (g) p.ink[key(item)] = g;
+  else delete p.ink[key(item)];
+  version++;
+  persist();
+  gallery();
+});
+function ready() {
+  return items
+    .map((a) => [...a, p.ink[key(a)]])
+    .filter((a) => a[2]?.paths.length);
+}
+function gallery() {
+  const filled = ready();
+  all("nav button")[3].disabled = $("make").disabled = !filled.length;
+  $("missing").disabled = filled.length === items.length;
+  $("report").textContent =
+    t("readyLabel") +
+    " " +
+    filled.length +
+    " / " +
+    items.length +
+    " · " +
+    t("reviewLabel") +
+    " " +
+    filled.filter((a) => a[2].warn).length;
+  const scroll = $("glyphs").scrollTop;
+  $("glyphs").replaceChildren();
+  for (const a of items) {
+    const g = p.ink[key(a)],
+      filter = $("filter").value;
+    if (
+      (filter === "empty" && g) ||
+      (filter === "ready" && !g) ||
+      (filter === "warn" && !g?.warn)
+    )
+      continue;
+    const label =
+      a[0] + (a[1] ? " ·" + (a[1] + 1) : "") + (g?.warn ? " ⚠" : "");
+    const b = button(label, () => edit(a, g));
+    b.setAttribute(
+      "aria-label",
+      label + " " + (g ? t("readyLabel") : t("missing")),
+    );
+    if (g) b.append(paint(g, 80));
+    $("glyphs").append(b);
+  }
+  $("glyphs").scrollTop = scroll;
+}
+$("filter").onchange = gallery;
+function step(n) {
+  active = n;
+  all(".stage").forEach((s, i) => (s.hidden = n !== i));
+  all("nav button").forEach((b, i) => {
+    b.classList.toggle("active", i === n);
+    b.setAttribute("aria-current", i === n ? "step" : "false");
+  });
+  if (n === 2) {
+    $("filter").value = "all";
+    gallery();
+  }
+  all("nav button")[3].disabled = !ready().length;
+  window.scrollTo(0, 0);
+}
+function generate(format, glyphs) {
+  if (!glyphs.length) throw Error("blank");
+  worker ??= new Worker("/font.js", { type: "module" });
+  return new Promise((resolve, reject) => {
+    const fail = (e) => {
+      console.error(e.message || e);
+      worker.terminate();
+      worker = null;
+      reject(Error("failed"));
+    };
+    const timer = setTimeout(() => fail("timeout"), 90000);
+    worker.onerror = (e) => {
+      clearTimeout(timer);
+      fail(e);
+    };
+    worker.onmessage = ({ data }) => {
+      clearTimeout(timer);
+      if (data.error) fail(data.error);
+      else resolve(data.out);
+    };
+    worker.postMessage({ format, glyphs, options: p.options });
+  });
+}
+let face;
+async function preview() {
+  const entries = ready();
+  const { glyphs } = prepare(entries, p.options);
+  const bytes = await generate("ttf", glyphs);
+  const next = await new FontFace("sample", bytes).load();
+  if (face) document.fonts.delete(face);
+  document.fonts.add((face = next));
+  previewVersion = version;
+  if (!$("test").value)
+    $("test").value = [...new Set(entries.map(([ch]) => ch))].join(" ");
+  $("result").textContent =
+    t("readyLabel") +
+    " " +
+    entries.length +
+    " / " +
+    items.length +
+    ". " +
+    t("fallback");
+  step(3);
+}
+$("make").onclick = $("refresh").onclick = run(preview);
+$("zoomText").oninput = () =>
+  ($("test").style.fontSize = $("zoomText").value + "px");
+all("[data-step]").forEach(
+  (b) =>
+    (b.onclick =
+      +b.dataset.step === 3 ? run(preview) : () => step(+b.dataset.step)),
+);
+$("save").onclick = run(async () => {
+  const fmt = $("format").value.toLowerCase(),
+    name = p.options.name.replace(/[^\p{L}\p{N} -]/gu, "") || "Pismak";
+  const { glyphs, files } = prepare(ready(), p.options);
+  if (fmt === "pdf") {
+    if (version !== previewVersion) await preview();
+    download(
+      specimen($("test").value, "sample", +$("zoomText").value),
+      name + ".pdf",
+      "application/pdf",
+    );
+  } else if (fmt.endsWith("zip")) {
+    if (fmt === "zip") {
+      for (const ext of ["ttf", "otf", "woff", "woff2"])
+        files[name + "." + ext] = await generate(ext, glyphs);
+      files[name + ".pismak"] = strToU8(JSON.stringify(p));
+    }
+    download(zipSync(files), name + ".zip", "application/zip");
+  } else download(await generate(fmt, glyphs), name + "." + fmt, "font/" + fmt);
+});
+await Promise.all([
+  document.fonts.load("16px Sheet"),
+  document.fonts.load("550 16px Caveat"),
+  document.fonts.load("800 16px Manrope"),
+]);
+sync();
+step(0);
+if ("serviceWorker" in navigator)
+  navigator.serviceWorker
+    .register("/sw.js")
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => ($("offline").textContent = t("available")))
+    .catch(console.error);

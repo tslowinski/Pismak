@@ -1,37 +1,46 @@
 # Pismak
 
-**English** · [Polski](README.pl.md) · [Repository tree](docs/repository-tree.md) · [Sample PDF](Pismak-PL.pdf)
+**English** · [Polski](README.pl.md)
 
-**Pismak turns your handwriting into a TrueType font (TTF).** Print an A4 template, fill in the characters and upload photos or a scan. Before downloading the font, you can type your own sample text and check which characters are missing.
+**Turn your handwriting into a font on your device.** Print a sheet, photograph it, or draw directly in the editor. Pismak runs in your browser without an account. The interface is available in English and Polish.
 
-### Create a font
+[Repository tree](docs/repository-tree.md) · [Privacy](docs/privacy.md) · [License](docs/licensing.md) · [Changelog](CHANGELOG.md)
 
-1. **Choose your characters.** Combine character sets from 16 languages, including letters with diacritics. Select uppercase and lowercase letters, digits or punctuation. Shared characters appear only once. The interface is in Polish.
-2. **Download and print the PDF.** Choose 20, 30, 42 or 56 cells per page. The [Polish sample template](Pismak-PL.pdf) contains 80 characters across three pages with up to 30 cells each.
-3. **Fill in the cells.** Write below each label with a dark pen, using the lower solid line as the baseline. Leave space around the edges. Photograph the whole sheet in even light with all four corner markers visible.
-4. **Upload PDF, JPG or PNG files.** Pages from the same template can be in any order. Each upload is limited to 20 pages and 48 MB. Your browser remembers the settings for the last template you downloaded. If you switch devices, select the same settings again.
-5. **Name and generate your font.** Preview your handwriting, check the list of missing characters and download the TTF file.
+## Create a font
 
-### How Pismak reads characters
+1. Combine character sets from 32 languages, select individual characters, add custom Unicode text or include symbols and ligatures. Shared letters appear once. You can request up to five forms of each character.
+2. Choose A3, A4, A5 or US Letter. Print at 100% in either orientation, with 6, 12, 20, 30, 42, 56, 72 or 90 cells per page. Try the calibration sheet first. Set the label side, guide contrast and thickness under **Print settings**.
+3. Write below each label in dark ink. Rest letters on the lowest guide, leaving room below for descenders. Keep borders clear. Photograph one flat sheet at a time in even light. Include all four corner markers and the QR code. You can reprint an individual page.
+4. Add JPEG, PNG or PDF files in any order. Each batch supports 20 pages, 48 MB and 32 megapixels per image. The QR identifies the page and its cells. For long custom selections, keep your project to recover the full selection across devices. The [original Polish sample](Pismak-PL.pdf) also works.
+5. Inspect flagged or missing cells and reprint just the missing ones. Edit a glyph with a pointer, stylus or Shift and arrow keys. Use Space to draw a dot. To work from family papers, import your own cropped image of one character in the editor with permission from the author.
+6. Set spacing, baseline alignment, slant, weight and font metadata. Preview your writing before downloading TTF, OTF, WOFF or WOFF2. Export a PDF specimen, SVG outlines or a ZIP with all font formats, outlines and the editable project.
+7. Save a **.pismak** backup before switching devices. Use **Project** for child handwriting, family, calligraphy and symbol presets. Use **Scans → Try demo** to explore a synthetic example.
 
-The server uses ArUco markers to identify each page and correct perspective. It then traces the ink outlines to create glyphs. Each cell determines the Unicode code point. For example, if you write “a” in the “ą” cell, typing “ą” will display “a”. Pismak skips empty cells. Shadows and smudges may appear in the font. The application does not archive uploaded scans.
+## Run locally
 
-### Run locally
-
-Use Python 3.12 and run these commands from the project directory on Linux or macOS.
+Version 0.9.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python test_app.py
+npm ci
+npm run build
 python app.py
 ```
 
-Open [localhost:3000](http://localhost:3000). The development server listens on all network interfaces. Use it on a trusted network.
+Open [English](http://localhost:3000/en.html) or [Polish](http://localhost:3000/). The development server listens on all interfaces. Use a trusted network. Serve the built `dist/` directory at the origin root over HTTPS for deployment. Mirror the security headers in [app/server.py](app/server.py). Wait for **Ready offline** before disconnecting. A new build takes effect after closing all open Pismak tabs and reopening the app.
 
-Before deploying publicly, configure a production WSGI server, set upload limits and isolate document processing. Review the PyMuPDF licensing terms (AGPL or commercial license). The bundled font licenses are in [static](static/).
+## Verify
 
-## Repository layout
+```bash
+npx playwright install chromium
+npm test
+npm run check
+```
 
-[app.py](app.py) runs the Flask server and generates PDFs and fonts. [static/](static/) contains the browser interface, fonts and licenses. [test_app.py](test_app.py) checks scan processing. See the [complete repository tree](docs/repository-tree.md) for all tracked paths. Run `python scripts/check-repository.py` from the repository root to verify the tree.
+[Browser code](static/js/) uses [catalogues](data/) and [translations](locales/). [Sheet generation](app/templates/), [scan processing](app/processing/) and [FontTools](app/fonts/) run locally. Rebuild after changing source files. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+
+## Limits
+
+The grid position determines the character. Pismak cannot correct a letter written in the wrong cell. Empty cells are skipped. The preview may use a system font for missing characters. NFC normalization covers decomposed input with precomposed equivalents. Complex scripts and arbitrary combining sequences require additional shaping support. Kerning covers selected pairs. Automatic strokes connecting lowercase letters are experimental. Alternates and ligatures depend on OpenType support in the receiving application. Test a real print and scan before relying on a final font.

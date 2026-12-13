@@ -1,0 +1,9 @@
+# Changelog
+
+**English** · [Polski](CHANGELOG.pl.md)
+
+## 0.9.0 · 2026-12-13
+
+- Moved scans and font creation into the browser. Removed PyMuPDF and the server-side `/template` and `/font` endpoints. Rebuild with Node.js 24 and Python 3.12.
+- Added 32 language sets, English and Polish UI, printable QR sheets, a glyph editor, local projects, offline mode and multiple export formats.
+- Added MIT terms for original code and automated checks. The original Polish PDF remains supported.
