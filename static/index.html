@@ -155,13 +155,28 @@
       </div>
       <div class="stage" hidden>
         <h1>{{your}} <em>{{writing}}</em></h1>
-        <p>
+        <div class="row modes" id="scanMode">
+          <button id="sheets" aria-pressed="true">{{sheets}}</button>
+          <button id="writing" aria-pressed="false">{{continuous}}</button>
+        </div>
+        <div id="plainOptions" hidden>
+          <p>{{plainHelp}}</p>
+          <label
+            >{{ocrLabel}}
+            <select id="ocr">
+              <option value="pol">{{polish}}</option>
+              <option value="eng">{{english}}</option>
+              <option value="off">{{manualText}}</option>
+            </select></label
+          >
+        </div>
+        <p id="sheetHelp">
           {{add_photos_or_a_pdf_include_all_four_corner_markers_and_the_qr_code_files_stay_on_this_device}}
         </p>
         <label class="drop" id="drop"
           ><span data-icon="upload"></span
-          ><strong>{{choose_files_or_drop_them_here}}</strong>PDF, JPG, PNG · 20
-          {{pages}} · 48 MB · 32 MP<input
+          ><strong>{{choose_files_or_drop_them_here}}</strong>PDF, JPG, PNG
+          <span id="batchLimit">· 20 {{pages}}</span> · 48 MB · 32 MP<input
             id="files"
             type="file"
             accept=".jpg,.jpeg,.png,.pdf"
@@ -464,6 +479,28 @@
         accept="image/jpeg,image/png"
     /></label>
     <button class="primary" id="apply">{{save_glyph}}</button>
+  </dialog>
+  <dialog id="samples" aria-labelledby="sampleTitle">
+    <button class="close">×</button>
+    <h2 id="sampleTitle">{{continuous}}</h2>
+    <p>{{reviewText}}</p>
+    <p id="ocrWarning" hidden>{{noOcr}}</p>
+    <details id="bulk">
+      <summary>{{bulkText}}</summary>
+      <textarea
+        id="transcript"
+        rows="5"
+        maxlength="18100"
+        aria-label="{{bulkText}}"
+        placeholder="{{pasteHint}}"
+      ></textarea>
+      <button class="link" id="pasteText">{{applyText}}</button>
+    </details>
+    <div id="lines"></div>
+    <h3>{{sampleTable}} · <span id="sampleCount" aria-live="polite"></span></h3>
+    <p>{{sampleHint}}</p>
+    <div id="sampleGrid"></div>
+    <button class="primary" id="acceptSamples">{{toEditor}}</button>
   </dialog>
   <dialog id="busy"><span id="operation"></span><progress></progress></dialog>
   <div id="alert" role="alert" hidden></div>

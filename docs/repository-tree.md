@@ -40,7 +40,8 @@ Pismak/
 │   │   ├── input.js
 │   │   ├── scan.js
 │   │   ├── vector.js
-│   │   └── worker.js
+│   │   ├── worker.js
+│   │   └── writing.js
 │   ├── server.py
 │   └── templates/                 # Printable sheets / arkusze do druku
 │       └── sheet.js
@@ -137,6 +138,7 @@ Pismak/
 │   │   ├── draw.js
 │   │   ├── main.js                # Template setup and uploads / konfiguracja szablonu i przesyłanie plików
 │   │   ├── project.js
+│   │   ├── samples.js
 │   │   └── sw.js
 │   └── manifest.webmanifest
 └── tests/                         # Browser and font tests / testy przeglądarki i fontów

@@ -1045,20 +1045,20 @@ nav button {
   gap: 0;
   justify-content: center;
 }
-#scanView .modes button {
+.modes button {
   min-height: 44px;
   background: white;
   color: #232644;
   padding: 8px 18px;
   font-size: 14px;
 }
-#scanView .modes button:first-child {
+.modes button:first-child {
   border-radius: 12px 0 0 12px;
 }
-#scanView .modes button:last-child {
+.modes button:last-child {
   border-radius: 0 12px 12px 0;
 }
-#scanView .modes button[aria-pressed="true"] {
+.modes button[aria-pressed="true"] {
   background: #3946d7;
   color: white;
 }
@@ -1148,7 +1148,7 @@ nav button {
   #scanGrid {
     max-height: 36vh;
   }
-  #scanView .modes button {
+  .modes button {
     padding: 7px 12px;
   }
   #print {
@@ -1164,4 +1164,102 @@ nav button {
     padding: 0 !important;
     background: white !important;
   }
+}
+#scanMode {
+  justify-content: start;
+  gap: 0;
+  margin: 20px 0 12px;
+}
+#plainOptions {
+  margin-bottom: 18px;
+}
+#samples {
+  width: min(94vw, 940px);
+  max-height: 90vh;
+}
+#lines {
+  margin-bottom: 24px;
+}
+#lines > div {
+  border: 1px solid #b9c3d8;
+  padding: 12px;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+#lines canvas {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 120px;
+  cursor: col-resize;
+  touch-action: none;
+}
+#lines input {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid #b9c3d8;
+  border-radius: 6px;
+}
+#sampleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+#sampleGrid > div {
+  border: 1px solid #b9c3d8;
+  border-radius: 10px;
+  padding: 5px;
+  text-align: center;
+}
+#sampleGrid label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 17px;
+}
+#sampleGrid button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  font-size: 13px;
+}
+#sampleGrid button:disabled {
+  opacity: 1;
+}
+#sampleGrid button:not(:disabled) {
+  color: #4959ed;
+  font-weight: 700;
+}
+#sampleGrid canvas {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
+#sampleGrid div:has(input:not(:checked)) button {
+  opacity: 0.42;
+}
+#ocrWarning {
+  font-weight: bold;
+}
+
+#bulk {
+  margin: 12px 0;
+}
+#bulk textarea {
+  width: 100%;
+  margin: 8px 0;
+}
+#lines .strip {
+  overflow-x: auto;
+  background: white;
+}
+#lines .strip canvas {
+  max-width: 100%;
+  max-height: 88px;
+  height: auto;
 }

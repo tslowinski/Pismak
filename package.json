@@ -19,13 +19,16 @@
   },
   "homepage": "https://github.com/tslowinski/Pismak#readme",
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/pol": "^1.0.0",
     "brotli-wasm": "^3.0.1",
     "fflate": "^0.8.4",
     "jspdf": "^4.2.1",
     "jsqr": "^1.4.0",
     "pdfjs-dist": "^6.5.438",
     "pyodide": "^314.0.8",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "tesseract.js": "^7.0.0"
   },
   "private": true,
   "devDependencies": {

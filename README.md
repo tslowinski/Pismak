@@ -16,6 +16,15 @@
 6. Set spacing, baseline alignment, slant, weight and font metadata. Preview your writing before downloading TTF, OTF, WOFF or WOFF2. Export a PDF specimen, SVG outlines or a ZIP with all font formats, outlines and the editable project.
 7. Save a **.pismak** backup before switching devices. Use **Project** for child handwriting, family, calligraphy and symbol presets. Use **Scans → Try demo** to explore a synthetic example.
 
+## Make a font from a handwritten page
+
+In **Scans → Free handwriting**, add one JPEG, PNG or single-page PDF without a QR code. For best results, use dark ink on plain light paper, with separate left-to-right lines. Photograph the page straight on and crop away the background.
+
+1. Choose local Polish or English recognition (Tesseract.js) or manual transcription. OCR often misreads cursive. Check each line. Paste a transcript with matching line breaks or type just the lines you need. Each line supports up to 180 characters.
+2. Correct the text before moving the boundaries. Editing a line recalculates its cuts. Drag the blue lines to adjust them. If two rows merge, upload separate crops.
+3. Click samples to compare occurrences. Uncheck poor cuts. Confirm the table and review each glyph in the editor, especially dots, accents and joins. Replacing an existing base variant requires confirmation.
+4. The font only includes saved characters. Draw missing letters, import another page or print a sheet of missing cells. Preview and download the font.
+
 ## Run locally
 
 Version 0.9.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run

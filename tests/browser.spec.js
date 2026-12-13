@@ -336,3 +336,100 @@ test("fit and native A5 print", async ({ page }) => {
   );
   await expect(page.locator("#printSheets")).toHaveCount(0);
 });
+async function handwrittenPage(page, lines) {
+  const data = await page.evaluate(async (lines) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 1697;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#1b245b";
+    await document.fonts.load("96px Caveat");
+    ctx.font = "96px Caveat";
+    lines.forEach((s, i) => ctx.fillText(s, 75, 180 + i * 160));
+    return canvas.toDataURL().split(",")[1];
+  }, lines);
+  await page.setInputFiles("#files", {
+    name: "hand.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(data, "base64"),
+  });
+  await page.click("#read");
+}
+test("free handwriting offline OCR, correction, samples and TrueType", async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  await expect(page.locator("#offline")).not.toBeEmpty({ timeout: 15000 });
+  await context.setOffline(true);
+  await page.reload();
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await handwrittenPage(page, ["Ala ma kota", "Żółta łódka"]);
+  const inputs = page.locator("#lines input");
+  await expect(inputs).toHaveCount(2, { timeout: 35000 });
+  await expect(inputs.first()).toHaveValue(/\p{L}/u);
+  await page.click("#bulk summary");
+  await page.fill("#transcript", "Ala ma kota\nŻółta łódka");
+  await page.click("#pasteText");
+  await expect(inputs.last()).toHaveValue("Żółta łódka");
+  await expect(page.locator("#sampleCount")).toHaveText("11 / 11");
+  const cell = page.locator("#sampleGrid > div").filter({ hasText: /^a/ });
+  const previous = await cell.locator("button").innerText();
+  await cell.locator("button").click();
+  await expect(cell.locator("button")).not.toHaveText(previous);
+  await page.locator("#sampleGrid input").first().uncheck();
+  await page.click("#acceptSamples");
+  await expect(page.locator("#scanGrid button")).toHaveCount(10);
+  await page.locator("#scanGrid button").first().click();
+  await expect(page.locator("#raw")).toBeVisible();
+  await page.click("#apply");
+  await page.click("#project");
+  const project = JSON.parse((await download(page, "#backup")).toString());
+  expect(project.ink[JSON.stringify(["Ż", 0])].paths.length).toBeGreaterThan(1);
+  expect(JSON.stringify(project)).not.toContain("Ala ma kota");
+  await page.click("#manage .close");
+  await page.click('nav [data-step="3"]');
+  await page.selectOption("#format", "TTF");
+  const ttf = await download(page, "#save");
+  expect(
+    await page.evaluate(
+      async (bytes) =>
+        (await new FontFace("sample", new Uint8Array(bytes)).load()).status,
+      Array.from(ttf),
+    ),
+  ).toBe("loaded");
+});
+test("manual transcription, joined strokes, mobile and empty page", async ({
+  page,
+}) => {
+  await start(page);
+  await page.setViewportSize({ width: 375, height: 780 });
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  await handwrittenPage(page, []);
+  await expect(page.locator("#alert")).toContainText("wierszy");
+  await page.click("#alert");
+  await page.click("#list button");
+  await handwrittenPage(page, ["mam"]);
+  await page.fill("#lines input", "mam");
+  await expect(page.locator("#sampleGrid input")).toHaveCount(2);
+  expect(
+    await page
+      .locator("#samples")
+      .evaluate((d) => d.scrollWidth <= d.clientWidth),
+  ).toBe(true);
+  const strip = page.locator("#lines canvas");
+  const box = await strip.boundingBox();
+  const before = await strip.evaluate((c) => c.toDataURL());
+  await page.mouse.move(box.x + box.width * 0.35, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.45, box.y + 10);
+  await page.mouse.up();
+  expect(before !== (await strip.evaluate((c) => c.toDataURL()))).toBe(true);
+  await page.click("#acceptSamples");
+  await expect(page.locator("#scanGrid button")).toHaveCount(2);
+});

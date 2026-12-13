@@ -30,7 +30,9 @@ async function recognise(c) {
     worker.terminate();
   }
 }
-export async function readFiles(files, progress) {
+export async function readFiles(files, progress, processPage = recognise) {
+  const continuous = processPage !== recognise;
+  if (continuous && files.length !== 1) throw Error("onePage");
   if (
     files.length > 20 ||
     files.reduce((s, f) => s + f.size, 0) > 48 * 1024 ** 2
@@ -54,6 +56,7 @@ export async function readFiles(files, progress) {
       const timeout = setTimeout(() => task.destroy(), 90000);
       try {
         const doc = await task.promise;
+        if (continuous && doc.numPages !== 1) throw Error("onePage");
         if (doc.numPages + pages.length > 20) throw Error("limit");
         for (let i = 1; i <= doc.numPages; i++) {
           const page = await doc.getPage(i),
@@ -67,7 +70,7 @@ export async function readFiles(files, progress) {
           );
           await page.render({ canvasContext: c.getContext("2d"), viewport })
             .promise;
-          pages.push(await recognise(c));
+          pages.push(await processPage(c));
           page.cleanup();
           await progress(pages.length);
         }
@@ -87,7 +90,7 @@ export async function readFiles(files, progress) {
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(im, 0, 0, c.width, c.height);
       im.close();
-      pages.push(await recognise(c));
+      pages.push(await processPage(c));
       await progress(pages.length);
     }
   }

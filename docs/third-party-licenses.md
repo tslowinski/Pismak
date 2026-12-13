@@ -11,6 +11,7 @@
 | [Pyodide](https://github.com/pyodide/pyodide/tree/314.0.8) | [MPL-2.0](licenses/mpl-2.0.txt) |
 | [CPython](https://github.com/python/cpython/tree/v3.14.2) | PSF |
 | [PDF.js](https://github.com/mozilla/pdf.js), [jsQR](https://github.com/cozmo/jsQR), [brotli-wasm](https://github.com/httptoolkit/brotli-wasm) | Apache-2.0 |
+| [Tesseract.js](https://github.com/naptha/tesseract.js), [Tesseract OCR](https://github.com/tesseract-ocr/tesseract), [pol, eng](https://github.com/tesseract-ocr/tessdata_fast) | Apache-2.0 |
 | [jsPDF](https://github.com/parallax/jsPDF), [qrcode](https://github.com/soldair/node-qrcode), [fflate](https://github.com/101arrowz/fflate) | MIT |
 | [Manrope 4.505](https://github.com/google/fonts/tree/main/ofl/manrope) | [SIL OFL](../assets/fonts/Manrope-OFL.txt) |
 | [Caveat 2.000](https://github.com/google/fonts/tree/main/ofl/caveat) | [SIL OFL](../assets/fonts/Caveat-OFL.txt) |

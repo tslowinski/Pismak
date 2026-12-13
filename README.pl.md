@@ -16,6 +16,15 @@
 6. Ustaw odstępy, wyrównanie do linii bazowej, pochylenie, grubość i metadane. Sprawdź podgląd przed pobraniem TTF, OTF, WOFF lub WOFF2. Możesz też wyeksportować próbkę PDF, kontury SVG albo ZIP ze wszystkimi formatami fontu, konturami i projektem do dalszej edycji.
 7. Przed zmianą urządzenia zapisz kopię **.pismak**. W menu **Projekt** znajdziesz profile pisma dziecka, rodzinnego, kaligrafii i symboli. Wybierz **Skany → Wypróbuj demo**, aby przetestować sztuczny przykład.
 
+## Font ze zwykłej kartki
+
+W **Skany → Tekst ciągły** dodaj zdjęcie JPG, PNG lub jednostronicowy PDF bez kodu QR. Wczytuj po jednej stronie. Najlepiej działa ciemne pismo na jasnym, gładkim papierze, w oddzielonych wierszach od lewej do prawej. Fotografuj prostopadle i przytnij tło.
+
+1. Wybierz polski lub angielski odczyt lokalny (Tesseract.js) albo ręczną transkrypcję. Przy kursywie OCR często myli litery. Porównaj tekst z każdym wierszem. Możesz wkleić całą transkrypcję z takim samym podziałem na wiersze lub przepisać tylko wybrane linie. Limit wynosi 180 znaków na wiersz.
+2. Popraw tekst przed regulacją granic. Zmiana treści ponownie dzieli wiersz. Przesuń niebieskie linie, aby skorygować cięcia. Jeśli dwa wiersze zlały się w jeden, wczytaj osobno ich wycinki.
+3. Klikaj próbkę w tabeli, aby porównać wystąpienia. Odznacz nieudane wycięcia. Po zatwierdzeniu sprawdź każdy znak w edytorze, zwłaszcza kropki, ogonki i połączenia. Wybrane próbki zastępują podstawowy wariant po potwierdzeniu.
+4. Font obejmuje tylko zapisane znaki. Brakujące litery można dorysować, pobrać z kolejnej strony albo uzupełnić na wydruku brakujących pól. Sprawdź wynik w podglądzie i pobierz font.
+
 ## Uruchomienie lokalne
 
 Wersja 0.9.0 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia

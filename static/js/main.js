@@ -1,3 +1,5 @@
+import { inspect } from "../../app/processing/writing";
+import { reviewWriting } from "./samples";
 import example from "../../examples/demo.json";
 import { zipSync, strToU8 } from "fflate";
 import {
@@ -385,6 +387,7 @@ function replace(next) {
   $("raw").width = 120;
   p = next;
   files = [];
+  setMode(false);
   fileList();
   $("test").value = "";
   $("manage").close();
@@ -443,7 +446,37 @@ $("drop").ondrop = (e) => {
   files.push(...e.dataTransfer.files);
   fileList();
 };
+let continuous = false;
+$("ocr").value = ui === "pl" ? "pol" : "eng";
+function setMode(on) {
+  continuous = on;
+  $("sheets").setAttribute("aria-pressed", !on);
+  $("writing").setAttribute("aria-pressed", on);
+  $("plainOptions").hidden = !on;
+  $("sheetHelp").hidden = $("batchLimit").hidden = on;
+  $("files").multiple = !on;
+  $("read").textContent = t(on ? "findSamples" : "read_scans");
+}
+$("sheets").onclick = () => setMode(false);
+$("writing").onclick = () => setMode(true);
 $("read").onclick = run(async () => {
+  if (continuous) {
+    const [lines] = await readFiles(files, progress, (c) =>
+      inspect(c, $("ocr").value),
+    );
+    $("busy").close();
+    reviewWriting(lines, $, t, (glyphs) => {
+      if (
+        glyphs.some((g) => p.ink[key([g.char, 0])]) &&
+        !confirm(t("overwriteSamples"))
+      )
+        return false;
+      snapshot();
+      importScans([{ id: p.id, index: 0, total: 1, writing: true, glyphs }]);
+      return true;
+    });
+    return;
+  }
   const batch = await readFiles(files, progress);
   const blank = !batch.some((s) => s.glyphs.some((g) => g.paths.length));
   if (
@@ -460,6 +493,10 @@ $("read").onclick = run(async () => {
       p = next;
     }
   }
+  importScans(batch);
+  if (blank) notify("blank");
+});
+function importScans(batch) {
   const selected = new Set(list(p).items.map(key));
   scans = batch.sort((a, b) => a.index - b.index);
   showOriginal = true;
@@ -479,9 +516,9 @@ $("read").onclick = run(async () => {
   files = [];
   fileList();
   sync();
+  $("filter").value = "all";
   step(2);
-  if (blank) notify("blank");
-});
+}
 $("demo").onclick = async () => {
   const demo = fresh();
   demo.groups = [];
@@ -521,7 +558,11 @@ function review() {
   $("scanView").hidden = !visible;
   $("templateView").hidden = visible;
   if (!visible) return;
-  const columns = s.id === "legacy" ? 5 : layouts[s.count][s.land ? 1 : 0];
+  const columns = s.writing
+    ? 6
+    : s.id === "legacy"
+      ? 5
+      : layouts[s.count][s.land ? 1 : 0];
   $("original").setAttribute("aria-pressed", showOriginal);
   $("processed").setAttribute("aria-pressed", !showOriginal);
   const grid = $("scanGrid");
