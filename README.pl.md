@@ -31,9 +31,13 @@ Gdy odczyt jest niepewny, Pismak ponownie analizuje wyprostowaną kopię wiersza
 3. Tabela zbiera próbki ze wszystkich stron. Wybierz do pięciu wariantów litery, kliknij dużą próbkę, aby zmienić główną wersję, i wyłącz zbędne miniatury. Nadpisanie istniejących wariantów wymaga potwierdzenia. Popraw w edytorze zwłaszcza ogonki, kropki i połączenia.
 4. Uzupełnij brakujące znaki rysunkiem lub wydrukiem brakujących pól. W ustawieniach fontu dobierz wygładzanie konturów i odśwież podgląd. Wartość zero zachowuje oryginalne kontury. Warianty przełączają się w programach obsługujących funkcję OpenType `calt`.
 
+Przy nachodzących kreskach Pismak szuka granicy biegnącej między literami. Przesunięcie granicy ręcznie wymusza proste cięcie. Widok **Pokaż tylko próbki do sprawdzenia** wyróżnia m.in. niepewny odczyt, kreski na granicy i możliwy brak kropki. Wskazówki są orientacyjne. Sprawdź również pozostałe wycinki, zwłaszcza w piśmie łączonym. Filtr zmienia widok. Wszystkie zaznaczone próbki trafią do porównania z projektem.
+
+W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków. Dla trzech wariantów litery dwa brakujące warianty liczą się jako jeden znak i dwa pola. **PDF brakujących** zawiera tylko pola do uzupełnienia.
+
 ## Uruchomienie lokalne
 
-Wersja 0.12.0 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.13.0 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv

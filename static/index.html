@@ -213,6 +213,12 @@
       <div class="stage" hidden>
         <h1>{{edit}} <em>{{glyphs}}</em></h1>
         <p id="report"></p>
+        <progress id="coverage" aria-labelledby="report"></progress>
+        <details id="gaps">
+          <summary id="gapSummary"></summary>
+          <p id="gapList"></p>
+          <small id="gapPages"></small>
+        </details>
         <div class="row">
           <label
             >{{filter}}
@@ -554,6 +560,12 @@
         <option>4</option>
         <option>5</option>
       </select></label
+    >
+    <label class="riskFilter"
+      ><input id="onlyRisk" type="checkbox" />{{riskFilter}} (<span
+        id="riskCount"
+      ></span
+      >)</label
     >
     <div id="sampleGrid"></div>
     <button class="primary" id="acceptSamples">{{toEditor}}</button>

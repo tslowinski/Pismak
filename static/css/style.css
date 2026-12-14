@@ -1332,3 +1332,45 @@ nav button {
 #sheetNote[hidden] {
   display: none;
 }
+#coverage {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--blue);
+  display: block;
+  margin: 4px 0 12px;
+}
+#gaps {
+  margin-bottom: 14px;
+}
+#gapList {
+  max-height: 7em;
+  overflow: auto;
+  line-height: 1.75;
+  word-spacing: 0.35em;
+}
+#sampleGrid small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+}
+#sampleGrid small:empty {
+  display: none;
+}
+#sampleGrid .risk {
+  border-color: #b46817;
+}
+#sampleGrid .risk small:last-child {
+  color: #713a05;
+  background: #fff0d4;
+  border-radius: 6px;
+  padding: 4px;
+}
+.riskFilter {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 14px 0;
+  flex-wrap: wrap;
+}

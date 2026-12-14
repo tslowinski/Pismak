@@ -2,6 +2,13 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.13.0 · 2026-12-14
+
+- Letter boundaries can follow gaps between overlapping strokes. Manual adjustments remain available.
+- Sample cards show the page, line and reasons for warnings. Filter samples needing review.
+- Repeated free handwriting imports keep existing letters by default. Compare, replace or add variants.
+- A progress bar and a list of missing characters and variants help prepare a follow-up sheet.
+
 ## 0.12.0 · 2026-12-13
 
 - Noncommercial use of Pismak is free. Commercial use requires a separate paid license in advance.

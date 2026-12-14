@@ -31,9 +31,13 @@ For uncertain readings, Pismak retries OCR on a straightened copy of the line. W
 3. The table combines all pages. Choose up to five variants per character. Click the large sample to cycle through primary forms. Disable unwanted thumbnails. Replacing existing variants requires confirmation. Review accents, dots and joins in the editor.
 4. Draw missing letters or print missing cells. Adjust outline smoothing in the font settings and refresh the preview. Zero preserves the original contours. Automatic alternation requires OpenType `calt` support.
 
+Where strokes overlap, Pismak looks for a path between letters. Moving a boundary manually forces a straight cut. **Show only samples needing review** highlights uncertain text, strokes at the boundary and potentially missing dots. These are heuristic hints. Check the other crops too, especially in cursive writing. The filter only changes the view. All checked samples are compared with the project.
+
+In the editor, expand the missing characters list. For a letter with three variants, two missing variants count as one character and two slots. Download the missing cells PDF to fill just those gaps.
+
 ## Run locally
 
-Version 0.12.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.13.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv

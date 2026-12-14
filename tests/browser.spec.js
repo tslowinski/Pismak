@@ -526,7 +526,7 @@ test("two notebook pages, manual line corrections and alternate glyphs", async (
   expect(project.ink[JSON.stringify(["a", 1])].paths.length).toBeGreaterThan(0);
   await page.click("#manage .close");
   await page.click('nav [data-step="3"]');
-  await page.locator(".stage:visible summary").click();
+  await page.locator("details:has(#smoothing) > summary").click();
   await page.locator("#smoothing").press("End");
   await page.selectOption("#format", "TTF");
   const bytes = await download(page, "#save");
@@ -774,4 +774,127 @@ test("21 sheet pages split into independently readable PDF batches", async ({
         .match(/\/Type \/Page\b/g),
     ).toHaveLength(name === "Pismak-1.pdf" ? 20 : 1);
   }
+});
+
+test("curved cuts keep both strokes intact and respect manual boundaries", async ({
+  page,
+}) => {
+  const bundle = require("esbuild").buildSync({
+    stdin: {
+      contents:
+        'export {refineCuts,assess,sample} from "./app/processing/writing"',
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    format: "iife",
+    globalName: "writingTest",
+    write: false,
+  }).outputFiles[0].text;
+  await page.route("**/writing-test.js", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: bundle }),
+  );
+  await start(page);
+  await page.addScriptTag({ url: "/writing-test.js" });
+  const result = await page.evaluate(() => {
+    const { refineCuts, assess, sample } = window.writingTest;
+    const strip = document.createElement("canvas");
+    strip.width = 80;
+    strip.height = 60;
+    const ctx = strip.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 80, 60);
+    ctx.fillStyle = "black";
+    const pixels = new Uint16Array(80),
+      centers = [];
+    for (let y = 0; y < 60; y++) {
+      const c = 40 + Math.round(7 * Math.sin((y * Math.PI) / 30));
+      centers.push(c);
+      ctx.fillRect(c - 12, y, 10, 1);
+      ctx.fillRect(c + 2, y, 10, 1);
+      for (let j = 2; j < 12; j++) {
+        pixels[c + j]++;
+        pixels[c - j - 1]++;
+      }
+    }
+    const line = {
+      strip,
+      pixels,
+      chars: ["a", "b"],
+      cuts: [0, 40, 80],
+      slant: 0,
+      corrected: true,
+      words: [],
+    };
+    refineCuts(line);
+    const path = line.seams.get(1);
+    const missed = centers.filter((c, y) => Math.abs(path[y] - c) > 2).length;
+    const clean = line.chars.map((_, i) => sample(line, i).paths.length);
+    const straight = centers.filter((c) => Math.abs(c - 40) > 2).length;
+    line.fixed = new Set([1]);
+    refineCuts(line);
+    return {
+      missed,
+      straight,
+      clean,
+      fixed: line.seams.size,
+      reason: assess(line, 0).reasons[0],
+    };
+  });
+  expect(result.straight).toBeGreaterThan(30);
+  expect(result.missed).toBe(0);
+  expect(result.clean).toEqual([1, 1]);
+  expect(result.fixed).toBe(0);
+  expect(result.reason).toBe("touchingInk");
+});
+test("mark an undotted ż, filter for review, preserve it on a second import and print missing cells", async ({
+  page,
+}) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  await handwrittenPage(page, ["ZZ", "AA"]);
+  const inputs = page.locator("#lines input");
+  await expect(inputs).toHaveCount(2);
+  await inputs.first().fill("ŻŻ");
+  await inputs.last().fill("AA");
+  await expect(page.locator("#sampleCount")).toHaveText("2 / 2");
+  await page.check("#onlyRisk");
+  await expect(page.locator("#sampleGrid > div:visible")).toHaveCount(1);
+  await expect(page.locator("#sampleGrid")).toContainText("Sprawdź kropkę");
+  await expect(page.locator("#sampleGrid > div:visible")).toContainText(
+    "wiersz 1",
+  );
+  await page.click("#acceptSamples");
+  await expect(page.locator("#coverage")).toHaveJSProperty("value", 2);
+  await expect(page.locator("#gapSummary")).toContainText("78");
+  await page.click("#gapSummary");
+  const gaps = (await page.innerText("#gapList")).split(" ");
+  expect(gaps).toHaveLength(78);
+  expect(gaps).not.toContain("Ż");
+  expect(gaps).toContain("ż");
+  const pdf = await download(page, "#missing");
+  const before = await record(page);
+  await page.click('nav [data-step="1"]');
+  await handwrittenPage(page, ["BB"]);
+  await inputs.first().fill("ŻŻ");
+  await page.click("#acceptSamples");
+  await expect(page.locator("#scanAction")).toHaveValue("keep");
+  await page.click('#collision button[value="ok"]');
+  await expect(page.locator("#samples")).toBeHidden();
+  await page.click("#project");
+  expect(JSON.parse(await download(page, "#backup")).ink).toEqual(before.ink);
+  await page.click("#manage .close");
+  await page.click('nav [data-step="1"]');
+  await page.click("#sheets");
+  await page.setInputFiles("#files", {
+    name: "missing.pdf",
+    mimeType: "application/pdf",
+    buffer: pdf,
+  });
+  await page.click("#read");
+  await expect(page.locator("#scanGrid button")).toHaveCount(78, {
+    timeout: 15000,
+  });
+  await expect(page.locator("#coverage")).toHaveJSProperty("value", 2);
 });

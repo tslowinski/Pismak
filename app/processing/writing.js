@@ -622,9 +622,143 @@ export function segment(line, value) {
   if (cuts.length !== n + 1) return { chars: [], cuts: [] };
   return { chars, cuts };
 }
-export function drawSample(ctx, { strip, cuts, slant }, i) {
-  const x = cuts[i],
-    w = cuts[i + 1] - x,
+// Follow whitespace between overlapping strokes. Neighbouring search bands
+// cannot cross. A manually moved boundary always stays where it was placed.
+export function refineCuts(line) {
+  const { cuts, strip, pixels } = line,
+    h = strip.height;
+  const seams = new Map();
+  let data;
+  for (let i = 1; i < cuts.length - 1; i++) {
+    const x = cuts[i];
+    if (line.fixed?.has(i) || !pixels[x - 1] || !pixels[x]) continue;
+    const r = Math.min(
+      24,
+      Math.floor(h * 0.18),
+      Math.floor(0.4 * Math.min(x - cuts[i - 1], cuts[i + 1] - x)),
+    );
+    if (r < 2) continue;
+    data ??= strip.getContext("2d").getImageData(0, 0, strip.width, h).data;
+    const size = 2 * r + 1,
+      previous = new Int8Array(h * size);
+    let cost = new Float32Array(size),
+      next = new Float32Array(size);
+    for (let y = 0; y < h; y++) {
+      for (let j = 0; j < size; j++) {
+        const pos = (y * strip.width + x + j - r) * 4;
+        const ink = (data[pos] < 160 ? 1 : 0) + (data[pos - 4] < 160 ? 1 : 0);
+        let best = cost[j],
+          step = 0;
+        for (const d of [-1, 1]) {
+          if (j + d >= 0 && j + d < size && cost[j + d] + 0.18 < best) {
+            best = cost[j + d] + 0.18;
+            step = d;
+          }
+        }
+        next[j] = best + ink + 0.25 * ((j - r) / r) ** 2;
+        previous[y * size + j] = step;
+      }
+      [cost, next] = [next, cost];
+    }
+    const path = new Uint16Array(h);
+    let j = cost.indexOf(Math.min(...cost)),
+      crossing = 0,
+      straight = 0;
+    for (let y = h - 1; y >= 0; y--) {
+      path[y] = x + j - r;
+      const pos = 4 * (y * strip.width + path[y]);
+      if (data[pos] < 160 && data[pos - 4] < 160) crossing++;
+      const a = 4 * (y * strip.width + x);
+      if (data[a] < 160 && data[a - 4] < 160) straight++;
+      j += previous[y * size + j];
+    }
+    if (
+      crossing < straight ||
+      (!straight && !crossing && path.some((v) => v !== x))
+    )
+      seams.set(i, path);
+  }
+  line.seams = seams;
+  line.samples = new Map();
+}
+
+// Build a single shared crop for ranking, preview, variants and export.
+function cropFor(line, i, draw = false) {
+  const cached = line.samples?.get(i);
+  if (cached && (!draw || !cached.masked)) return cached;
+  const { strip, cuts, seams } = line,
+    h = strip.height;
+  const left = seams?.get(i),
+    right = seams?.get(i + 1);
+  const x = left ? Math.min(...left) : cuts[i],
+    end = right ? Math.max(...right) : cuts[i + 1],
+    w = end - x;
+  const im = strip.getContext("2d").getImageData(x, 0, w, h);
+  let ink = 0,
+    edge = 0;
+  const rows = new Uint32Array(h);
+  for (let y = 0; y < h; y++) {
+    const a = (left?.[y] ?? cuts[i]) - x,
+      b = (right?.[y] ?? cuts[i + 1]) - x;
+    for (let j = 0; j < w; j++) {
+      const index = (y * w + j) * 4;
+      if (j < a || j >= b) im.data.fill(255, index, index + 4);
+      else if (im.data[index] < 160) {
+        ink++;
+        rows[y]++;
+        if ((i > 0 && j === a) || (i + 1 < cuts.length - 1 && j === b - 1))
+          edge++;
+      }
+    }
+  }
+
+  const upper = rows.findIndex((n) => n > 0);
+  const lower = rows.findLastIndex((n) => n > 0);
+  const gap = upper >= 0 && rows.subarray(upper, lower).includes(0);
+  const result = {
+    source: strip,
+    offset: x,
+    w,
+    ink,
+    edge,
+    gap,
+    masked: !!(left || right),
+  };
+  line.samples?.set(i, result);
+  if (draw && result.masked) {
+    const source = canvas(w, h);
+    source.getContext("2d").putImageData(im, 0, 0);
+    return { ...result, source, offset: 0 };
+  }
+  return result;
+}
+
+export function assess(line, i) {
+  const { ink, edge, gap, w } = cropFor(line, i);
+  const h = line.strip.height,
+    char = line.chars[i];
+  const mid = (line.cuts[i] + line.cuts[i + 1]) / 2;
+  const word = line.words.find((a) => a.x <= mid && mid <= a.x + a.w);
+  const confidence = line.corrected ? 100 : (word?.confidence ?? 0);
+  const dot = /^[ijżŻİ]$/u.test(char);
+  const reasons = [];
+  if (ink < 4) reasons.push("weakInk");
+  else {
+    if (edge > Math.max(1, h * 0.055)) reasons.push("touchingInk");
+    if (dot && !gap) reasons.push("checkDot");
+    if (confidence < 75) reasons.push("weakRead");
+  }
+  const score =
+    (ink < 4 ? 100 : 0) +
+    edge / h +
+    (dot && !gap ? 0.28 : 0) +
+    Math.abs(w / h - 0.55) * 0.1 +
+    (100 - confidence) * 0.002;
+  return { reasons, score };
+}
+export function drawSample(ctx, line, i) {
+  const { strip, slant } = line;
+  const { source, offset, w } = cropFor(line, i, true),
     h = strip.height;
   const scale = Math.min(154 / h, 210 / (w + h * Math.abs(slant)));
   ctx.save();
@@ -635,8 +769,9 @@ export function drawSample(ctx, { strip, cuts, slant }, i) {
   ctx.translate(120, 135);
   ctx.scale(scale, scale);
   ctx.transform(1, 0, -slant, 1, 0, 0);
-  ctx.drawImage(strip, x, 0, w, h, -w / 2, -h / 2, w, h);
+  ctx.drawImage(source, offset, 0, w, h, -w / 2, -h / 2, w, h);
   ctx.restore();
+  if (source !== strip) source.width = 0;
 }
 export function sample(line, i) {
   const { chars } = line;
@@ -651,5 +786,5 @@ export function sample(line, i) {
   s.drawImage(c, 0, 0, 120, 120);
   const data = s.getImageData(0, 0, 120, 120).data;
   const crop = Uint8Array.from({ length: 14400 }, (_, j) => data[j * 4]);
-  return { char, v: 0, paths, crop, warn: true };
+  return { char, v: 0, paths, crop, warn: assess(line, i).reasons.length > 0 };
 }

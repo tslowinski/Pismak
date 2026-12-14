@@ -152,7 +152,7 @@ async function copies() {
   }
 }
 const progress = async (i, n) => {
-  const bar = document.querySelector("progress");
+  const bar = document.querySelector("#busy progress");
   if (n) {
     bar.max = n;
     bar.value = i;
@@ -569,14 +569,12 @@ $("read").onclick = run(async () => {
       : "";
 
     $("busy").close();
-    reviewWriting(lines, $, t, (glyphs) => {
-      if (
-        glyphs.some((g) => p.ink[key([g.char, g.v])]) &&
-        !confirm(t("overwriteSamples"))
-      )
-        return false;
+    reviewWriting(lines, $, t, async (glyphs) => {
+      const batch = [{ id: p.id, index: 0, total: 1, writing: true, glyphs }];
+      const changes = await planSheets(batch, p);
+      if (!changes) return false;
       snapshot();
-      importScans([{ id: p.id, index: 0, total: 1, writing: true, glyphs }]);
+      importScans(batch, changes);
       return true;
     });
     return;
@@ -725,7 +723,7 @@ function importScans(batch, changes = batch.flatMap((s) => s.glyphs)) {
   );
   for (const g of changes) {
     const k = key([g.char, g.v]);
-    if (batch[0].writing) p.excluded = p.excluded.filter((c) => c !== g.char);
+
     if (g.paths.length) p.ink[k] = { paths: g.paths, warn: g.warn };
   }
   const imported = new Set(p.imported);
@@ -831,7 +829,29 @@ function gallery() {
   review();
   const filled = ready();
   all("nav button")[3].disabled = $("make").disabled = !filled.length;
-  $("missing").disabled = filled.length === items.length;
+  const gaps = items.filter((a) => !p.ink[key(a)]),
+    chars = new Set(gaps.map((a) => a[0]));
+  $("missing").disabled = !gaps.length;
+  $("coverage").max = Math.max(1, items.length);
+  $("coverage").value = filled.length;
+  $("gaps").hidden = !gaps.length;
+  $("gapSummary").textContent =
+    t("missing") +
+    " · " +
+    chars.size +
+    " " +
+    t("uniqueChars") +
+    " / " +
+    gaps.length +
+    " " +
+    t("slots");
+  $("gapList").textContent = [...chars].join(" ");
+  $("gapPages").textContent =
+    t("pagesLabel") +
+    " " +
+    Math.ceil(gaps.length / p.count) +
+    " · " +
+    p.options.size;
   $("report").textContent =
     t("readyLabel") +
     " " +

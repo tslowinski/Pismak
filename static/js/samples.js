@@ -1,5 +1,7 @@
 import {
   segment,
+  assess,
+  refineCuts,
   sample,
   drawSample,
   reshape,
@@ -19,16 +21,25 @@ export function reviewWriting(lines, $, t, commit) {
   $("writingPage").replaceChildren(
     ...pages.map((page) => new Option(String(page + 1), page)),
   );
+  $("onlyRisk").checked = false;
+  $("onlyRisk").onchange = render;
   $("sampleVariants").value = "1";
   $("sampleVariants").onchange = render;
   for (const l of lines) {
     l.value = l.words.map((a) => a.text).join(" ");
     Object.assign(l, segment(l, l.value));
+    refineCuts(l);
   }
   function render() {
     clearTimeout(timer);
     groups = new Map();
     selected = new Map();
+    const lineNumbers = new Map(),
+      pageCounts = new Map();
+    for (const l of lines) {
+      pageCounts.set(l.page, (pageCounts.get(l.page) || 0) + 1);
+      lineNumbers.set(l, pageCounts.get(l.page));
+    }
     for (const l of lines)
       l.chars.forEach((c, i) => {
         if (!valid(c)) return;
@@ -37,7 +48,10 @@ export function reviewWriting(lines, $, t, commit) {
       });
     const grid = $("sampleGrid");
     grid.replaceChildren();
+    const flags = new Set();
     function count() {
+      const risks = flags.size;
+      $("riskCount").textContent = risks;
       const n = [...groups.keys()].filter((c) => !skip.has(c)).length;
       $("sampleCount").textContent = n + " / " + groups.size;
       $("acceptSamples").disabled = !n;
@@ -47,7 +61,9 @@ export function reviewWriting(lines, $, t, commit) {
         pick = document.createElement("button"),
         label = document.createElement("label"),
         include = document.createElement("input"),
-        counter = document.createElement("span");
+        counter = document.createElement("span"),
+        note = document.createElement("small"),
+        source = document.createElement("small");
       include.type = "checkbox";
       include.checked = !skip.has(char);
       include.onchange = () => {
@@ -64,24 +80,29 @@ export function reviewWriting(lines, $, t, commit) {
         selected.set(char, [i]);
         const { l, i: j } = items[i];
         drawSample(tile.getContext("2d"), l, j);
+        source.textContent =
+          t("page") +
+          " " +
+          (l.page + 1) +
+          " · " +
+          t("rowNumber") +
+          " " +
+          lineNumbers.get(l);
         counter.textContent =
           i + 1 + " / " + items.length + (items.length > 1 ? " ↻" : "");
       }
-      // Prefer ink with clear boundaries / preferuj wycięcia z czystymi brzegami.
-      const ranked = [];
-      for (const [j, { l, i }] of items.entries()) {
-        const x = l.cuts[i],
-          end = l.cuts[i + 1],
-          h = l.strip.height;
-        const amount = l.pixels.subarray(x, end).reduce((a, b) => a + b, 0);
-        const score =
-          (amount < 4 ? 100 : 0) +
-          (l.pixels[x] + l.pixels[end - 1]) / h +
-          Math.abs((end - x) / h - 0.55) * 0.1;
-        const mid = (x + end) / 2;
-        const word = l.words.find((a) => a.x <= mid && mid <= a.x + a.w);
-        const certainty = l.corrected ? 100 : (word?.confidence ?? 50);
-        ranked.push({ j, score: score + (100 - certainty) * 0.0015 });
+      const ranked = items.map(({ l, i }, j) => ({ j, ...assess(l, i) }));
+      function quality() {
+        const reasons = new Set(
+          selected
+            .get(char)
+            .flatMap((index) => assess(items[index].l, items[index].i).reasons),
+        );
+        if (reasons.size) flags.add(char);
+        else flags.delete(char);
+        note.textContent = [...reasons].map(t).join(" · ");
+        cell.classList.toggle("risk", !!reasons.size);
+        cell.hidden = $("onlyRisk").checked && !reasons.size;
       }
       ranked.sort((a, b) => a.score - b.score);
       const chosen = choices.get(char);
@@ -92,7 +113,7 @@ export function reviewWriting(lines, $, t, commit) {
         show(index);
         extras.replaceChildren();
         const n = Number($("sampleVariants").value);
-        if (n === 1) return;
+        if (n === 1) return quality();
         const seen = new Set();
         function signature({ l, i }) {
           const c = canvas(24),
@@ -123,18 +144,21 @@ export function reviewWriting(lines, $, t, commit) {
             if (disabled.has(item.i)) disabled.delete(item.i);
             else disabled.add(item.i);
             forms(index);
+            count();
           };
           button.append(thumb);
           extras.append(button);
         }
+        quality();
       }
       forms(pos >= 0 ? pos : ranked[0].j);
       pick.onclick = () => {
         const index = (selected.get(char)[0] + 1) % items.length;
         choices.set(char, items[index]);
         forms(index);
+        count();
       };
-      cell.append(label, pick, extras);
+      cell.append(label, pick, source, extras, note);
       grid.append(cell);
     }
     count();
@@ -204,6 +228,7 @@ export function reviewWriting(lines, $, t, commit) {
             : text;
           row.corrected = true;
           Object.assign(row, segment(row, row.value));
+          refineCuts(row);
         }
         lines.splice(idx, count, ...rows);
         showPage();
@@ -230,6 +255,7 @@ export function reviewWriting(lines, $, t, commit) {
             value: l.value,
             corrected: l.corrected,
             cuts: l.cuts,
+            fixed: l.fixed,
           };
           saved.set(l.words, previous);
           l.words = next;
@@ -239,6 +265,8 @@ export function reviewWriting(lines, $, t, commit) {
           l.corrected = restored?.corrected ?? false;
           if (restored) {
             l.cuts = restored.cuts;
+            l.fixed = restored.fixed;
+            refineCuts(l);
             draw();
           }
           confidence();
@@ -277,11 +305,19 @@ export function reviewWriting(lines, $, t, commit) {
         ctx.drawImage(l.strip, 0, 0);
         ctx.fillStyle = "#374fea";
         const thick = Math.max(1, Math.round(view.width / 650));
-        for (const x of l.cuts.slice(1, -1))
-          ctx.fillRect(x - thick / 2, 0, thick, view.height);
-        if (document.activeElement === view && l.cuts.length >= 3) {
-          ctx.fillStyle = "#be3500";
-          ctx.fillRect(l.cuts[boundary] - thick, 0, 2 * thick, view.height);
+        for (let i = 1; i < l.cuts.length - 1; i++) {
+          const path = l.seams.get(i),
+            active = document.activeElement === view && i === boundary;
+          ctx.strokeStyle = active ? "#be3500" : "#374fea";
+          ctx.lineWidth = active ? thick * 2 : thick;
+          ctx.beginPath();
+          if (path)
+            for (let y = 0; y < path.length; y++) ctx.lineTo(path[y], y);
+          else {
+            ctx.moveTo(l.cuts[i], 0);
+            ctx.lineTo(l.cuts[i], view.height);
+          }
+          ctx.stroke();
         }
       }
       view.onfocus = view.onblur = draw;
@@ -300,6 +336,8 @@ export function reviewWriting(lines, $, t, commit) {
             l.cuts[boundary - 1] + 1,
             Math.min(l.cuts[boundary + 1] - 1, l.cuts[boundary] + delta),
           );
+          (l.fixed ??= new Set()).add(boundary);
+          refineCuts(l);
           render();
         }
         draw();
@@ -309,7 +347,9 @@ export function reviewWriting(lines, $, t, commit) {
         l.corrected = true;
         confidence();
         excluded.delete(l);
+        l.fixed = new Set();
         Object.assign(l, segment(l, input.value));
+        refineCuts(l);
         draw();
       }
       input.oninput = () => {
@@ -336,6 +376,8 @@ export function reviewWriting(lines, $, t, commit) {
       };
       view.onpointermove = (e) => {
         if (!moving) return;
+        (l.fixed ??= new Set()).add(moving);
+        l.seams.clear();
         l.cuts[moving] = Math.max(
           l.cuts[moving - 1] + 1,
           Math.min(l.cuts[moving + 1] - 1, coord(e)),
@@ -344,6 +386,8 @@ export function reviewWriting(lines, $, t, commit) {
       };
       view.onlostpointercapture = () => {
         moving = 0;
+        refineCuts(l);
+        draw();
         render();
       };
       draw();
@@ -376,7 +420,7 @@ export function reviewWriting(lines, $, t, commit) {
   }
   $("writingPage").onchange = showPage;
   showPage();
-  $("acceptSamples").onclick = () => {
+  $("acceptSamples").onclick = async () => {
     render();
     const glyphs = [],
       invalid = [];
@@ -393,11 +437,14 @@ export function reviewWriting(lines, $, t, commit) {
       alert(t("emptySamples") + " " + invalid.join(" "));
       return;
     }
-    if (commit(glyphs)) dialog.close();
+    if (await commit(glyphs)) dialog.close();
   };
   dialog.onclose = () => {
     clearTimeout(timer);
-    $("writingPage").onchange = $("sampleVariants").onchange = null;
+    $("onlyRisk").onchange =
+      $("writingPage").onchange =
+      $("sampleVariants").onchange =
+        null;
     $("transcript").value = "";
     $("bulk").open = false;
     $("pasteText").onclick = $("acceptSamples").onclick = dialog.onclose = null;

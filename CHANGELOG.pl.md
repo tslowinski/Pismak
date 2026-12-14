@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.13.0 · 2026-12-14
+
+- Przy rozdzielaniu liter granica omija nachodzące kreski, gdy widać między nimi przerwę. Można ją poprawić ręcznie.
+- Tabela podaje stronę, wiersz i powody ostrzeżeń. Filtr ułatwia sprawdzenie problematycznych próbek.
+- Kolejny import pisma ciągłego domyślnie zachowuje wcześniejsze litery. Można porównać rysunki, zastąpić znak lub dodać wariant.
+- Pasek postępu oraz lista brakujących znaków i wariantów pomagają przygotować wydruk uzupełniający.
+
 ## 0.12.0 · 2026-12-13
 
 - Korzystanie z Pismaka do celów niekomercyjnych jest bezpłatne. Użycie komercyjne wymaga wcześniejszego uzyskania odrębnej płatnej licencji.
