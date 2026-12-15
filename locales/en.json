@@ -211,5 +211,16 @@
   "rowNumber": "line",
   "riskFilter": "Show only samples needing review",
   "uniqueChars": "characters",
-  "slots": "slots"
+  "slots": "slots",
+  "paperProfile": "Print profile",
+  "manualGrid": "Choose cell count",
+  "learnGrid": "Writing practice",
+  "largeGrid": "Large handwriting",
+  "economyGrid": "Economy",
+  "maximumGrid": "Densest preset",
+  "customGrid": "Custom cell size",
+  "marginLabel": "Min. margin (mm)",
+  "sideLabel": "Cell size (mm)",
+  "portrait": "Portrait",
+  "smallCells": "Small cells. Print a test sheet."
 }

@@ -898,3 +898,139 @@ test("mark an undotted ż, filter for review, preserve it on a second import and
   });
   await expect(page.locator("#coverage")).toHaveJSProperty("value", 2);
 });
+
+test("print profiles adapt to paper, persist and fit across orientations", async ({
+  page,
+}) => {
+  await start(page);
+  for (const [profile, a4, a5] of [
+    ["learn", 20, 12],
+    ["calligraphy", 30, 20],
+    ["large", 56, 30],
+    ["standard", 80, 56],
+    ["economy", 120, 80],
+    ["maximum", 192, 90],
+  ]) {
+    await page.selectOption("#size", "A4");
+    await page.selectOption("#paperProfile", profile);
+    await expect(page.locator("#density .on")).toHaveText(String(a4));
+    await page.selectOption("#size", "A5");
+    await expect(page.locator("#density .on")).toHaveText(String(a5));
+  }
+  await expect.poll(async () => (await record(page))?.profile).toBe("maximum");
+  await page.reload();
+  await expect(page.locator("#paperProfile")).toHaveValue("maximum");
+  await page.selectOption("#size", "A4");
+  await page.locator("summary").nth(1).click();
+  await page.check("#land");
+  await expect(page.locator("#density .on")).toHaveText("180");
+  await page.selectOption("#paperProfile", "custom");
+  await page.selectOption("#cellMm", "22");
+  await expect(page.locator("#stats")).toContainText("Strony 2");
+  await page.click("#fit");
+  await expect(page.locator("#land")).not.toBeChecked();
+  await expect(page.locator("#cellMm")).toHaveValue("22");
+  await expect(page.locator("#stats")).toContainText("Strony 1");
+});
+
+test("custom A5 recovers physical dimensions and first and last handwritten cells from PDF", async ({
+  page,
+}) => {
+  await start(page);
+  await page.selectOption("#size", "A5");
+  await page.selectOption("#paperProfile", "custom");
+  await page.selectOption("#cellMm", "17.5");
+  await page.selectOption("#margin", "12");
+  await expect(page.locator("#gridInfo")).toContainText("6 × 8 = 48");
+  await expect.poll(async () => (await record(page))?.count).toBe(48);
+  await page.reload();
+  await expect(page.locator("#cellMm")).toHaveValue("17.5");
+  await page.evaluate(() => {
+    const original = HTMLCanvasElement.prototype.toDataURL;
+    HTMLCanvasElement.prototype.toDataURL = function (...args) {
+      if (args[0] === "image/jpeg" && this.width === 1480) {
+        const ctx = this.getContext("2d");
+        ctx.save();
+        ctx.resetTransform();
+        ctx.fillStyle = "black";
+        // Measured positions in tenths of a millimetre on the physical page.
+        ctx.fillRect(290, 485, 25, 48);
+        ctx.fillRect(1165, 1710, 25, 48);
+        ctx.restore();
+      }
+      return original.apply(this, args);
+    };
+  });
+  const pdf = await download(page, "#one");
+  await page.click("#project");
+  await page.click("#reset");
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "custom.pdf",
+    mimeType: "application/pdf",
+    buffer: pdf,
+  });
+  await page.click("#read");
+  await expect(page.locator("#scanGrid button")).toHaveCount(48, {
+    timeout: 20000,
+  });
+  await expect(page.locator("#report")).toContainText("Gotowe 2 / 80");
+  await expect(
+    page.locator("#glyphs button").first().locator("canvas"),
+  ).toHaveCount(1);
+  await expect(
+    page.locator("#glyphs button").nth(47).locator("canvas"),
+  ).toHaveCount(1);
+  await page.click('nav [data-step="0"]');
+  await expect(page.locator("#margin")).toHaveValue("12");
+  await expect(page.locator("#size")).toHaveValue("A5");
+  await expect(page.locator("#cellMm")).toHaveValue("17.5");
+});
+
+test("custom geometry respects the requested size, margin and QR budget", () => {
+  const bundle = require("esbuild").buildSync({
+    entryPoints: ["app/templates/sheet.js"],
+    write: false,
+    bundle: true,
+    platform: "node",
+  });
+  const mod = { exports: {} };
+  new Function("module", "require", bundle.outputFiles[0].text)(mod, require);
+  const { geometry, sizes } = mod.exports;
+  for (const size of Object.keys(sizes))
+    for (const land of [true, false]) {
+      for (let margin = 7; margin <= 20; margin++)
+        for (let cellMm = 10; cellMm <= 35; cellMm += 0.5) {
+          const o = { size, land, margin, cellMm };
+          const { count, cell, dx, dy, w, h, factor: f, anchors } = geometry(o);
+          const [x, y, a] = cell(count - 1);
+          const points = [
+            ...anchors.flatMap(([l, t]) => [
+              [l - 4, t - 4],
+              [l + 4, t + 4],
+            ]),
+            cell(0),
+            [x + a, y + a],
+            [w - 56, 7],
+          ];
+          if (
+            Math.abs(a * f - cellMm) > 1e-6 ||
+            count < 6 ||
+            count > 192 ||
+            points.some(
+              ([x, y]) =>
+                Math.min(
+                  dx + x * f,
+                  dy + y * f,
+                  w - dx - x * f,
+                  h - dy - y * f,
+                ) <
+                margin - 1e-6,
+            )
+          )
+            throw Error(JSON.stringify(o));
+        }
+    }
+  for (const cellMm of [0.1, 9.5, 35.5, Infinity])
+    expect(() => geometry({ size: "A4", cellMm })).toThrow();
+});

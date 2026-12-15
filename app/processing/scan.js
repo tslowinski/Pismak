@@ -1,6 +1,6 @@
 import { inflateSync, strFromU8 } from "fflate";
 import jsQR from "jsqr";
-import { geometry, layouts, sizes } from "../templates/sheet";
+import { geometry, layouts, sizes, validPaper } from "../templates/sheet";
 import { trace, project } from "./vector";
 
 const legacy = [
@@ -127,7 +127,8 @@ function findPage(points, gray, w) {
       const packed =
         qr.binaryData[0] === 80 &&
         qr.binaryData[1] === 83 &&
-        qr.binaryData[2] === 52;
+        [52, 53].includes(qr.binaryData[2]);
+      const custom = packed && qr.binaryData[2] === 53;
       if (!packed && !qr.data.startsWith("PS3")) continue;
       const payload = packed
         ? strFromU8(
@@ -147,12 +148,20 @@ function findPage(points, gray, w) {
         variants,
         ligatures,
         settings,
+        margin = 7,
+        cellMm = 0,
       ] = JSON.parse(payload);
       if (
         typeof id !== "string" ||
         !/^[a-z0-9-]{1,16}$/i.test(id) ||
         !Object.hasOwn(sizes, format) ||
-        !Object.hasOwn(layouts, count) ||
+        !Number.isInteger(count) ||
+        count < 6 ||
+        count > 192 ||
+        ![0, 1].includes(wide) ||
+        !validPaper(margin, cellMm) ||
+        (!custom && (margin !== 7 || cellMm !== 0)) ||
+        (!cellMm && !Object.hasOwn(layouts, count)) ||
         typeof chars !== "string" ||
         !Number.isInteger(index) ||
         !Number.isInteger(total) ||
@@ -176,7 +185,8 @@ function findPage(points, gray, w) {
           throw Error("markers");
         items.push([s, Number(variants[items.length] || 0)]);
       }
-      const geo = geometry({ size: format, land: wide, count });
+      const geo = geometry({ size: format, land: wide, count, margin, cellMm });
+      if (geo.count !== count) throw Error("markers");
       return {
         id,
         index,
@@ -186,6 +196,9 @@ function findPage(points, gray, w) {
         settings,
         size: format,
         land: !!wide,
+        margin,
+        cellMm,
+        columns: geo.nx,
         count,
         cell: (i) => {
           const [x, y, a, b] = geo.cell(i);

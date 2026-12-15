@@ -1,4 +1,9 @@
-import { layouts, sizes } from "../../app/templates/sheet";
+import {
+  layouts,
+  sizes,
+  geometry,
+  validPaper,
+} from "../../app/templates/sheet";
 import { languages, sets, scripts } from "../../dist/catalog.json";
 export const id = () =>
   crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
@@ -12,6 +17,8 @@ export const categories = [
 ];
 export const defaults = {
   size: "A4",
+  margin: "7",
+  cellMm: "0",
   variants: "1",
   line: "0.15",
   level: "#d4d7df",
@@ -77,18 +84,26 @@ export function validate(data) {
     data.imported.length > 8000 ||
     Object.keys(data.ink).length > 8000 ||
     !/^[a-z0-9-]{1,16}$/i.test(data.id) ||
-    !Object.hasOwn(layouts, data.count) ||
+    !Number.isInteger(+data.count) ||
     !Object.hasOwn(sizes, data.options.size)
   )
     throw Error("badfile");
   const p = fresh();
   p.id = data.id;
   p.count = +data.count;
+  if (typeof data.profile === "string" && data.profile.length <= 16)
+    p.profile = data.profile;
   for (const [k, v] of Object.entries(defaults)) {
     const raw = data.options[k];
     if (typeof v === typeof raw && String(raw).length <= 800)
       p.options[k] = raw;
   }
+  if (
+    !validPaper(+p.options.margin, +p.options.cellMm) ||
+    (!+p.options.cellMm && !Object.hasOwn(layouts, p.count)) ||
+    geometry({ ...p.options, count: p.count }).count !== p.count
+  )
+    throw Error("badfile");
   for (const [k, min, max] of [
     ["variants", 1, 5],
     ["line", 0.1, 0.4],
@@ -285,6 +300,8 @@ export function fromSheet(s) {
   next.id = s.id;
   next.options.size = s.size;
   next.options.land = s.land;
+  next.options.margin = String(s.margin ?? 7);
+  next.options.cellMm = String(s.cellMm ?? 0);
   next.count = s.count;
   next.groups = [];
   if (s.settings) {

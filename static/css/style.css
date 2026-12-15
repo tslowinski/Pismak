@@ -1374,3 +1374,22 @@ nav button {
   margin: 14px 0;
   flex-wrap: wrap;
 }
+.paperGrid {
+  grid-template-columns: minmax(0, 3fr) minmax(100px, 2fr);
+}
+.paperGrid label {
+  align-content: space-between;
+}
+#gridInfo {
+  font-size: 14px;
+  margin: 4px 0 14px;
+  color: var(--ink);
+}
+#mmField {
+  grid-column: 1 / -1;
+}
+@media (max-width: 420px) {
+  .paperGrid {
+    grid-template-columns: 1fr;
+  }
+}

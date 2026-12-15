@@ -224,22 +224,59 @@ categories.forEach((g, i) =>
     ["A–Z", "a–z", "0–9", "! ? ."][i],
   ),
 );
-for (const count of Object.keys(layouts))
-  $("density").append(
-    button(count, () => {
-      p.count = +count;
-      update();
-    }),
-  );
-$("fit").onclick = () => {
-  const candidates = capacities(p.options).map((count) => ({
-    count,
-    side: geometry({ ...p.options, count }).side,
-    length: list({ ...p, count }).pages.length,
-  }));
-  candidates.sort((a, b) => a.length - b.length || b.side - a.side);
-  p.count = candidates[0].count;
+const presets = {
+  learn: [20, 12],
+  calligraphy: [30, 20],
+  large: [56, 30],
+  standard: [80, 56],
+  economy: [120, 80],
+  maximum: [192, 90],
+};
+for (let n = 7; n <= 20; n++) $("margin").add(new Option(String(n), String(n)));
+$("cellMm").add(new Option(t("manualGrid"), "0"));
+for (let n = 10; n <= 35; n += 0.5)
+  $("cellMm").add(new Option(n.toLocaleString(ui), String(n)));
+function manualGrid(count) {
+  $("paperProfile").value = "manual";
+  p.options.cellMm = $("cellMm").value = "0";
+  p.count = count;
   update();
+}
+for (const count of Object.keys(layouts))
+  $("density").append(button(count, () => manualGrid(+count)));
+$("paperProfile").onchange = () => {
+  const custom = $("paperProfile").value === "custom";
+  p.options.cellMm = $("cellMm").value = custom ? "20" : "0";
+  update();
+};
+$("fit").onclick = () => {
+  const candidates = [];
+  for (const land of [false, true]) {
+    const options = { ...p.options, land };
+    const counts = +options.cellMm
+      ? [geometry(options).count]
+      : capacities(options);
+    for (const count of counts) {
+      const { side } = geometry({ ...options, count });
+      candidates.push({
+        land,
+        count,
+        side,
+        length: list({ ...p, count }).pages.length,
+      });
+    }
+  }
+  candidates.sort(
+    (a, b) =>
+      a.length - b.length ||
+      b.side - a.side ||
+      b.count - a.count ||
+      Number(a.land) - Number(b.land),
+  );
+  const choice = candidates[0];
+  p.options.land = $("land").checked = choice.land;
+  if (+p.options.cellMm) update();
+  else manualGrid(choice.count);
 };
 $("select").onclick = () => {
   $("languages").hidden = !$("languages").hidden;
@@ -277,6 +314,11 @@ for (const k in defaults)
     }
   };
 function sync() {
+  $("paperProfile").value = +p.options.cellMm
+    ? "custom"
+    : Object.hasOwn(presets, p.profile)
+      ? p.profile
+      : "manual";
   for (const k in defaults)
     $(k)[typeof defaults[k] === "boolean" ? "checked" : "value"] = p.options[k];
   for (const k of ["languages", "groups"])
@@ -286,7 +328,17 @@ function sync() {
 function update() {
   version++;
   const counts = capacities(p.options);
-  if (!counts.includes(p.count)) p.count = counts.at(-1);
+  const custom = +p.options.cellMm > 0;
+  if (!custom && $("paperProfile").value === "custom")
+    $("paperProfile").value = "manual";
+  p.profile = $("paperProfile").value;
+  const preset = presets[p.profile];
+  const target = preset?.[p.options.size === "A5" ? 1 : 0];
+  if (custom) p.count = geometry(p.options).count;
+  else if (target) p.count = counts.filter((n) => n <= target).at(-1);
+  else if (!counts.includes(p.count)) p.count = counts.at(-1);
+  $("mmField").hidden = !custom;
+  $("density").hidden = $("countLabel").hidden = custom;
   const data = list(p);
   items = data.items;
   pages = data.pages;
@@ -305,7 +357,13 @@ function update() {
     b.classList.toggle("on", +b.textContent === p.count);
     b.setAttribute("aria-pressed", +b.textContent === p.count);
   });
-  const { side } = geometry({ ...p.options, count: p.count });
+  const { side, nx, ny } = geometry({ ...p.options, count: p.count });
+  $("gridInfo").textContent = [
+    p.options.land ? t("landscape") : t("portrait"),
+    nx + " × " + ny + " = " + p.count,
+    side.toLocaleString(ui, { maximumFractionDigits: 2 }) + " mm",
+    ...(side < 15 ? [t("smallCells")] : []),
+  ].join(" · ");
   $("sheetNote").hidden = !!settings(p) && pages.length <= 20;
   $("stats").textContent =
     t("chars") +
@@ -414,9 +472,7 @@ async function pdf(group, selection, o = options()) {
 $("print").onclick = run(() => printSheets(options(), pages, progress));
 $("download").onclick = run(() => pdf(pages));
 $("one").onclick = run(() => pdf(pages, [page]));
-$("calibrate").onclick = run(() =>
-  pdf([[..."AaĄąig"].map((c) => [c, 0])], null, { ...options(), count: 6 }),
-);
+$("calibrate").onclick = run(() => pdf([[..."AaĄąig"].map((c) => [c, 0])]));
 $("missing").onclick = run(() =>
   pdf(paginate([items.filter((c) => !p.ink[key(c)])], p.count)),
 );
@@ -778,11 +834,7 @@ function review() {
   $("scanView").hidden = !visible;
   $("templateView").hidden = visible;
   if (!visible) return;
-  const columns = s.writing
-    ? 6
-    : s.id === "legacy"
-      ? 5
-      : layouts[s.count][s.land ? 1 : 0];
+  const columns = s.writing ? 6 : s.id === "legacy" ? 5 : s.columns;
   $("original").setAttribute("aria-pressed", showOriginal);
   $("processed").setAttribute("aria-pressed", !showOriginal);
   const grid = $("scanGrid");

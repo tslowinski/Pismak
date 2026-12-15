@@ -103,7 +103,26 @@
             >
             <button id="fit" class="link">{{fit}}</button>
           </div>
-          <label>{{characters_per_page}}</label>
+          <div class="grid fields paperGrid">
+            <label
+              >{{paperProfile}}<select id="paperProfile">
+                <option value="manual">{{manualGrid}}</option>
+                <option value="learn">{{learnGrid}}</option>
+                <option value="calligraphy">{{calligraphy}}</option>
+                <option value="large">{{largeGrid}}</option>
+                <option value="standard">{{standard}}</option>
+                <option value="economy">{{economyGrid}}</option>
+                <option value="maximum">{{maximumGrid}}</option>
+                <option value="custom">{{customGrid}}</option>
+              </select></label
+            >
+            <label>{{marginLabel}}<select id="margin"></select></label>
+            <label id="mmField" hidden
+              >{{sideLabel}}<select id="cellMm"></select
+            ></label>
+          </div>
+          <div id="gridInfo" aria-live="polite"></div>
+          <label id="countLabel">{{characters_per_page}}</label>
           <div id="density"></div>
         </div>
         <details>

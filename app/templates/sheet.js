@@ -28,26 +28,58 @@ export function canvas(w, h = w) {
   c.height = h;
   return c;
 }
+// Geometry is relative to the corner markers. Scale the entire drawing
+// uniformly so that the QR reader can locate it before knowing its margin.
 export function geometry(o) {
-  let [w, h] = sizes[o.size],
+  const [short, long] = sizes[o.size];
+  const [w, h] = o.land ? [long, short] : [short, long];
+  const margin = Number(o.margin ?? 7),
+    mm = Number(o.cellMm ?? 0);
+  if (!validPaper(margin, mm)) throw Error("badfile");
+  const factor = (short - 2 * margin) / (short - 14);
+  const dx = (w * (1 - factor)) / 2,
+    dy = (h * (1 - factor)) / 2;
+  let nx, ny, unit;
+  if (mm) {
+    unit = mm / factor;
+    const cols = Math.floor((w - 26) / unit + 1e-8),
+      rows = Math.floor((h - 57) / unit + 1e-8);
+    nx = ny = 1;
+    // Keep a complete rectangular grid within the QR payload budget.
+    for (let n = 1; n <= cols; n++) {
+      const m = Math.min(rows, Math.floor(192 / n));
+      if (
+        n * m > nx * ny ||
+        (n * m === nx * ny &&
+          Math.abs(n / m - cols / rows) < Math.abs(nx / ny - cols / rows))
+      ) {
+        nx = n;
+        ny = m;
+      }
+    }
+  } else {
     [nx, ny] = layouts[o.count];
-  if (o.land) {
-    [w, h] = [h, w];
-    [nx, ny] = [ny, nx];
+    if (o.land) [nx, ny] = [ny, nx];
+    unit = Math.min((w - 26) / nx, (h - 57) / ny);
   }
-  const side = Math.min((w - 26) / nx, (h - 57) / ny);
   const cell = (i) => [
-    (w - side * nx) / 2 + (i % nx) * side,
-    Math.min(42 + (h - 57 - side * ny) / 2, h - 16.4 - side * ny) +
-      Math.floor(i / nx) * side,
-    side,
-    side,
+    (w - unit * nx) / 2 + (i % nx) * unit,
+    Math.min(42 + (h - 57 - unit * ny) / 2, h - 16.4 - unit * ny) +
+      Math.floor(i / nx) * unit,
+    unit,
+    unit,
   ];
   return {
     w,
     h,
+    nx,
+    ny,
+    count: nx * ny,
+    side: unit * factor,
     cell,
-    side,
+    factor,
+    dx,
+    dy,
     anchors: [
       [12, 12],
       [w - 12, 12],
@@ -56,31 +88,29 @@ export function geometry(o) {
     ],
   };
 }
+export function validPaper(margin, cellMm) {
+  return (
+    Number.isInteger(margin) &&
+    margin >= 7 &&
+    margin <= 20 &&
+    (cellMm === 0 ||
+      (Number.isInteger(2 * cellMm) && cellMm >= 10 && cellMm <= 35))
+  );
+}
 // EN: Keep the original presets for existing sheets. Dense grids need 15 mm cells.
 // PL: Zachowaj starsze układy. Gęste siatki wymagają pól o boku 15 mm.
 export function capacities(options) {
   return Object.keys(layouts)
     .map(Number)
     .filter((count) => {
-      if (count <= 90) return true;
+      if (count <= 90)
+        return geometry({ ...options, cellMm: 0, count }).side >= 10;
       if ((count === 180 && !options.land) || (count === 192 && options.land))
         return false;
-      return geometry({ ...options, count }).side >= 15;
+      return geometry({ ...options, cellMm: 0, count }).side >= 15;
     });
 }
-export function draw(o, items, index, total, scale = 7, preview = false) {
-  const { w, h, anchors, cell } = geometry(o);
-  const c = canvas(Math.round(w * scale), Math.round(h * scale));
-  const ctx = c.getContext("2d");
-  ctx.scale(scale, scale);
-  ctx.fillStyle = "white";
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "black";
-  anchors.forEach(([x, y]) => ctx.fillRect(x - 4, y - 4, 8, 8));
-  ctx.font = "800 6px Manrope";
-  ctx.fillText("Pismak", 22, 15);
-  ctx.font = "3px sans-serif";
-  ctx.fillText(o.id + "  •  " + (index + 1) + " / " + total, 22, 22);
+function sheetCode(o, items, index, total) {
   const chars = items.map(([char]) => char).join("");
   const variants = items
     .map(([, v]) => v)
@@ -91,7 +121,7 @@ export function draw(o, items, index, total, scale = 7, preview = false) {
       s.length > 1 && /^[a-z]+$/.test(s) ? [i, s.length] : null,
     )
     .filter(Boolean);
-  const body = JSON.stringify([
+  const meta = [
     o.id,
     o.size,
     +o.land,
@@ -102,33 +132,76 @@ export function draw(o, items, index, total, scale = 7, preview = false) {
     variants,
     ligatures,
     o.settings,
-  ]);
+  ];
+  const custom = +o.cellMm > 0 || +o.margin > 7;
+  if (custom) meta.push(+o.margin, +o.cellMm);
+  const body = JSON.stringify(meta);
   const payload =
-    o.count > 90
+    custom || o.count > 90
       ? [
           {
             mode: "byte",
-            data: new Uint8Array([80, 83, 52, ...deflateSync(strToU8(body))]),
+            data: new Uint8Array([
+              80,
+              83,
+              custom ? 53 : 52,
+              ...deflateSync(strToU8(body)),
+            ]),
           },
         ]
       : "PS3" + body;
-  const code = QR.create(payload, { errorCorrectionLevel: "M" }).modules;
-  const unit = (32 * scale) / code.size;
-  ctx.save();
-  ctx.resetTransform();
-  for (let y = 0; y < code.size; y++)
-    for (let x = 0; x < code.size; x++)
-      if (code.get(y, x)) {
-        const x0 = Math.round(x * unit),
-          y0 = Math.round(y * unit);
-        ctx.fillRect(
-          Math.round((w - 56) * scale) + x0,
-          Math.round(7 * scale) + y0,
-          Math.round((x + 1) * unit) - x0,
-          Math.round((y + 1) * unit) - y0,
-        );
-      }
-  ctx.restore();
+  return QR.create(payload, { errorCorrectionLevel: "M" }).modules;
+}
+// These marks stay 50 physical millimetres apart even when margins change.
+function ruler(factor, line) {
+  line(22, 36, 22 + 50 / factor, 36);
+  for (let i = 0; i <= 5; i++) {
+    const x = 22 + (10 * i) / factor;
+    line(x, 36 - (i === 0 || i === 5 ? 1.5 : 0.8), x, 36.8);
+  }
+}
+export function draw(
+  o,
+  items,
+  index,
+  total,
+  scale = 7,
+  preview = false,
+  pdf = false,
+) {
+  const { w, h, anchors, cell, factor, dx, dy } = geometry(o);
+  const c = canvas(Math.round(w * scale), Math.round(h * scale));
+  const ctx = c.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "black";
+  ctx.translate(dx, dy);
+  ctx.scale(factor, factor);
+  if (!pdf) anchors.forEach(([x, y]) => ctx.fillRect(x - 4, y - 4, 8, 8));
+  ctx.font = "800 6px Manrope";
+  ctx.fillText("Pismak", 22, 15);
+  ctx.font = "3px sans-serif";
+  ctx.fillText(o.id + "  •  " + (index + 1) + " / " + total, 22, 22);
+  if (!pdf) {
+    const code = sheetCode(o, items, index, total);
+    const unit = (32 * scale * factor) / code.size;
+    ctx.save();
+    ctx.resetTransform();
+    for (let y = 0; y < code.size; y++)
+      for (let x = 0; x < code.size; x++)
+        if (code.get(y, x)) {
+          const x0 = Math.round(x * unit),
+            y0 = Math.round(y * unit);
+          ctx.fillRect(
+            Math.round((dx + (w - 56) * factor) * scale) + x0,
+            Math.round((dy + 7 * factor) * scale) + y0,
+            Math.round((x + 1) * unit) - x0,
+            Math.round((y + 1) * unit) - y0,
+          );
+        }
+    ctx.restore();
+  }
   ctx.font = "2.6px sans-serif";
   ctx.fillText(
     o.ui === "pl"
@@ -138,11 +211,21 @@ export function draw(o, items, index, total, scale = 7, preview = false) {
     30,
     w - 84,
   );
+  ctx.fillText("50 mm", 24 + 50 / factor, 36.8);
+  if (!pdf) {
+    ctx.lineWidth = 0.2 / factor;
+    ctx.beginPath();
+    ruler(factor, (x, y, a, b) => {
+      ctx.moveTo(x, y);
+      ctx.lineTo(a, b);
+    });
+    ctx.stroke();
+  }
   for (const [i, [ch, v]] of items.entries()) {
     const [x, y, a, b] = cell(i);
     ctx.lineWidth = 0.25;
     ctx.strokeStyle = o.eco ? "#ddd" : "#b6b9c3";
-    ctx.strokeRect(x, y, a, b);
+    if (!pdf) ctx.strokeRect(x, y, a, b);
     ctx.fillStyle = "#24253b";
     ctx.font = "bold " + Math.min(5, b * 0.145) + "px Sheet, sans-serif";
     ctx.textAlign = o.left ? "right" : "left";
@@ -154,8 +237,8 @@ export function draw(o, items, index, total, scale = 7, preview = false) {
     );
     ctx.textAlign = "left";
     ctx.strokeStyle = o.eco ? "#ebebeb" : o.level;
-    ctx.lineWidth = +o.line;
-    if (o.guides)
+    ctx.lineWidth = +o.line / factor;
+    if (!pdf && o.guides)
       for (const f of [0.35, 0.56, 0.77]) {
         ctx.setLineDash(f === 0.77 ? [] : [0.9, 0.8]);
         ctx.beginPath();
@@ -178,6 +261,51 @@ export function draw(o, items, index, total, scale = 7, preview = false) {
   }
   return c;
 }
+// Keep labels rasterized for script coverage. Draw QR modules in one fill
+// to avoid white seams between neighbouring black squares in PDF viewers.
+function vectorLayer(doc, o, items, index, total) {
+  const { w, anchors, factor: f, dx, dy, cell } = geometry(o);
+  const x = (v) => dx + v * f,
+    y = (v) => dy + v * f;
+  const code = sheetCode(o, items, index, total),
+    u = 32 / code.size;
+  doc.saveGraphicsState();
+  doc.setFillColor(0);
+  for (const [a, b] of anchors)
+    doc.rect(x(a - 4), y(b - 4), 8 * f, 8 * f, null);
+  for (let row = 0; row < code.size; row++) {
+    for (let col = 0; col < code.size;) {
+      if (!code.get(row, col)) {
+        col++;
+        continue;
+      }
+      const start = col;
+      while (col < code.size && code.get(row, col)) col++;
+      doc.rect(
+        x(w - 56 + start * u),
+        y(7 + row * u),
+        (col - start) * u * f,
+        u * f,
+        null,
+      );
+    }
+  }
+  doc.fill();
+  doc.setDrawColor(0).setLineWidth(0.2);
+  ruler(f, (a, b, c, d) => doc.line(x(a), y(b), x(c), y(d)));
+  doc.setDrawColor(o.eco ? "#dddddd" : "#b6b9c3").setLineWidth(0.25 * f);
+  const cells = items.map((_, i) => cell(i));
+  for (const [a, b, d] of cells) doc.rect(x(a), y(b), d * f, d * f, "S");
+  if (o.guides) {
+    doc.setDrawColor(o.eco ? "#ebebeb" : o.level).setLineWidth(+o.line);
+    for (const k of [0.35, 0.56, 0.77]) {
+      doc.setLineDashPattern(k === 0.77 ? [] : [0.9 * f, 0.8 * f], 0);
+      for (const [a, b, d] of cells)
+        doc.line(x(a + 0.04 * d), y(b + k * d), x(a + 0.96 * d), y(b + k * d));
+    }
+  }
+  doc.restoreGraphicsState();
+}
 export async function sheetPDF(o, pages, selection, progress) {
   const { w, h } = geometry(o);
   const setup = {
@@ -195,9 +323,12 @@ export async function sheetPDF(o, pages, selection, progress) {
       p,
       pages.length,
       Math.min(10, 3300 / Math.max(w, h)),
+      false,
+      true,
     );
     doc.addImage(c.toDataURL("image/jpeg", 0.97), "JPEG", 0, 0, w, h);
     c.width = 0;
+    vectorLayer(doc, o, pages[p], p, pages.length);
     await progress(i + 1, selection.length);
   }
   return doc.output("arraybuffer");

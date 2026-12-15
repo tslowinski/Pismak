@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.14.0 · 2026-12-15
+
+- Sześć profili wydruku, porównanie orientacji i ostrzeżenia przy małych polach.
+- Bok pola od 10 do 35 mm co 0,5 mm oraz minimalny margines od 7 do 20 mm. Skaner odtwarza wymiary z QR i odczytuje starsze arkusze.
+- Wektorowe znaczniki, QR, ramki, prowadnice i odcinek kontrolny 50 mm w PDF. Arkusz próbny zachowuje wybrany układ.
+
 ## 0.13.0 · 2026-12-14
 
 - Przy rozdzielaniu liter granica omija nachodzące kreski, gdy widać między nimi przerwę. Można ją poprawić ręcznie.

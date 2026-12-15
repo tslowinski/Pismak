@@ -211,5 +211,16 @@
   "rowNumber": "wiersz",
   "riskFilter": "Pokaż tylko próbki do sprawdzenia",
   "uniqueChars": "znaków",
-  "slots": "pól"
+  "slots": "pól",
+  "paperProfile": "Profil wydruku",
+  "manualGrid": "Wybór liczby pól",
+  "learnGrid": "Nauka pisania",
+  "largeGrid": "Duże pismo",
+  "economyGrid": "Ekonomiczny",
+  "maximumGrid": "Najgęstszy gotowy układ",
+  "customGrid": "Własny bok pola",
+  "marginLabel": "Min. margines (mm)",
+  "sideLabel": "Bok pola (mm)",
+  "portrait": "Pionowo",
+  "smallCells": "Małe pola. Zrób próbny wydruk."
 }

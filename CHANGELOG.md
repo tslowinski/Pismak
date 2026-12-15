@@ -2,6 +2,12 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.14.0 · 2026-12-15
+
+- Six print profiles, automatic orientation selection and warnings for small cells.
+- Cell sizes from 10 to 35 mm in 0.5 mm steps and minimum margins from 7 to 20 mm. QR restores the dimensions while earlier sheets remain readable.
+- Vector markers, QR, borders, guides and a 50 mm reference line in PDF. Calibration sheets keep the selected layout.
+
 ## 0.13.0 · 2026-12-14
 
 - Letter boundaries can follow gaps between overlapping strokes. Manual adjustments remain available.
