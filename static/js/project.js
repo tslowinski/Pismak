@@ -2,6 +2,7 @@ import {
   layouts,
   sizes,
   geometry,
+  scanGeometry,
   validPaper,
 } from "../../app/templates/sheet";
 import { languages, sets, scripts } from "../../dist/catalog.json";
@@ -16,7 +17,6 @@ export const categories = [
   ...Object.keys(sets).filter((k) => !["digits", "punctuation"].includes(k)),
 ];
 export const defaults = {
-  size: "A4",
   margin: "7",
   cellMm: "0",
   variants: "1",
@@ -47,7 +47,7 @@ export function fresh(preset) {
   const p = {
     schema: 2,
     id: id(),
-    options: { ...defaults },
+    options: { ...defaults, size: "A4" },
     languages: ["pl"],
     groups: categories.slice(0, 3),
     excluded: [],
@@ -101,9 +101,11 @@ export function validate(data) {
   if (
     !validPaper(+p.options.margin, +p.options.cellMm) ||
     (!+p.options.cellMm && !Object.hasOwn(layouts, p.count)) ||
-    geometry({ ...p.options, count: p.count }).count !== p.count
+    scanGeometry({ ...p.options, size: data.options.size, count: p.count })
+      .count !== p.count
   )
     throw Error("badfile");
+  p.count = geometry({ ...p.options, count: p.count }).count;
   for (const [k, min, max] of [
     ["variants", 1, 5],
     ["line", 0.1, 0.4],

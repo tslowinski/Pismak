@@ -11,7 +11,7 @@
 ## Create a font
 
 1. Combine character sets from 32 languages, select individual characters, add custom Unicode text or include symbols and ligatures. Shared letters appear once. You can request up to five forms of each character.
-2. Choose A3, A4, A5 or US Letter and the orientation. **Fit to paper** minimizes the page count, then picks the largest possible cells. With a 7 mm margin, the A4 presets fit up to 192 cells in portrait or 180 in landscape (at least 15 mm per side). On A5, select 80 cells for the default Polish set on a single page or 30 for larger writing. Use **Print** (up to 20 pages) or download a PDF. Over 20 pages, a ZIP contains PDFs with up to 20 pages each. Select the matching paper size and print at 100%.
+2. All sheets use A4 (210 × 297 mm). Choose portrait or landscape. **Fit to paper** minimizes the page count, then picks the largest possible cells. With a 7 mm margin, the A4 presets fit up to 192 cells in portrait or 180 in landscape (at least 15 mm per side). Select 80 cells for the default Polish set on a single page or 30 for larger writing. Use **Print** (up to 20 pages) or download a PDF. Over 20 pages, a ZIP contains PDFs with up to 20 pages each. Set the printer to A4 and print at 100%.
 3. Write below each label in dark ink. Rest letters on the lowest guide, leaving room below for descenders. Keep borders clear. Photograph one flat sheet at a time in even light. Include all four corner markers and the QR code. You can reprint an individual page.
 4. Add JPEG, PNG or PDF files in any order. Each batch supports 20 pages, 48 MB and 32 megapixels per image. The QR identifies the page and its cells. For long custom selections, keep your project to recover the full selection across devices. The [original Polish sample](Pismak-PL.pdf) also works.
 5. Choose a page from the latest scan batch and click a cell. Compare the scan with the result, adjust sensitivity before retouching, fix the strokes and save the glyph. Changing sensitivity again rebuilds the glyph from the scan. Crops stay in tab memory. The project keeps the saved outlines. Inspect flagged or missing cells and reprint just the missing ones. Edit a glyph with a pointer, stylus or Shift and arrow keys. Use Space to draw a dot. To work from family papers, import your own cropped image of one character in the editor with permission from the author.
@@ -22,7 +22,7 @@
 
 ## Sheet layout
 
-Choose a preset or set a cell count manually. Presets adapt to paper, orientation and margins. **Custom cell size** supports 10–35 mm in 0.5 mm steps. Pismak fits a rectangular grid of up to 192 cells. Test cells smaller than 15 mm for dots and descenders.
+Choose a preset or set a cell count manually. Presets adapt to orientation and margins. Older scans are read using their original layout. After importing a scan or project, Pismak recalculates the print layout for A4. **Custom cell size** supports 10–35 mm in 0.5 mm steps. Pismak fits a rectangular grid of up to 192 cells. Test cells smaller than 15 mm for dots and descenders.
 
 **Fit to paper** compares portrait and landscape. It keeps an explicit cell size and can change preset counts. The margin of 7–20 mm sets a minimum clearance. Some edges have more space to preserve marker proportions.
 
@@ -45,7 +45,7 @@ In the editor, expand the missing characters list. For a letter with three varia
 
 ## Run locally
 
-Version 0.14.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.14.1 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv

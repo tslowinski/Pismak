@@ -225,12 +225,12 @@ categories.forEach((g, i) =>
   ),
 );
 const presets = {
-  learn: [20, 12],
-  calligraphy: [30, 20],
-  large: [56, 30],
-  standard: [80, 56],
-  economy: [120, 80],
-  maximum: [192, 90],
+  learn: 20,
+  calligraphy: 30,
+  large: 56,
+  standard: 80,
+  economy: 120,
+  maximum: 192,
 };
 for (let n = 7; n <= 20; n++) $("margin").add(new Option(String(n), String(n)));
 $("cellMm").add(new Option(t("manualGrid"), "0"));
@@ -332,8 +332,7 @@ function update() {
   if (!custom && $("paperProfile").value === "custom")
     $("paperProfile").value = "manual";
   p.profile = $("paperProfile").value;
-  const preset = presets[p.profile];
-  const target = preset?.[p.options.size === "A5" ? 1 : 0];
+  const target = presets[p.profile];
   if (custom) p.count = geometry(p.options).count;
   else if (target) p.count = counts.filter((n) => n <= target).at(-1);
   else if (!counts.includes(p.count)) p.count = counts.at(-1);

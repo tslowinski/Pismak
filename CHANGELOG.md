@@ -2,6 +2,10 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.14.1 · 2026-12-15
+
+- All sheets, including calibration and missing-cell sheets, now use A4. Both orientations, presets, custom cell sizes and reading older formats remain available.
+
 ## 0.14.0 · 2026-12-15
 
 - Six print profiles, automatic orientation selection and warnings for small cells.

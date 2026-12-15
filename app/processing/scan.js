@@ -1,6 +1,6 @@
 import { inflateSync, strFromU8 } from "fflate";
 import jsQR from "jsqr";
-import { geometry, layouts, sizes, validPaper } from "../templates/sheet";
+import { scanGeometry, layouts, sizes, validPaper } from "../templates/sheet";
 import { trace, project } from "./vector";
 
 const legacy = [
@@ -109,7 +109,7 @@ function findPage(points, gray, w) {
     const ratio = dist(p[0], p[1]) / dist(p[0], p[3]);
     for (const size of ["A4", "Letter", "A5", "A3"]) {
       const land = ratio > 1;
-      const { w: W, h: H } = geometry({ size, land, count: 30 });
+      const { w: W, h: H } = scanGeometry({ size, land, count: 30 });
       const N = 400,
         data = new Uint8ClampedArray(N * N * 4);
       for (let y = 0; y < N; y++)
@@ -185,7 +185,13 @@ function findPage(points, gray, w) {
           throw Error("markers");
         items.push([s, Number(variants[items.length] || 0)]);
       }
-      const geo = geometry({ size: format, land: wide, count, margin, cellMm });
+      const geo = scanGeometry({
+        size: format,
+        land: wide,
+        count,
+        margin,
+        cellMm,
+      });
       if (geo.count !== count) throw Error("markers");
       return {
         id,

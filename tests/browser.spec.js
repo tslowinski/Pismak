@@ -131,20 +131,32 @@ test("reject blank sheets and invalid files", async ({ page }) => {
   await page.click("#read");
   await expect(page.locator("#alert")).toContainText("Nie można");
 });
-for (const [size, count, land] of [
-  ["A4", 30, false],
-  ["A4", 192, false],
-  ["A4", 180, true],
-  ["A5", 80, false],
-  ["A5", 90, true],
-  ["Letter", 6, false],
-  ["A3", 56, false],
-  ["A3", 180, true],
+function expectA4(bytes, land = false) {
+  const boxes = Array.from(
+    Buffer.from(bytes)
+      .toString("latin1")
+      .matchAll(/\/MediaBox\s*\[([^\]]+)\]/g),
+  );
+  expect(boxes.length).toBeGreaterThan(0);
+  for (const [, box] of boxes) {
+    const [x, y, w, h] = box.trim().split(/\s+/).map(Number);
+    expect(((w - x) * 25.4) / 72).toBeCloseTo(land ? 297 : 210, 1);
+    expect(((h - y) * 25.4) / 72).toBeCloseTo(land ? 210 : 297, 1);
+  }
+}
+for (const [count, land] of [
+  [30, false],
+  [192, false],
+  [180, true],
+  [80, false],
+  [90, true],
+  [6, false],
+  [56, false],
+  [120, true],
 ]) {
-  test("sheet " + size + " " + count, async ({ page }) => {
+  test("sheet A4 " + count, async ({ page }) => {
     await start(page);
     await page.locator("summary").nth(1).click();
-    await page.selectOption("#size", size);
     if (land) await page.check("#land");
     if (count > 90) await page.selectOption("#variants", "3");
     await page
@@ -152,22 +164,18 @@ for (const [size, count, land] of [
       .filter({ hasText: new RegExp("^" + count + "$") })
       .click();
     await page.evaluate(
-      ({ size, count, land }) => {
+      ({ count, land }) => {
         const original = HTMLCanvasElement.prototype.toDataURL;
         HTMLCanvasElement.prototype.toDataURL = function (...args) {
           if (args[0] === "image/jpeg" && this.width > 800) {
-            let [w, h] = {
-              A4: [210, 297],
-              A3: [297, 420],
-              A5: [148, 210],
-              Letter: [215.9, 279.4],
-            }[size];
+            let [w, h] = [210, 297];
             let [nx, ny] = {
               6: [2, 3],
               30: [5, 6],
               56: [7, 8],
               80: [8, 10],
               90: [9, 10],
+              120: [10, 12],
               180: [10, 18],
               192: [12, 16],
             }[count];
@@ -190,13 +198,13 @@ for (const [size, count, land] of [
           return original.apply(this, args);
         };
       },
-      { size, count, land },
+      { count, land },
     );
     const pdf = await download(page, "#one");
-    if (size === "A5") {
+    expectA4(pdf, land);
+    if (count === 80 || count === 90) {
       await page.click("#project");
       await page.click("#reset");
-      await expect(page.locator("#stats")).toContainText("A4");
     }
     await page.click('nav [data-step="1"]');
     await page.setInputFiles("#files", {
@@ -213,7 +221,7 @@ for (const [size, count, land] of [
     await expect(page.locator("#scanGrid button")).toHaveCount(
       Math.min(count, count > 90 ? 240 : 80),
     );
-    if (size === "A5") await expect(page.locator("#stats")).toContainText("A5");
+    await expect(page.locator("#stats")).toContainText("A4");
     await expect(
       page.locator("#glyphs button").first().locator("canvas"),
     ).toHaveCount(1);
@@ -343,13 +351,13 @@ test("rotated photograph and a diacritic", async ({ page }) => {
   await page.click('#collision button[value="ok"]');
   await expect(page.locator("#report")).toContainText("Gotowe 2 / 81");
 });
-test("fit and native A5 print", async ({ page }) => {
+test("fit and native A4 print", async ({ page }) => {
   await start(page);
   await expect(page.locator("#stats")).toContainText("Strony 1");
-  await page.selectOption("#size", "A5");
+
   await page.locator("#density button").filter({ hasText: /^30$/ }).click();
   await page.click("#fit");
-  await expect(page.locator("#stats")).toContainText("Strony 1 · A5");
+  await expect(page.locator("#stats")).toContainText("Strony 1 · A4");
   await expect(page.locator("#density .on")).toHaveText("80");
   await page.evaluate(
     () =>
@@ -363,7 +371,7 @@ test("fit and native A5 print", async ({ page }) => {
   await page.click("#print");
   await expect.poll(() => page.evaluate(() => window.layout?.pages)).toBe(1);
   expect(await page.evaluate(() => window.layout.style)).toContain(
-    "148mm 210mm",
+    "210mm 297mm",
   );
   await expect(page.locator("#printSheets")).toHaveCount(0);
 });
@@ -701,13 +709,13 @@ test("a stale tab saves a separate downloadable copy", async ({
   const stale = await context.newPage();
   await start(stale);
   await loadDemo(page);
-  await stale.selectOption("#size", "A5");
+  await stale.selectOption("#margin", "12");
   await expect(stale.locator("#storageNotice")).toBeVisible();
   await page.reload();
   await expect(page.locator("#stats")).toContainText("11");
   await page.click("#project");
   const copy = JSON.parse(await download(page, "#copies button:first-child"));
-  expect(copy.options.size).toBe("A5");
+  expect(copy.options.margin).toBe("12");
   expect(Object.keys((await record(page)).ink)).toHaveLength(11);
 });
 test("unsupported local records survive reloads and remain downloadable", async ({
@@ -719,7 +727,7 @@ test("unsupported local records survive reloads and remain downloadable", async 
   for (let i = 0; i < 2; i++) {
     await page.reload();
     await expect(page.locator("#rawBackup")).toBeVisible();
-    await page.selectOption("#size", "A5");
+    await page.selectOption("#margin", "12");
     expect(await record(page)).toEqual({ ...original, schema: 1 });
   }
   expect(JSON.parse(await download(page, "#rawBackup"))).toEqual({
@@ -767,6 +775,7 @@ test("21 sheet pages split into independently readable PDF batches", async ({
   const archive = unzipSync(await download(page, "#download"));
   expect(Object.keys(archive)).toEqual(["Pismak-1.pdf", "Pismak-21.pdf"]);
   for (const [name, bytes] of Object.entries(archive)) {
+    expectA4(bytes);
     expect(bytes.length).toBeLessThan(48 * 1024 ** 2);
     expect(
       Buffer.from(bytes)
@@ -874,6 +883,7 @@ test("mark an undotted ż, filter for review, preserve it on a second import and
   expect(gaps).not.toContain("Ż");
   expect(gaps).toContain("ż");
   const pdf = await download(page, "#missing");
+  expectA4(pdf);
   const before = await record(page);
   await page.click('nav [data-step="1"]');
   await handwrittenPage(page, ["BB"]);
@@ -899,28 +909,25 @@ test("mark an undotted ż, filter for review, preserve it on a second import and
   await expect(page.locator("#coverage")).toHaveJSProperty("value", 2);
 });
 
-test("print profiles adapt to paper, persist and fit across orientations", async ({
+test("A4 print profiles persist and fit across orientations", async ({
   page,
 }) => {
   await start(page);
-  for (const [profile, a4, a5] of [
-    ["learn", 20, 12],
-    ["calligraphy", 30, 20],
-    ["large", 56, 30],
-    ["standard", 80, 56],
-    ["economy", 120, 80],
-    ["maximum", 192, 90],
+  for (const [profile, a4] of [
+    ["learn", 20],
+    ["calligraphy", 30],
+    ["large", 56],
+    ["standard", 80],
+    ["economy", 120],
+    ["maximum", 192],
   ]) {
-    await page.selectOption("#size", "A4");
     await page.selectOption("#paperProfile", profile);
     await expect(page.locator("#density .on")).toHaveText(String(a4));
-    await page.selectOption("#size", "A5");
-    await expect(page.locator("#density .on")).toHaveText(String(a5));
   }
   await expect.poll(async () => (await record(page))?.profile).toBe("maximum");
   await page.reload();
   await expect(page.locator("#paperProfile")).toHaveValue("maximum");
-  await page.selectOption("#size", "A4");
+
   await page.locator("summary").nth(1).click();
   await page.check("#land");
   await expect(page.locator("#density .on")).toHaveText("180");
@@ -933,29 +940,31 @@ test("print profiles adapt to paper, persist and fit across orientations", async
   await expect(page.locator("#stats")).toContainText("Strony 1");
 });
 
-test("custom A5 recovers physical dimensions and first and last handwritten cells from PDF", async ({
+test("custom A4 recovers physical dimensions and first and last handwritten cells from PDF", async ({
   page,
 }) => {
   await start(page);
-  await page.selectOption("#size", "A5");
+
   await page.selectOption("#paperProfile", "custom");
-  await page.selectOption("#cellMm", "17.5");
+  await page.selectOption("#cellMm", "21.5");
   await page.selectOption("#margin", "12");
-  await expect(page.locator("#gridInfo")).toContainText("6 × 8 = 48");
-  await expect.poll(async () => (await record(page))?.count).toBe(48);
+  await expect(page.locator("#gridInfo")).toContainText("8 × 10 = 80");
+  await expect
+    .poll(async () => (await record(page))?.options.margin)
+    .toBe("12");
   await page.reload();
-  await expect(page.locator("#cellMm")).toHaveValue("17.5");
+  await expect(page.locator("#cellMm")).toHaveValue("21.5");
   await page.evaluate(() => {
     const original = HTMLCanvasElement.prototype.toDataURL;
     HTMLCanvasElement.prototype.toDataURL = function (...args) {
-      if (args[0] === "image/jpeg" && this.width === 1480) {
+      if (args[0] === "image/jpeg" && this.width === 2100) {
         const ctx = this.getContext("2d");
         ctx.save();
         ctx.resetTransform();
         ctx.fillStyle = "black";
         // Measured positions in tenths of a millimetre on the physical page.
-        ctx.fillRect(290, 485, 25, 48);
-        ctx.fillRect(1165, 1710, 25, 48);
+        ctx.fillRect(285, 630, 25, 48);
+        ctx.fillRect(1790, 2565, 25, 48);
         ctx.restore();
       }
       return original.apply(this, args);
@@ -971,7 +980,7 @@ test("custom A5 recovers physical dimensions and first and last handwritten cell
     buffer: pdf,
   });
   await page.click("#read");
-  await expect(page.locator("#scanGrid button")).toHaveCount(48, {
+  await expect(page.locator("#scanGrid button")).toHaveCount(80, {
     timeout: 20000,
   });
   await expect(page.locator("#report")).toContainText("Gotowe 2 / 80");
@@ -979,12 +988,12 @@ test("custom A5 recovers physical dimensions and first and last handwritten cell
     page.locator("#glyphs button").first().locator("canvas"),
   ).toHaveCount(1);
   await expect(
-    page.locator("#glyphs button").nth(47).locator("canvas"),
+    page.locator("#glyphs button").nth(79).locator("canvas"),
   ).toHaveCount(1);
   await page.click('nav [data-step="0"]');
   await expect(page.locator("#margin")).toHaveValue("12");
-  await expect(page.locator("#size")).toHaveValue("A5");
-  await expect(page.locator("#cellMm")).toHaveValue("17.5");
+  await expect(page.locator("#stats")).toContainText("A4");
+  await expect(page.locator("#cellMm")).toHaveValue("21.5");
 });
 
 test("custom geometry respects the requested size, margin and QR budget", () => {
@@ -1014,6 +1023,8 @@ test("custom geometry respects the requested size, margin and QR budget", () => 
             [w - 56, 7],
           ];
           if (
+            w !== (land ? 297 : 210) ||
+            h !== (land ? 210 : 297) ||
             Math.abs(a * f - cellMm) > 1e-6 ||
             count < 6 ||
             count > 192 ||
@@ -1034,3 +1045,35 @@ test("custom geometry respects the requested size, margin and QR budget", () => 
   for (const cellMm of [0.1, 9.5, 35.5, Infinity])
     expect(() => geometry({ size: "A4", cellMm })).toThrow();
 });
+
+for (const [size, count] of [
+  ["A5", 48],
+  ["A3", 192],
+  ["Letter", 120],
+]) {
+  test("legacy " + size + " project exports A4 only", async ({ page }) => {
+    await start(page);
+    await expect(page.locator("#size")).toHaveCount(0);
+    await page.click("#project");
+    const project = JSON.parse(await download(page, "#backup"));
+    project.options.size = size;
+    project.count = count;
+    if (size === "A5")
+      Object.assign(project.options, { cellMm: "17.5", margin: "12" });
+    await page.setInputFiles("#open", {
+      name: "old.pismak",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(project)),
+    });
+    await expect(page.locator("#manage")).toBeHidden();
+    await expect(page.locator("#stats")).toContainText("A4");
+    if (size === "A5")
+      await expect(page.locator("#gridInfo")).toContainText("9 × 13 = 117");
+    expectA4(await download(page, "#download"));
+    await page.locator("summary").nth(1).click();
+    await page.check("#land");
+    expectA4(await download(page, "#calibrate"), true);
+    await page.click("#project");
+    expect(JSON.parse(await download(page, "#backup")).options.size).toBe("A4");
+  });
+}

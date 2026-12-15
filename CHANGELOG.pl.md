@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.14.1 · 2026-12-15
+
+- Arkusze, w tym próbne i uzupełniające, mają zawsze format A4. Zachowano obie orientacje, profile, własne rozmiary pól i odczyt wcześniejszych formatów.
+
 ## 0.14.0 · 2026-12-15
 
 - Sześć profili wydruku, porównanie orientacji i ostrzeżenia przy małych polach.

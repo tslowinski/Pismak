@@ -31,6 +31,10 @@ export function canvas(w, h = w) {
 // Geometry is relative to the corner markers. Scale the entire drawing
 // uniformly so that the QR reader can locate it before knowing its margin.
 export function geometry(o) {
+  return scanGeometry({ ...o, size: "A4" });
+}
+// Preserve the original coordinate system only when reading older sheets.
+export function scanGeometry(o) {
   const [short, long] = sizes[o.size];
   const [w, h] = o.land ? [long, short] : [short, long];
   const margin = Number(o.margin ?? 7),
@@ -123,7 +127,7 @@ function sheetCode(o, items, index, total) {
     .filter(Boolean);
   const meta = [
     o.id,
-    o.size,
+    "A4",
     +o.land,
     +o.count,
     index,
@@ -334,7 +338,7 @@ export async function sheetPDF(o, pages, selection, progress) {
   return doc.output("arraybuffer");
 }
 export function specimen(text, face, sz) {
-  const doc = new jsPDF();
+  const doc = new jsPDF({ format: "a4" });
   let c, ctx, x, y;
   function page() {
     c = canvas(1240, 1754);
