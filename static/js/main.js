@@ -405,7 +405,7 @@ function render() {
   $("next").disabled = page >= pages.length - 1;
   $("one").disabled = !items.length;
   $("page").selectedIndex = pages.length ? page : -1;
-  const c = draw(options(), pages[page] || [], page, pages.length, 5, true);
+  const c = draw(options(), pages[page] || [], page, pages.length, 5);
   $("paper").style.aspectRatio = c.width + "/" + c.height;
   $("paper").replaceChildren(c);
 }
@@ -424,9 +424,7 @@ $("next").onclick = () => {
 $("zoom").onclick = () => {
   $("large")
     .querySelector("div")
-    .replaceChildren(
-      draw(options(), pages[page] || [], page, pages.length, 6, true),
-    );
+    .replaceChildren(draw(options(), pages[page] || [], page, pages.length, 6));
   $("large").showModal();
 };
 function picks() {

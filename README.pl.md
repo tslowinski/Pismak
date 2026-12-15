@@ -24,6 +24,8 @@
 
 Wybierz gotowy profil lub dowolną liczbę całkowitą od 4 do 16 (domyślnie 16). Jeśli na ostatniej stronie zostałyby mniej niż cztery znaki, Pismak przeniesie wcześniejsze znaki, gdy to możliwe. Pola bez etykiety pozostaw puste. Skaner je pomija. **Własny bok pola** pozwala ustawić 10–35 mm co 0,5 mm niezależnie od liczby pól. Starsze skany zachowują układ przy odczycie. Po imporcie Pismak przelicza układ do wydruku na A4.
 
+Nowe projekty mają włączoną kratkę, kropki i cienie liter. W **Ustawieniach wydruku** możesz osobno wyłączyć kratkę lub cienie i zmienić **Punkty pomocnicze** na krople albo wyłączyć punkty. Jasne znaki na wszystkich stronach służą do pisania po śladzie. Użyj ciemnego pisaka. Przed wypełnieniem całego zestawu zeskanuj arkusz próbny, aby sprawdzić, czy drukarka nie przyciemnia tła.
+
 W polu **Strony do wydruku lub pobrania** wpisz np. `1, 3–5`, aby wybrać strony 1, 3, 4 i 5. Puste pole oznacza cały zestaw. Pismak pomija powtórzenia i zachowuje oryginalną kolejność oraz numery w kodach QR. Pod podglądem możesz przejść do dowolnej strony i pobrać tylko ją. Przy zmianie liczby stron sprawdź ponownie zakres.
 
 **Dopasuj do papieru** porównuje pion i poziom. Przy własnym wymiarze zachowuje bok pola. Dla gotowych układów może zmienić liczbę pól. Margines 7–20 mm określa minimalny odstęp od krawędzi. Na niektórych bokach będzie większy, aby zachować proporcje znaczników.
@@ -47,7 +49,7 @@ W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków
 
 ## Uruchomienie lokalne
 
-Wersja 0.14.3 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.14.4 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv

@@ -75,7 +75,7 @@
   "privacy": "Privacy",
   "licenses": "Licenses · Commercial use requires a paid license",
   "how_does_it_work": "How does it work?",
-  "1_choose_languages_and_characters_download_the_pdf_and_print_at_100_blue_letters_are_examples_only": "1. Choose languages and characters, download the PDF and print at 100%. Blue letters are examples only.",
+  "sheetHelp": "1. Choose languages and characters. Under Print settings, choose a grid, dots or droplets and faint letters to trace. Print at 100%.",
   "2_use_dark_ink_below_the_labels_on_the_lower_line_avoid_borders_photograph_each_entire_sheet_from_above_in_even_light": "2. Use dark ink below the labels on the lower line. Avoid borders. Photograph each entire sheet from above in even light.",
   "3_add_scans_or_draw_directly_in_the_editor_click_a_character_to_edit_it_new_scans_replace_only_filled_cells": "3. Add scans or draw directly in the editor. Click a character to edit it. New scans replace only filled cells.",
   "4_preview_your_work_missing_characters_use_a_system_font_export_your_font_and_save_your_project_for_later": "4. Preview your work. Missing characters use a system font. Export your font and save your project for later.",
@@ -227,5 +227,11 @@
   "rangeHint": "All or e.g. 1, 3–5",
   "badRange": "Enter existing page numbers or ascending ranges separated by commas.",
   "downloadZip": "Download ZIP",
-  "goToPage": "Go to page"
+  "goToPage": "Go to page",
+  "squares": "Grid",
+  "shadows": "Letter shadows",
+  "marks": "Guide marks",
+  "noMarks": "No marks",
+  "dots": "Dots",
+  "drops": "Droplets"
 }

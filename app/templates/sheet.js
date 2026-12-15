@@ -181,15 +181,72 @@ function ruler(factor, line) {
     line(x, 36 - (i === 0 || i === 5 ? 1.5 : 0.8), x, 36.8);
   }
 }
-export function draw(
-  o,
-  items,
-  index,
-  total,
-  scale = 7,
-  preview = false,
-  pdf = false,
-) {
+// Shared by preview, print and the raster layer of the PDF.
+function practice(ctx, o, ch, x, y, side, factor) {
+  ctx.save();
+  ctx.translate(x + side / 2, y + side * 0.77);
+  const step = Math.min(5 / factor, side * 0.21);
+  const cols = Math.floor((side * 0.45) / step);
+  const top = -side * 0.55,
+    bottom = side * 0.16;
+  const rows = Math.floor(-top / step);
+  const last = Math.floor(bottom / step);
+  if (o.squares) {
+    ctx.strokeStyle = o.eco ? "#f1f1f1" : "#e2e5eb";
+    ctx.lineWidth = 0.13 / factor;
+    ctx.beginPath();
+    for (let i = -cols; i <= cols; i++) {
+      ctx.moveTo(i * step, top);
+      ctx.lineTo(i * step, bottom);
+    }
+    for (let i = -rows; i <= last; i++) {
+      ctx.moveTo(-side * 0.45, i * step);
+      ctx.lineTo(side * 0.45, i * step);
+    }
+    ctx.stroke();
+  }
+  if (o.marks === "dots" || o.marks === "drops") {
+    ctx.fillStyle = o.eco ? "#e2e2e2" : "#c3cad6";
+    const r = Math.min(0.31 / factor, step * 0.085);
+    ctx.beginPath();
+    for (let i = -cols; i <= cols; i++)
+      for (let j = -rows; j <= last; j++) {
+        const u = i * step,
+          v = j * step;
+        if (o.marks === "drops") {
+          ctx.moveTo(u, v - 2 * r);
+          ctx.bezierCurveTo(u - r, v - r / 2, u - 1.6 * r, v + r, u, v + r);
+          ctx.bezierCurveTo(u + 1.6 * r, v + r, u + r, v - r / 2, u, v - 2 * r);
+        } else {
+          ctx.moveTo(u + r, v);
+          ctx.arc(u, v, r, 0, Math.PI * 2);
+        }
+      }
+    ctx.fill();
+  }
+  if (o.shadows) {
+    ctx.fillStyle = o.eco ? "#e7e7e7" : "#cdd3df";
+    ctx.font = "550 100px Caveat, Sheet, sans-serif";
+    ctx.textAlign = "center";
+    const m = ctx.measureText(ch);
+    const scale =
+      side *
+      Math.min(
+        0.69 / 100,
+        0.52 / Math.max(1, m.actualBoundingBoxAscent),
+        0.16 / Math.max(1, m.actualBoundingBoxDescent),
+        0.84 / Math.max(1, m.actualBoundingBoxLeft + m.actualBoundingBoxRight),
+      );
+    ctx.scale(scale, scale);
+    ctx.fillText(
+      ch,
+      (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2,
+      0,
+    );
+  }
+  ctx.restore();
+}
+export function draw(o, items, index, total, scale = 7, pdf = false) {
   if (items.length > o.count) throw Error("badfile");
   const { w, h, anchors, cell, factor, dx, dy } = geometry(o);
   const c = canvas(Math.round(w * scale), Math.round(h * scale));
@@ -248,6 +305,7 @@ export function draw(
     ctx.lineWidth = 0.25;
     ctx.strokeStyle = o.eco ? "#ddd" : "#b6b9c3";
     if (!pdf) ctx.strokeRect(x, y, a, b);
+    if (ch) practice(ctx, o, ch, x, y, a, factor);
     ctx.fillStyle = "#24253b";
     ctx.font = "bold " + Math.min(5, b * 0.145) + "px Sheet, sans-serif";
     ctx.textAlign = o.left ? "right" : "left";
@@ -268,18 +326,6 @@ export function draw(
         ctx.lineTo(x + 0.96 * a, y + f * b);
         ctx.stroke();
       }
-    if (
-      preview &&
-      index === 0 &&
-      i < 8 &&
-      /^[a-zA-ZąĄćĆęĘłŁńŃóÓśŚźŹżŻ]$/.test(ch)
-    ) {
-      ctx.fillStyle = "#3046cc";
-      ctx.font = "550 " + b * 0.69 + "px Caveat";
-      ctx.textAlign = "center";
-      ctx.fillText(ch, x + a * 0.5, y + b * 0.77);
-      ctx.textAlign = "left";
-    }
   }
   return c;
 }
@@ -345,7 +391,6 @@ export async function sheetPDF(o, pages, selection, progress) {
       p,
       pages.length,
       Math.min(10, 3300 / Math.max(w, h)),
-      false,
       true,
     );
     doc.addImage(c.toDataURL("image/jpeg", 0.97), "JPEG", 0, 0, w, h);

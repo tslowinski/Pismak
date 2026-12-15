@@ -26,6 +26,9 @@ export const defaults = {
   land: false,
   left: false,
   guides: true,
+  squares: false,
+  shadows: false,
+  marks: "none",
   eco: false,
   order: false,
   separate: false,
@@ -48,7 +51,13 @@ export function fresh(preset) {
   const p = {
     schema: 2,
     id: id(),
-    options: { ...defaults, size: "A4" },
+    options: {
+      ...defaults,
+      size: "A4",
+      squares: true,
+      shadows: true,
+      marks: "dots",
+    },
     languages: ["pl"],
     groups: categories.slice(0, 3),
     excluded: [],
@@ -91,6 +100,7 @@ export function validate(data) {
   )
     throw Error("badfile");
   const p = fresh();
+  Object.assign(p.options, defaults);
   p.id = data.id;
   p.count = +data.count;
   if (typeof data.profile === "string" && data.profile.length <= 16)
@@ -127,6 +137,7 @@ export function validate(data) {
     if (!Number.isFinite(n) || n < min || n > max) throw Error("badfile");
   }
   if (
+    !["none", "dots", "drops"].includes(p.options.marks) ||
     !["#d4d7df", "#b6bbc3"].includes(p.options.level) ||
     !/^[1-5]$/.test(p.options.variants)
   )
@@ -300,19 +311,34 @@ export async function recovery(id, remove = false) {
   if (remove) return transaction("readwrite", (store) => store.delete(id));
   return load(id);
 }
+// Keep the original five flag positions for earlier QR codes.
+const sheetFlags = [
+  "order",
+  "separate",
+  "left",
+  "guides",
+  "eco",
+  "squares",
+  "shadows",
+];
 export function settings(p) {
   const mask = categories.reduce(
     (n, k, i) => (p.groups.includes(k) ? n + (1 << i) : n),
     0,
   );
-  const flags = ["order", "separate", "left", "guides", "eco"].reduce(
+  const flags = sheetFlags.reduce(
     (n, k, i) => (p.options[k] ? n + (1 << i) : n),
     0,
   );
   const compact = [
     p.languages.join(""),
     mask,
-    flags,
+    flags |
+      (p.options.marks === "dots"
+        ? 128
+        : p.options.marks === "drops"
+          ? 256
+          : 0),
     +p.options.variants,
     p.options.custom,
     p.excluded,
@@ -323,6 +349,7 @@ export function settings(p) {
 }
 export function fromSheet(s) {
   const next = fresh();
+  Object.assign(next.options, defaults);
   next.id = s.id;
   if (!s.current) delete next.sheetVersion;
   next.options.size = s.size;
@@ -338,9 +365,8 @@ export function fromSheet(s) {
     next.options.variants = String(v);
     next.options.custom = custom;
     next.excluded = excluded;
-    ["order", "separate", "left", "guides", "eco"].forEach(
-      (k, i) => (next.options[k] = !!(flags & (1 << i))),
-    );
+    next.options.marks = flags & 128 ? "dots" : flags & 256 ? "drops" : "none";
+    sheetFlags.forEach((k, i) => (next.options[k] = !!(flags & (1 << i))));
   }
   return validate(next);
 }

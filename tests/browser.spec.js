@@ -1170,3 +1170,48 @@ test("published Polish A4 sample reads as five pages of sixteen", async ({
     await expect(page.locator("#scanGrid button")).toHaveCount(16);
   }
 });
+
+test("practice guides print on later pages and do not become ink", async ({
+  page,
+}) => {
+  await start(page);
+  await page.locator("summary").nth(1).click();
+  await page.selectOption("#page", "2");
+  const sample = () =>
+    page.locator("#paper canvas").evaluate((canvas) => {
+      const pixels = canvas
+        .getContext("2d")
+        .getImageData(80, 410, 200, 148).data;
+      let shaded = 0;
+      for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 230) shaded++;
+      return shaded;
+    });
+  await expect(page.locator("#marks")).toHaveValue("dots");
+  const shaded = await sample();
+  await page.uncheck("#shadows");
+  expect(shaded).toBeGreaterThan(await sample());
+  await page.uncheck("#squares");
+  await page.selectOption("#marks", "none");
+  const bare = await sample();
+  await page.selectOption("#marks", "drops");
+  expect(await sample()).toBeGreaterThan(bare);
+  await page.check("#squares");
+  await page.check("#shadows");
+  const buffer = await download(page, "#one");
+  await page.click("#project");
+  await page.click("#reset");
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "practice.pdf",
+    mimeType: "application/pdf",
+    buffer,
+  });
+  await page.click("#read");
+  await expect(page.locator("#alert")).toContainText("Nie wykryto", {
+    timeout: 20000,
+  });
+  await expect(page.locator("#scanGrid button")).toHaveCount(16);
+  await expect(page.locator("#marks")).toHaveValue("drops");
+  await expect(page.locator("#squares")).toBeChecked();
+  await expect(page.locator("#shadows")).toBeChecked();
+});

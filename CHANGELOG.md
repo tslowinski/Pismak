@@ -2,6 +2,11 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.14.4 · 2026-12-15
+
+- The preview, printed sheets and PDF support a grid, dots or droplets and faint letters to trace on every page.
+- Existing projects retain their backgrounds. The updated Polish sample includes 80 models on five A4 pages.
+
 ## 0.14.3 · 2026-12-15
 
 - Choose pages for print or download and jump directly to a preview page. QR codes retain the original page numbers.

@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.14.4 · 2026-12-15
+
+- Kratka, kropki lub krople oraz jasne wzory liter są widoczne w podglądzie, na wydruku i w PDF na każdej stronie.
+- Starsze projekty zachowują dotychczasowe tło. Nowy polski przykład zawiera 80 wzorów na pięciu stronach A4.
+
 ## 0.14.3 · 2026-12-15
 
 - Wybierz strony do druku lub pobrania i przejdź bezpośrednio do wybranej strony w podglądzie. Numery stron w kodach QR pozostają bez zmian.

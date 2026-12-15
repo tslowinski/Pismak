@@ -24,6 +24,8 @@
 
 Choose a preset or any integer from 4 to 16 (default 16). If fewer than four characters would remain on the last page, Pismak moves characters from earlier pages where possible. Leave unlabeled cells blank. The scanner skips them. **Custom cell size** supports 10–35 mm in 0.5 mm steps independently of the cell count. Older scans retain their original layout during recognition. After import, Pismak recalculates the print layout for A4.
 
+New projects start with a grid, dots and faint letter shadows. Under **Print settings**, turn the grid or letter shadows on or off independently. Use **Guide marks** to select dots, droplets or no marks. Trace the pale letters in dark ink. Scan a test sheet first to check whether your printer darkens the background.
+
 In **Pages to print or download**, enter e.g. `1, 3–5` to select pages 1, 3, 4 and 5. Leave it empty for the entire set. Pismak skips duplicates and preserves the original order and page numbers in QR codes. Use the selector below the preview to jump to any page and download it separately. Check the range again if the page count changes.
 
 **Fit to paper** compares portrait and landscape. It keeps an explicit cell size and can change preset counts. The margin of 7–20 mm sets a minimum clearance. Some edges have more space to preserve marker proportions.
@@ -47,7 +49,7 @@ In the editor, expand the missing characters list. For a letter with three varia
 
 ## Run locally
 
-Version 0.14.3 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.14.4 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv
