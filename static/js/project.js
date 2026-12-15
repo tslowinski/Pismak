@@ -29,6 +29,7 @@ export const defaults = {
   squares: false,
   shadows: false,
   marks: "none",
+  appendCopy: true,
   eco: false,
   order: false,
   separate: false,
@@ -334,6 +335,7 @@ export function settings(p) {
     p.languages.join(""),
     mask,
     flags |
+      (p.options.appendCopy ? 512 : 0) |
       (p.options.marks === "dots"
         ? 128
         : p.options.marks === "drops"
@@ -365,6 +367,7 @@ export function fromSheet(s) {
     next.options.variants = String(v);
     next.options.custom = custom;
     next.excluded = excluded;
+    next.options.appendCopy = !!(flags & 512);
     next.options.marks = flags & 128 ? "dots" : flags & 256 ? "drops" : "none";
     sheetFlags.forEach((k, i) => (next.options[k] = !!(flags & (1 << i))));
   }

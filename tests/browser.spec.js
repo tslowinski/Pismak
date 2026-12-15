@@ -343,11 +343,11 @@ test("rotated photograph and a diacritic", async ({ page }) => {
 });
 test("fit and native A4 print", async ({ page }) => {
   await start(page);
-  await expect(page.locator("#stats")).toContainText("Strony 5");
+  await expect(page.locator("#stats")).toContainText("Strony 6");
 
   await page.locator("#density button").filter({ hasText: /^4$/ }).click();
   await page.click("#fit");
-  await expect(page.locator("#stats")).toContainText("Strony 5 · A4");
+  await expect(page.locator("#stats")).toContainText("Strony 6 · A4");
   await expect(page.locator("#density .on")).toHaveText("16");
   await page.evaluate(
     () =>
@@ -359,7 +359,7 @@ test("fit and native A4 print", async ({ page }) => {
       }),
   );
   await page.click("#print");
-  await expect.poll(() => page.evaluate(() => window.layout?.pages)).toBe(5);
+  await expect.poll(() => page.evaluate(() => window.layout?.pages)).toBe(6);
   expect(await page.evaluate(() => window.layout.style)).toContain(
     "210mm 297mm",
   );
@@ -761,6 +761,7 @@ test("21 sheet pages split into independently readable PDF batches", async ({
     ),
   );
   await page.locator("#density button").filter({ hasText: /^6$/ }).click();
+  await page.uncheck("#appendCopy");
   await expect(page.locator("#stats")).toContainText("21 ·");
   await expect(page.locator("#downloadLabel")).toContainText("ZIP");
   await page.fill("#pageRange", "21");
@@ -933,11 +934,11 @@ test("A4 print profiles persist and fit across orientations", async ({
   await expect(page.locator("#density .on")).toHaveText("16");
   await page.selectOption("#paperProfile", "custom");
   await page.selectOption("#cellMm", "22");
-  await expect(page.locator("#stats")).toContainText("Strony 5");
+  await expect(page.locator("#stats")).toContainText("Strony 6");
   await page.click("#fit");
   await expect(page.locator("#land")).not.toBeChecked();
   await expect(page.locator("#cellMm")).toHaveValue("22");
-  await expect(page.locator("#stats")).toContainText("Strony 5");
+  await expect(page.locator("#stats")).toContainText("Strony 6");
 });
 
 test("custom A4 recovers physical dimensions and first and last handwritten cells from PDF", async ({
@@ -1069,7 +1070,7 @@ for (const [size, count] of [
     await expect(page.locator("#stats")).toContainText("A4");
     if (size === "A5")
       await expect(page.locator("#gridInfo")).toContainText("17,5 mm");
-    await expect(page.locator("#stats")).toContainText("Strony 5");
+    await expect(page.locator("#stats")).toContainText("Strony 6");
     expectA4(await download(page, "#download"));
     await page.locator("summary").nth(1).click();
     await page.check("#land");
@@ -1115,11 +1116,11 @@ test("selected pages retain QR numbering and print without duplicates", async ({
   page,
 }) => {
   await start(page);
-  await page.selectOption("#page", "4");
+  await page.selectOption("#page", "5");
   await expect(page.locator("#next")).toBeDisabled();
   await page.click("#prev");
-  await expect(page.locator("#page")).toHaveValue("3");
-  for (const invalid of ["0", "6", "4-2", "2,,3", "1-999999999"]) {
+  await expect(page.locator("#page")).toHaveValue("4");
+  for (const invalid of ["0", "7", "4-2", "2,,3", "1-999999999"]) {
     await page.fill("#pageRange", invalid);
     await expect(page.locator("#rangeError")).toBeVisible();
     await expect(page.locator("#download")).toBeDisabled();
@@ -1148,13 +1149,13 @@ test("selected pages retain QR numbering and print without duplicates", async ({
   });
   await page.click("#read");
   await expect(page.locator("#scanPage option")).toHaveText(
-    ["Strona 2 / 5", "Strona 3 / 5", "Strona 5 / 5"],
+    ["Strona 2 / 6", "Strona 3 / 6", "Strona 5 / 6"],
     { timeout: 20000 },
   );
   await expect(page.locator("#scanGrid button")).toHaveCount(16);
 });
 
-test("published Polish A4 sample reads as five pages of sixteen", async ({
+test("published Polish A4 sample skips the exercise and reads five grids", async ({
   page,
 }) => {
   await start(page);
@@ -1214,4 +1215,44 @@ test("practice guides print on later pages and do not become ink", async ({
   await expect(page.locator("#marks")).toHaveValue("drops");
   await expect(page.locator("#squares")).toBeChecked();
   await expect(page.locator("#shadows")).toBeChecked();
+});
+
+test("continuous exercise covers selected letters and is never read as cells", async ({
+  page,
+}) => {
+  await start(page);
+  await page.uncheck("#appendCopy");
+  await expect(page.locator("#page option")).toHaveCount(5);
+  await page.check("#appendCopy");
+  await page.evaluate(() => {
+    const draw = CanvasRenderingContext2D.prototype.fillText;
+    window.printedLines = [];
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+      window.printedLines.push(text);
+      return draw.call(this, text, ...args);
+    };
+  });
+  await page.selectOption("#page", "5");
+  const lines = await page.evaluate(() => window.printedLines);
+  const alphabet = "aąbcćdeęfghijklłmnńoópqrsśtuvwxyzźż";
+  expect(lines).toContain(alphabet);
+  expect(lines).toContain(alphabet.toUpperCase());
+  const text = lines
+    .slice(lines.indexOf("Pismo ciągłe") + 1, lines.indexOf(alphabet))
+    .join(" ")
+    .toLowerCase();
+  expect([...alphabet].every((c) => text.includes(c))).toBe(true);
+  const buffer = await download(page, "#one");
+  expectA4(buffer);
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "practice.pdf",
+    mimeType: "application/pdf",
+    buffer,
+  });
+  await page.click("#read");
+  await expect(page.locator("#alert")).toContainText("strona ćwiczeniowa", {
+    timeout: 20000,
+  });
+  await expect(page.locator("#scanGrid button")).toHaveCount(0);
 });

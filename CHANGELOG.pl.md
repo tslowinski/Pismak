@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.14.5 · 2026-12-15
+
+- Polski zestaw zawiera 5 stron z polami oraz szóstą stronę A4 z tekstem obejmującym cały alfabet, ciągami małych i wielkich liter i liniami do pisania.
+- Wzory zdań są dostępne w 32 językach. Pismak uwzględnia litery ze wszystkich wybranych zestawów.
+- Ćwiczenie można wyłączyć. Skaner kratek pomija je przy odczycie PDF.
+
 ## 0.14.4 · 2026-12-15
 
 - Kratka, kropki lub krople oraz jasne wzory liter są widoczne w podglądzie, na wydruku i w PDF na każdej stronie.

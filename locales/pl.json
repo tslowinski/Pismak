@@ -233,5 +233,8 @@
   "marks": "Punkty pomocnicze",
   "noMarks": "Bez punktów",
   "dots": "Kropki",
-  "drops": "Krople"
+  "drops": "Krople",
+  "appendCopy": "Dodaj na końcu tekst do przepisania ciągiem",
+  "copyTitle": "Pismo ciągłe",
+  "onlyCopy": "To strona ćwiczeniowa. Aby odczytać pismo, wybierz tryb pisma ciągłego i dodaj zdjęcie samych zapisanych wierszy."
 }

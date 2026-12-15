@@ -136,6 +136,8 @@ function visibleCells(items) {
     : items;
 }
 function sheetCode(o, items, index, total) {
+  // A PS6 page with no glyphs is a copy exercise, never a grid to segment.
+  if (items.lines) items = [];
   const chars = items.map(([char]) => char).join("");
   const variants = items
     .map(([, v]) => v)
@@ -246,6 +248,104 @@ function practice(ctx, o, ch, x, y, side, factor) {
   }
   ctx.restore();
 }
+const passages = {
+  pl: "W piątek Józek wziął łódź i popłynął na wyspę. Tuż przy brzegu bóbr ciągnął gałąź. W cieniu sosny ktoś zaczął grać na flecie. Echo niosło muzykę przez cały dzień. Wieczorem Ewa wygrała quiz o filmach Pixara i Marvela.",
+  en: "The quick brown fox jumps over the lazy dog. Five boxing wizards jump quickly.",
+  de: "Falsches Üben von Xylophonmusik quält jeden größeren Zwerg.",
+  fr: "Portez ce vieux whisky au juge blond qui fume.",
+  es: "El veloz murciélago hindú comía feliz cardillo y kiwi. La cigüeña tocaba el saxofón detrás del palenque de paja.",
+  it: "Questa mattina abbiamo fatto una passeggiata lungo il fiume.",
+  uk: "На березі річки під вербою діти читали цікаву книжку.",
+  ru: "Съешь же ещё этих мягких французских булок да выпей чаю.",
+  cs: "Příliš žluťoučký kůň úpěl ďábelské ódy.",
+  sk: "Kŕdeľ ďatľov učí koňa žrať kôru.",
+  pt: "Hoje o céu está azul e as crianças brincam no jardim.",
+  nl: "De snelle bruine vos springt over de luie hond.",
+  sv: "På morgonen såg vi en räv vid sjön.",
+  fi: "Tänään aurinko paistaa ja linnut laulavat metsässä.",
+  da: "Den hurtige brune ræv hopper over den dovne hund.",
+  no: "Den raske brune reven hopper over den late hunden.",
+  ro: "În fiecare dimineață merg pe jos până la școală.",
+  hu: "Árvíztűrő tükörfúrógép.",
+  tr: "Pijamalı hasta yağız şoföre çabuk güvendi.",
+  el: "Το πρωί περπατήσαμε δίπλα στη θάλασσα.",
+  be: "Раніцай мы пайшлі да ракі і ўбачылі белую птушку.",
+  bg: "В ранното утро птиците запяха край реката.",
+  ca: "Aquest matí hem passejat per la plaça del poble.",
+  eo: "La suno brilas kaj la birdoj kantas en la ĝardeno.",
+  et: "Täna paistab päike ja linnud laulavad õues.",
+  hr: "Jutros smo šetali uz rijeku i slušali pjesmu ptica.",
+  is: "Í morgun gengum við niður að sjónum.",
+  lt: "Šį rytą ėjome prie upės ir klausėmės paukščių.",
+  lv: "Šorīt mēs gājām gar upi un klausījāmies putnu dziesmās.",
+  sl: "Zjutraj smo se sprehodili ob reki in poslušali ptice.",
+  sr: "Јутрос смо шетали поред реке и слушали птице.",
+  vi: "Buổi sáng, chúng tôi đi dạo bên bờ sông và nghe chim hót.",
+};
+export function copyPages(items, language, options) {
+  if (!options.appendCopy) return [];
+  const letters = [
+    ...new Set(items.map(([ch]) => ch).filter((ch) => /^\p{L}+$/u.test(ch))),
+  ];
+  if (!letters.length) return [];
+  const width = options.land ? 54 : 38,
+    rows = options.land ? 7 : 9;
+  const lines = [];
+  const passage = passages[language];
+  if (passage) {
+    let line = "";
+    for (const word of passage.split(" ")) {
+      if (line && line.length + word.length + 1 > width) {
+        lines.push(line);
+        line = "";
+      }
+      line += (line ? " " : "") + word;
+    }
+    lines.push(line);
+  }
+  for (const upper of [false, true]) {
+    const group = letters.filter((s) => /^\p{Lu}/u.test(s) === upper);
+    let line = "";
+    for (const ch of group) {
+      if (line.length + ch.length > width) {
+        lines.push(line);
+        line = "";
+      }
+      line += ch;
+    }
+    if (line) lines.push(line);
+  }
+  const pages = [];
+  for (let i = 0; i < lines.length; i += rows)
+    pages.push({ lines: lines.slice(i, i + rows) });
+  return pages;
+}
+function drawCopy(ctx, o, lines, w, h) {
+  const pl = o.ui === "pl";
+  ctx.fillStyle = "#263451";
+  ctx.font = "800 5px Manrope";
+  ctx.fillText(pl ? "Pismo ciągłe" : "Continuous writing", 15, 49);
+  ctx.font = "4.6px Sheet";
+  lines.forEach((line, i) => ctx.fillText(line, 15, 59 + i * 7, w - 30));
+  const top = 67 + (lines.length - 1) * 7;
+  ctx.fillStyle = "#eff2f8";
+  ctx.fillRect(15, top, w - 30, 10);
+  ctx.fillStyle = "#364460";
+  ctx.font = "800 3.4px Manrope";
+  ctx.fillText(pl ? "Twoje pismo" : "Your handwriting", 19, top + 6.3);
+  const start = top + 10,
+    end = h - 21;
+  const n = Math.max(lines.length, Math.floor((end - start) / 16));
+  for (let i = 1; i <= n; i++) {
+    const y = start + (i * (end - start)) / n;
+    ctx.strokeStyle = o.eco ? "#ddd" : "#acb7c9";
+    ctx.lineWidth = 0.18;
+    ctx.beginPath();
+    ctx.moveTo(15, y);
+    ctx.lineTo(w - 15, y);
+    ctx.stroke();
+  }
+}
 export function draw(o, items, index, total, scale = 7, pdf = false) {
   if (items.length > o.count) throw Error("badfile");
   const { w, h, anchors, cell, factor, dx, dy } = geometry(o);
@@ -283,9 +383,13 @@ export function draw(o, items, index, total, scale = 7, pdf = false) {
   }
   ctx.font = "2.6px sans-serif";
   ctx.fillText(
-    o.ui === "pl"
-      ? "Pisz ciemnym pisakiem na dolnej linii."
-      : "Write in dark ink on the lower line.",
+    items.lines
+      ? o.ui === "pl"
+        ? "Przepisz tekst poniżej. Do analizy sfotografuj tylko własne pismo."
+        : "Copy the text below. Photograph only your handwriting for analysis."
+      : o.ui === "pl"
+        ? "Pisz ciemnym pisakiem na dolnej linii."
+        : "Write in dark ink on the lower line.",
     22,
     30,
     w - 84,
@@ -299,6 +403,10 @@ export function draw(o, items, index, total, scale = 7, pdf = false) {
       ctx.lineTo(a, b);
     });
     ctx.stroke();
+  }
+  if (items.lines) {
+    drawCopy(ctx, o, items.lines, w, h);
+    return c;
   }
   for (const [i, [ch, v]] of visibleCells(items).entries()) {
     const [x, y, a, b] = cell(i);
@@ -362,6 +470,10 @@ function vectorLayer(doc, o, items, index, total) {
   doc.setDrawColor(0).setLineWidth(0.2);
   ruler(f, (a, b, c, d) => doc.line(x(a), y(b), x(c), y(d)));
   doc.setDrawColor(o.eco ? "#dddddd" : "#b6b9c3").setLineWidth(0.25 * f);
+  if (items.lines) {
+    doc.restoreGraphicsState();
+    return;
+  }
   const cells = visibleCells(items).map((_, i) => cell(i));
   for (const [a, b, d] of cells) doc.rect(x(a), y(b), d * f, d * f, "S");
   if (o.guides) {

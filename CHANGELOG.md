@@ -2,6 +2,12 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.14.5 · 2026-12-15
+
+- The Polish sample includes five grids and a sixth A4 page with a passage covering the alphabet, lowercase and uppercase sequences and ruled space for handwriting.
+- Sample sentences are available in 32 languages. The sequences cover letters from all selected sets.
+- The exercise is optional and skipped during grid scanning.
+
 ## 0.14.4 · 2026-12-15
 
 - The preview, printed sheets and PDF support a grid, dots or droplets and faint letters to trace on every page.

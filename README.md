@@ -11,9 +11,9 @@
 ## Create a font
 
 1. Combine character sets from 32 languages, select individual characters, add custom Unicode text or include symbols and ligatures. Shared letters appear once. You can request up to five forms of each character.
-2. Choose 4 to 16 cells per A4 page (210 × 297 mm), portrait or landscape. The default 80 characters take 5 pages at 16 cells, 10 pages at 8 cells or 20 pages at 4 cells. Use **Print** (up to 20 pages) or download a PDF. Longer sets come in a ZIP containing PDFs of up to 20 pages each. Print on A4 at 100%.
+2. Choose 4 to 16 cells per A4 page (210 × 297 mm), portrait or landscape. With the writing exercise, the default 80 characters take 6 pages at 16 cells, 11 at 8 cells or 21 at 4 cells. Use **Print** (up to 20 pages) or download a PDF. Longer sets come in a ZIP containing PDFs of up to 20 pages each. Print on A4 at 100%.
 3. Write below each label in dark ink. Rest letters on the lowest guide, leaving room below for descenders. Keep borders clear. Photograph one flat sheet at a time in even light. Include all four corner markers and the QR code. You can reprint an individual page.
-4. Add JPEG, PNG or PDF files in any order. Each batch supports 20 pages, 48 MB and 32 megapixels per image. The QR identifies the page and its cells. For long custom selections, keep your project to recover the full selection across devices. The [five-page Polish A4 sample with 80 characters](Pismak-PL.pdf) also works.
+4. Add JPEG, PNG or PDF files in any order. Each batch supports 20 pages, 48 MB and 32 megapixels per image. The QR identifies the page and its cells. For long custom selections, keep your project to recover the full selection across devices. The [six-page Polish A4 sample with 80 characters](Pismak-PL.pdf) also works.
 5. Choose a page from the latest scan batch and click a cell. Compare the scan with the result, adjust sensitivity before retouching, fix the strokes and save the glyph. Changing sensitivity again rebuilds the glyph from the scan. Crops stay in tab memory. The project keeps the saved outlines. Inspect flagged or missing cells and reprint just the missing ones. Edit a glyph with a pointer, stylus or Shift and arrow keys. Use Space to draw a dot. To work from family papers, import your own cropped image of one character in the editor with permission from the author.
 6. Set spacing, baseline alignment, slant, weight and font metadata. Preview your writing before downloading TTF, OTF, WOFF or WOFF2. Export a PDF specimen, SVG outlines or a ZIP with all font formats and SVG outlines. This ZIP omits the editable project and excluded glyphs.
 7. Repeated sheet scans fill gaps by default. Compare samples to replace a glyph or add a variant. Blank cells preserve saved outlines.
@@ -23,6 +23,8 @@
 ## Sheet layout
 
 Choose a preset or any integer from 4 to 16 (default 16). If fewer than four characters would remain on the last page, Pismak moves characters from earlier pages where possible. Leave unlabeled cells blank. The scanner skips them. **Custom cell size** supports 10–35 mm in 0.5 mm steps independently of the cell count. Older scans retain their original layout during recognition. After import, Pismak recalculates the print layout for A4.
+
+The last exercise contains a passage in the first selected language, runs of all selected letters and space for handwriting. Large alphabets may span more pages. Turn off **Append a continuous handwriting exercise** for grids only. The grid scanner skips these pages. For continuous handwriting analysis, photograph the handwritten rows separately without the printed model.
 
 New projects start with a grid, dots and faint letter shadows. Under **Print settings**, turn the grid or letter shadows on or off independently. Use **Guide marks** to select dots, droplets or no marks. Trace the pale letters in dark ink. Scan a test sheet first to check whether your printer darkens the background.
 
@@ -49,7 +51,7 @@ In the editor, expand the missing characters list. For a letter with three varia
 
 ## Run locally
 
-Version 0.14.4 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.14.5 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv

@@ -233,5 +233,8 @@
   "marks": "Guide marks",
   "noMarks": "No marks",
   "dots": "Dots",
-  "drops": "Droplets"
+  "drops": "Droplets",
+  "appendCopy": "Append a continuous handwriting exercise",
+  "copyTitle": "Continuous writing",
+  "onlyCopy": "This is a practice page. To read it, switch to continuous writing and upload a photo of just the handwritten lines."
 }

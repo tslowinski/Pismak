@@ -9,6 +9,7 @@ import {
   MAX_CELLS,
   draw,
   sheetPDF,
+  copyPages,
   specimen,
   canvas,
 } from "../../app/templates/sheet";
@@ -253,6 +254,7 @@ $("fit").onclick = () => {
   const candidates = [];
   for (const land of [false, true]) {
     const options = { ...p.options, land };
+    const extra = copyPages(items, p.languages[0], options).length;
     const counts = +options.cellMm ? [p.count] : capacities(options);
     for (const count of counts) {
       const { side } = geometry({ ...options, count });
@@ -262,7 +264,7 @@ $("fit").onclick = () => {
         side,
         length: sectionLengths.reduce(
           (sum, n) => sum + Math.ceil(n / count),
-          0,
+          extra,
         ),
       });
     }
@@ -340,19 +342,31 @@ function update() {
 
   const data = list(p);
   items = data.items;
-  pages = data.pages;
+  pages = data.pages.concat(copyPages(items, p.languages[0], p.options));
   sectionLengths = data.lengths;
   if ($("pid").textContent !== p.id || pages.length < 2) {
     page = 0;
     $("pageRange").value = "";
   }
-  if ($("page").options.length !== pages.length)
+  if (
+    $("page").options.length !== pages.length ||
+    $("page").dataset.grids !== String(data.pages.length)
+  ) {
+    $("page").dataset.grids = String(data.pages.length);
     $("page").replaceChildren(
       ...pages.map(
         (_, i) =>
-          new Option(t("page") + " " + (i + 1) + " / " + pages.length, i),
+          new Option(
+            t(pages[i].lines ? "copyTitle" : "page") +
+              " " +
+              (i + 1) +
+              " / " +
+              pages.length,
+            i,
+          ),
       ),
     );
+  }
   $("page").disabled = pages.length < 2;
   $("rangeField").hidden = pages.length < 2;
   updateRange();
@@ -689,6 +703,8 @@ $("read").onclick = run(async () => {
     $("busy").close();
     return $("read").onclick();
   }
+  batch = batch.filter((s) => !s.copyPage);
+  if (!batch.length) return notify("onlyCopy");
   const blank = !batch.some((s) => s.glyphs.some((g) => g.paths.length));
   if (
     batch.some((s) => s.id !== p.id) &&

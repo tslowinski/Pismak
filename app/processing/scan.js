@@ -219,6 +219,7 @@ function findPage(points, gray, w) {
         current,
         columns: geo.nx,
         count,
+        copyPage: current && items.length === 0,
         cell: (i) => {
           const [x, y, a, b] = geo.cell(i);
           return [
