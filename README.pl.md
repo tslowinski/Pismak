@@ -11,7 +11,7 @@
 ## Tworzenie fontu
 
 1. Połącz zestawy z 32 języków, zaznacz pojedyncze znaki, wpisz własny tekst Unicode lub dodaj symbole i ligatury. Wspólne litery pojawią się raz. Możesz przygotować do pięciu wariantów każdego znaku.
-2. Arkusze mają zawsze format A4 (210 × 297 mm). Wybierz pion lub poziom. **Dopasuj do papieru** minimalizuje liczbę stron, a potem wybiera największe możliwe pola. W gotowych układach na A4 przy marginesie 7 mm zmieścisz do 192 pól w pionie lub 180 w poziomie (bok co najmniej 15 mm). Wybierz 80 pól dla całego domyślnego zestawu polskiego na jednej kartce lub 30 dla większego pisma. Użyj przycisku **Drukuj** (do 20 stron) albo pobierz PDF. Powyżej 20 stron otrzymasz ZIP z plikami PDF po maksymalnie 20 stron. W drukarce ustaw A4 i skalę 100%.
+2. Wybierz od 4 do 16 pól na stronie A4 (210 × 297 mm), w pionie lub poziomie. Domyślne 80 znaków przy 16 polach zajmie 5 stron, przy 8 polach 10 stron, a przy 4 polach 20 stron. Użyj przycisku **Drukuj** (do 20 stron) albo pobierz PDF. Dłuższe zestawy otrzymasz w archiwum ZIP z plikami PDF po maksymalnie 20 stron. W drukarce ustaw A4 i skalę 100%.
 3. Pisz ciemnym pisakiem pod etykietami. Opieraj litery na dolnej linii, zostawiając pod nią miejsce na wydłużenia. Omijaj ramki. Fotografuj pojedyncze, płasko ułożone kartki w równym świetle. Uwzględnij cztery znaczniki narożne i kod QR. Możesz wydrukować ponownie wybraną stronę.
 4. Dodaj pliki JPEG, PNG lub PDF w dowolnej kolejności. Jedna partia może obejmować 20 stron i 48 MB, a pojedynczy obraz do 32 megapikseli. QR identyfikuje stronę i pola. Przy długich zestawach niestandardowych zachowaj projekt, aby odtworzyć pełny wybór na innym urządzeniu. Działa również [pierwotny polski szablon](Pismak-PL.pdf).
 5. W podglądzie ostatniej partii skanów wybierz stronę i kliknij pole. Porównaj skan z wynikiem, ustaw czułość przed retuszem, popraw kreski i zapisz znak. Ponowna zmiana czułości odtwarza znak ze skanu. Wycinki pozostają w pamięci karty, a projekt przechowuje zapisane kontury. Sprawdź oznaczone i puste pola. Możesz wydrukować tylko brakujące znaki. Edytuj znak myszą, rysikiem lub strzałkami z Shift. Spacja stawia punkt. Aby wykorzystać pismo z rodzinnych dokumentów, wczytaj w edytorze przycięte zdjęcie jednego znaku za zgodą autora.
@@ -22,11 +22,11 @@
 
 ## Dopasowanie arkusza
 
-Wybierz gotowy profil albo ustaw liczbę pól ręcznie. Profil dopasowuje liczbę pól do orientacji i marginesu. Starsze skany zachowują oryginalny układ przy odczycie. Po imporcie skanu lub projektu Pismak przelicza układ do wydruku na A4. **Własny bok pola** pozwala ustawić 10–35 mm co 0,5 mm. Pismak dobiera pełną siatkę do 192 pól. Przy polach mniejszych niż 15 mm warto najpierw sprawdzić, czy zmieszczą się kropki i ogonki.
+Wybierz gotowy profil lub dowolną liczbę całkowitą od 4 do 16 (domyślnie 16). Jeśli na ostatniej stronie zostałyby mniej niż cztery znaki, Pismak przeniesie wcześniejsze znaki, gdy to możliwe. Pola bez etykiety pozostaw puste. Skaner je pomija. **Własny bok pola** pozwala ustawić 10–35 mm co 0,5 mm niezależnie od liczby pól. Starsze skany zachowują układ przy odczycie. Po imporcie Pismak przelicza układ do wydruku na A4.
 
 **Dopasuj do papieru** porównuje pion i poziom. Przy własnym wymiarze zachowuje bok pola. Dla gotowych układów może zmienić liczbę pól. Margines 7–20 mm określa minimalny odstęp od krawędzi. Na niektórych bokach będzie większy, aby zachować proporcje znaczników.
 
-W **Ustawieniach wydruku** pobierz arkusz próbny z sześcioma polami w wybranym układzie. Drukuj w skali 100%. Odcinek kontrolny powinien mierzyć 50 mm. Przy innym wyniku wyłącz skalowanie w opcjach drukarki. Arkusze z własnym rozmiarem pola lub zwiększonym marginesem wymagają Pismaka od wersji 0.14.0.
+W **Ustawieniach wydruku** pobierz arkusz próbny z 4–6 polami w wybranym układzie. Drukuj w skali 100%. Odcinek kontrolny powinien mierzyć 50 mm. Przy innym wyniku wyłącz skalowanie w opcjach drukarki. Do odczytu nowych arkuszy z kodem PS6 użyj wersji 0.14.2 lub nowszej.
 
 ## Font ze zwykłej kartki
 
@@ -45,7 +45,7 @@ W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków
 
 ## Uruchomienie lokalne
 
-Wersja 0.14.1 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.14.2 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv

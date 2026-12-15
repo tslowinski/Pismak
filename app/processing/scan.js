@@ -1,6 +1,13 @@
 import { inflateSync, strFromU8 } from "fflate";
 import jsQR from "jsqr";
-import { scanGeometry, layouts, sizes, validPaper } from "../templates/sheet";
+import {
+  MIN_CELLS,
+  MAX_CELLS,
+  scanGeometry,
+  layouts,
+  sizes,
+  validPaper,
+} from "../templates/sheet";
 import { trace, project } from "./vector";
 
 const legacy = [
@@ -127,8 +134,9 @@ function findPage(points, gray, w) {
       const packed =
         qr.binaryData[0] === 80 &&
         qr.binaryData[1] === 83 &&
-        [52, 53].includes(qr.binaryData[2]);
-      const custom = packed && qr.binaryData[2] === 53;
+        [52, 53, 54].includes(qr.binaryData[2]);
+      const current = packed && qr.binaryData[2] === 54;
+      const custom = current || (packed && qr.binaryData[2] === 53);
       if (!packed && !qr.data.startsWith("PS3")) continue;
       const payload = packed
         ? strFromU8(
@@ -156,18 +164,19 @@ function findPage(points, gray, w) {
         !/^[a-z0-9-]{1,16}$/i.test(id) ||
         !Object.hasOwn(sizes, format) ||
         !Number.isInteger(count) ||
-        count < 6 ||
-        count > 192 ||
+        count < (current ? MIN_CELLS : 6) ||
+        count > (current ? MAX_CELLS : 192) ||
+        (current && format !== "A4") ||
         ![0, 1].includes(wide) ||
         !validPaper(margin, cellMm) ||
         (!custom && (margin !== 7 || cellMm !== 0)) ||
-        (!cellMm && !Object.hasOwn(layouts, count)) ||
+        (!current && !cellMm && !Object.hasOwn(layouts, count)) ||
         typeof chars !== "string" ||
         !Number.isInteger(index) ||
         !Number.isInteger(total) ||
         index < 0 ||
         index >= total ||
-        total > 2000 ||
+        total > 4096 ||
         typeof variants !== "string" ||
         variants.length > count ||
         !/^[0-4]*$/.test(variants)
@@ -185,13 +194,16 @@ function findPage(points, gray, w) {
           throw Error("markers");
         items.push([s, Number(variants[items.length] || 0)]);
       }
-      const geo = scanGeometry({
-        size: format,
-        land: wide,
-        count,
-        margin,
-        cellMm,
-      });
+      const geo = scanGeometry(
+        {
+          size: format,
+          land: wide,
+          count,
+          margin,
+          cellMm,
+        },
+        current,
+      );
       if (geo.count !== count) throw Error("markers");
       return {
         id,
@@ -204,6 +216,7 @@ function findPage(points, gray, w) {
         land: !!wide,
         margin,
         cellMm,
+        current,
         columns: geo.nx,
         count,
         cell: (i) => {

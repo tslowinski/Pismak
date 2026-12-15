@@ -2,6 +2,12 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.14.2 · 2026-12-15
+
+- All A4 sheets support 4 to 16 cells per page. The default 80 characters take 5 pages.
+- Pismak distributes characters across pages to keep at least four cells without repeating letters. The scanner skips unlabeled cells.
+- New sheets use PS6 codes. Older scans and projects remain readable.
+
 ## 0.14.1 · 2026-12-15
 
 - All sheets, including calibration and missing-cell sheets, now use A4. Both orientations, presets, custom cell sizes and reading older formats remain available.

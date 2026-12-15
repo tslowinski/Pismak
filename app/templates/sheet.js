@@ -30,11 +30,19 @@ export function canvas(w, h = w) {
 }
 // Geometry is relative to the corner markers. Scale the entire drawing
 // uniformly so that the QR reader can locate it before knowing its margin.
-export function geometry(o) {
-  return scanGeometry({ ...o, size: "A4" });
+export const MIN_CELLS = 4,
+  MAX_CELLS = 16;
+export function capacities() {
+  return Array.from(
+    { length: MAX_CELLS - MIN_CELLS + 1 },
+    (_, i) => i + MIN_CELLS,
+  );
 }
-// Preserve the original coordinate system only when reading older sheets.
-export function scanGeometry(o) {
+export function geometry(o) {
+  return scanGeometry({ ...o, size: "A4" }, true);
+}
+// Older QR codes use the original fixed grids or derive the count from millimetres.
+export function scanGeometry(o, current = false) {
   const [short, long] = sizes[o.size];
   const [w, h] = o.land ? [long, short] : [short, long];
   const margin = Number(o.margin ?? 7),
@@ -44,7 +52,25 @@ export function scanGeometry(o) {
   const dx = (w * (1 - factor)) / 2,
     dy = (h * (1 - factor)) / 2;
   let nx, ny, unit;
-  if (mm) {
+  if (current) {
+    if (
+      !Number.isInteger(o.count) ||
+      o.count < MIN_CELLS ||
+      o.count > MAX_CELLS
+    )
+      throw Error("badfile");
+    let best = 0;
+    for (let cols = 1; cols <= o.count; cols++) {
+      const rows = Math.ceil(o.count / cols);
+      const side = Math.min((w - 26) / cols, (h - 57) / rows);
+      if (side > best || (side === best && cols * rows < nx * ny)) {
+        nx = cols;
+        ny = rows;
+        best = side;
+      }
+    }
+    unit = mm ? mm / factor : best;
+  } else if (mm) {
     unit = mm / factor;
     const cols = Math.floor((w - 26) / unit + 1e-8),
       rows = Math.floor((h - 57) / unit + 1e-8);
@@ -78,7 +104,7 @@ export function scanGeometry(o) {
     h,
     nx,
     ny,
-    count: nx * ny,
+    count: current ? o.count : nx * ny,
     side: unit * factor,
     cell,
     factor,
@@ -101,18 +127,13 @@ export function validPaper(margin, cellMm) {
       (Number.isInteger(2 * cellMm) && cellMm >= 10 && cellMm <= 35))
   );
 }
-// EN: Keep the original presets for existing sheets. Dense grids need 15 mm cells.
-// PL: Zachowaj starsze układy. Gęste siatki wymagają pól o boku 15 mm.
-export function capacities(options) {
-  return Object.keys(layouts)
-    .map(Number)
-    .filter((count) => {
-      if (count <= 90)
-        return geometry({ ...options, cellMm: 0, count }).side >= 10;
-      if ((count === 180 && !options.land) || (count === 192 && options.land))
-        return false;
-      return geometry({ ...options, cellMm: 0, count }).side >= 15;
-    });
+function visibleCells(items) {
+  return items.length && items.length < MIN_CELLS
+    ? [
+        ...items,
+        ...Array.from({ length: MIN_CELLS - items.length }, () => ["", 0]),
+      ]
+    : items;
 }
 function sheetCode(o, items, index, total) {
   const chars = items.map(([char]) => char).join("");
@@ -137,23 +158,19 @@ function sheetCode(o, items, index, total) {
     ligatures,
     o.settings,
   ];
-  const custom = +o.cellMm > 0 || +o.margin > 7;
-  if (custom) meta.push(+o.margin, +o.cellMm);
-  const body = JSON.stringify(meta);
-  const payload =
-    custom || o.count > 90
-      ? [
-          {
-            mode: "byte",
-            data: new Uint8Array([
-              80,
-              83,
-              custom ? 53 : 52,
-              ...deflateSync(strToU8(body)),
-            ]),
-          },
-        ]
-      : "PS3" + body;
+  // PS6 stores the chosen page capacity independently of the cell dimensions.
+  meta.push(+o.margin, +o.cellMm);
+  const payload = [
+    {
+      mode: "byte",
+      data: new Uint8Array([
+        80,
+        83,
+        54,
+        ...deflateSync(strToU8(JSON.stringify(meta))),
+      ]),
+    },
+  ];
   return QR.create(payload, { errorCorrectionLevel: "M" }).modules;
 }
 // These marks stay 50 physical millimetres apart even when margins change.
@@ -173,6 +190,7 @@ export function draw(
   preview = false,
   pdf = false,
 ) {
+  if (items.length > o.count) throw Error("badfile");
   const { w, h, anchors, cell, factor, dx, dy } = geometry(o);
   const c = canvas(Math.round(w * scale), Math.round(h * scale));
   const ctx = c.getContext("2d");
@@ -225,7 +243,7 @@ export function draw(
     });
     ctx.stroke();
   }
-  for (const [i, [ch, v]] of items.entries()) {
+  for (const [i, [ch, v]] of visibleCells(items).entries()) {
     const [x, y, a, b] = cell(i);
     ctx.lineWidth = 0.25;
     ctx.strokeStyle = o.eco ? "#ddd" : "#b6b9c3";
@@ -298,7 +316,7 @@ function vectorLayer(doc, o, items, index, total) {
   doc.setDrawColor(0).setLineWidth(0.2);
   ruler(f, (a, b, c, d) => doc.line(x(a), y(b), x(c), y(d)));
   doc.setDrawColor(o.eco ? "#dddddd" : "#b6b9c3").setLineWidth(0.25 * f);
-  const cells = items.map((_, i) => cell(i));
+  const cells = visibleCells(items).map((_, i) => cell(i));
   for (const [a, b, d] of cells) doc.rect(x(a), y(b), d * f, d * f, "S");
   if (o.guides) {
     doc.setDrawColor(o.eco ? "#ebebeb" : o.level).setLineWidth(+o.line);

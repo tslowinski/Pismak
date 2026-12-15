@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.14.2 · 2026-12-15
+
+- Wszystkie arkusze A4 obsługują od 4 do 16 pól na stronie. Domyślnie 80 znaków zajmuje 5 stron.
+- Pismak rozkłada znaki między stronami, aby zachować minimum cztery pola bez powtarzania liter. Skaner pomija pola bez etykiety.
+- Nowe arkusze używają kodu PS6. Nadal można wczytywać starsze skany i projekty.
+
 ## 0.14.1 · 2026-12-15
 
 - Arkusze, w tym próbne i uzupełniające, mają zawsze format A4. Zachowano obie orientacje, profile, własne rozmiary pól i odczyt wcześniejszych formatów.

@@ -6,7 +6,7 @@ import {
   geometry,
   capacities,
   printSheets,
-  layouts,
+  MAX_CELLS,
   draw,
   sheetPDF,
   specimen,
@@ -225,24 +225,23 @@ categories.forEach((g, i) =>
   ),
 );
 const presets = {
-  learn: 20,
-  calligraphy: 30,
-  large: 56,
-  standard: 80,
-  economy: 120,
-  maximum: 192,
+  learn: 4,
+  calligraphy: 6,
+  large: 8,
+  standard: 12,
+  economy: 14,
+  maximum: MAX_CELLS,
 };
 for (let n = 7; n <= 20; n++) $("margin").add(new Option(String(n), String(n)));
 $("cellMm").add(new Option(t("manualGrid"), "0"));
 for (let n = 10; n <= 35; n += 0.5)
   $("cellMm").add(new Option(n.toLocaleString(ui), String(n)));
 function manualGrid(count) {
-  $("paperProfile").value = "manual";
-  p.options.cellMm = $("cellMm").value = "0";
+  if (!+p.options.cellMm) $("paperProfile").value = "manual";
   p.count = count;
   update();
 }
-for (const count of Object.keys(layouts))
+for (const count of capacities())
   $("density").append(button(count, () => manualGrid(+count)));
 $("paperProfile").onchange = () => {
   const custom = $("paperProfile").value === "custom";
@@ -253,9 +252,7 @@ $("fit").onclick = () => {
   const candidates = [];
   for (const land of [false, true]) {
     const options = { ...p.options, land };
-    const counts = +options.cellMm
-      ? [geometry(options).count]
-      : capacities(options);
+    const counts = +options.cellMm ? [p.count] : capacities(options);
     for (const count of counts) {
       const { side } = geometry({ ...options, count });
       candidates.push({
@@ -333,11 +330,10 @@ function update() {
     $("paperProfile").value = "manual";
   p.profile = $("paperProfile").value;
   const target = presets[p.profile];
-  if (custom) p.count = geometry(p.options).count;
-  else if (target) p.count = counts.filter((n) => n <= target).at(-1);
+  if (target) p.count = counts.filter((n) => n <= target).at(-1);
   else if (!counts.includes(p.count)) p.count = counts.at(-1);
   $("mmField").hidden = !custom;
-  $("density").hidden = $("countLabel").hidden = custom;
+
   const data = list(p);
   items = data.items;
   pages = data.pages;
@@ -356,10 +352,10 @@ function update() {
     b.classList.toggle("on", +b.textContent === p.count);
     b.setAttribute("aria-pressed", +b.textContent === p.count);
   });
-  const { side, nx, ny } = geometry({ ...p.options, count: p.count });
+  const { side } = geometry({ ...p.options, count: p.count });
   $("gridInfo").textContent = [
     p.options.land ? t("landscape") : t("portrait"),
-    nx + " × " + ny + " = " + p.count,
+    t("characters_per_page") + " " + p.count,
     side.toLocaleString(ui, { maximumFractionDigits: 2 }) + " mm",
     ...(side < 15 ? [t("smallCells")] : []),
   ].join(" · ");
@@ -471,7 +467,9 @@ async function pdf(group, selection, o = options()) {
 $("print").onclick = run(() => printSheets(options(), pages, progress));
 $("download").onclick = run(() => pdf(pages));
 $("one").onclick = run(() => pdf(pages, [page]));
-$("calibrate").onclick = run(() => pdf([[..."AaĄąig"].map((c) => [c, 0])]));
+$("calibrate").onclick = run(() =>
+  pdf([[..."AaĄąig"].slice(0, p.count).map((c) => [c, 0])]),
+);
 $("missing").onclick = run(() =>
   pdf(paginate([items.filter((c) => !p.ink[key(c)])], p.count)),
 );

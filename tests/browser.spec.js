@@ -144,45 +144,39 @@ function expectA4(bytes, land = false) {
     expect(((h - y) * 25.4) / 72).toBeCloseTo(land ? 210 : 297, 1);
   }
 }
-for (const [count, land] of [
-  [30, false],
-  [192, false],
-  [180, true],
-  [80, false],
-  [90, true],
-  [6, false],
-  [56, false],
-  [120, true],
+for (const [count, land, cols, rows] of [
+  [4, false, 2, 2],
+  [5, true, 3, 2],
+  [6, false, 2, 3],
+  [7, true, 4, 2],
+  [8, false, 3, 3],
+  [9, true, 5, 2],
+  [10, false, 3, 4],
+  [11, true, 4, 3],
+  [12, false, 3, 4],
+  [13, true, 5, 3],
+  [14, false, 3, 5],
+  [15, true, 5, 3],
+  [16, false, 4, 4],
 ]) {
   test("sheet A4 " + count, async ({ page }) => {
     await start(page);
     await page.locator("summary").nth(1).click();
     if (land) await page.check("#land");
-    if (count > 90) await page.selectOption("#variants", "3");
+    await expect(page.locator("#density button:visible")).toHaveCount(13);
     await page
       .locator("#density button")
       .filter({ hasText: new RegExp("^" + count + "$") })
       .click();
     await page.evaluate(
-      ({ count, land }) => {
+      ({ count, land, cols, rows }) => {
         const original = HTMLCanvasElement.prototype.toDataURL;
         HTMLCanvasElement.prototype.toDataURL = function (...args) {
           if (args[0] === "image/jpeg" && this.width > 800) {
             let [w, h] = [210, 297];
-            let [nx, ny] = {
-              6: [2, 3],
-              30: [5, 6],
-              56: [7, 8],
-              80: [8, 10],
-              90: [9, 10],
-              120: [10, 12],
-              180: [10, 18],
-              192: [12, 16],
-            }[count];
-            if (land) {
-              [w, h] = [h, w];
-              [nx, ny] = [ny, nx];
-            }
+            const nx = cols,
+              ny = rows;
+            if (land) [w, h] = [h, w];
             const a = Math.min((w - 26) / nx, (h - 57) / ny);
             const ctx = this.getContext("2d");
             ctx.fillStyle = "black";
@@ -198,11 +192,11 @@ for (const [count, land] of [
           return original.apply(this, args);
         };
       },
-      { count, land },
+      { count, land, cols, rows },
     );
     const pdf = await download(page, "#one");
     expectA4(pdf, land);
-    if (count === 80 || count === 90) {
+    if (count === 4 || count === 13) {
       await page.click("#project");
       await page.click("#reset");
     }
@@ -215,12 +209,8 @@ for (const [count, land] of [
     await page.click("#read");
     await expect(page.locator("#busy")).not.toBeVisible({ timeout: 22000 });
     expect(await page.locator("#alert").innerText()).toBe("");
-    await expect(page.locator("#report")).toContainText(
-      "Gotowe 1 / " + (count > 90 ? 240 : 80),
-    );
-    await expect(page.locator("#scanGrid button")).toHaveCount(
-      Math.min(count, count > 90 ? 240 : 80),
-    );
+    await expect(page.locator("#report")).toContainText("Gotowe 1 / 80");
+    await expect(page.locator("#scanGrid button")).toHaveCount(count);
     await expect(page.locator("#stats")).toContainText("A4");
     await expect(
       page.locator("#glyphs button").first().locator("canvas"),
@@ -282,7 +272,7 @@ test("keyboard and alternative views", async ({ page }) => {
 });
 test("rotated photograph and a diacritic", async ({ page }) => {
   await start(page);
-  await page.locator("#density button").filter({ hasText: /^30$/ }).click();
+  await page.locator("#density button").filter({ hasText: /^16$/ }).click();
   const jpg = await page.evaluate(() => {
     const original = document.querySelector("#paper canvas");
     const c = document.createElement("canvas");
@@ -299,10 +289,10 @@ test("rotated photograph and a diacritic", async ({ page }) => {
     // EN: Replace example writing with one dotted glyph.
     // PL: Zastąp przykładowe pismo pojedynczym znakiem z kropką.
     ctx.fillStyle = "white";
-    ctx.fillRect(12, 43, 186, 228);
+    ctx.fillRect(12, 56, 186, 185);
     ctx.fillStyle = "black";
-    ctx.fillRect(27, 71, 5, 7);
-    ctx.fillRect(28, 64, 3, 3);
+    ctx.fillRect(27, 82, 5, 7);
+    ctx.fillRect(28, 75, 3, 3);
     return c.toDataURL("image/jpeg", 0.92).split(",")[1];
   });
   await page.click('nav [data-step="1"]');
@@ -353,12 +343,12 @@ test("rotated photograph and a diacritic", async ({ page }) => {
 });
 test("fit and native A4 print", async ({ page }) => {
   await start(page);
-  await expect(page.locator("#stats")).toContainText("Strony 1");
+  await expect(page.locator("#stats")).toContainText("Strony 5");
 
-  await page.locator("#density button").filter({ hasText: /^30$/ }).click();
+  await page.locator("#density button").filter({ hasText: /^4$/ }).click();
   await page.click("#fit");
-  await expect(page.locator("#stats")).toContainText("Strony 1 · A4");
-  await expect(page.locator("#density .on")).toHaveText("80");
+  await expect(page.locator("#stats")).toContainText("Strony 5 · A4");
+  await expect(page.locator("#density .on")).toHaveText("16");
   await page.evaluate(
     () =>
       (window.print = () => {
@@ -369,7 +359,7 @@ test("fit and native A4 print", async ({ page }) => {
       }),
   );
   await page.click("#print");
-  await expect.poll(() => page.evaluate(() => window.layout?.pages)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.layout?.pages)).toBe(5);
   expect(await page.evaluate(() => window.layout.style)).toContain(
     "210mm 297mm",
   );
@@ -903,9 +893,12 @@ test("mark an undotted ż, filter for review, preserve it on a second import and
     buffer: pdf,
   });
   await page.click("#read");
-  await expect(page.locator("#scanGrid button")).toHaveCount(78, {
-    timeout: 15000,
+  await expect(page.locator("#scanPage option")).toHaveCount(5, {
+    timeout: 60000,
   });
+  await expect(page.locator("#scanGrid button")).toHaveCount(16);
+  await page.selectOption("#scanPage", "4");
+  await expect(page.locator("#scanGrid button")).toHaveCount(14);
   await expect(page.locator("#coverage")).toHaveJSProperty("value", 2);
 });
 
@@ -914,12 +907,12 @@ test("A4 print profiles persist and fit across orientations", async ({
 }) => {
   await start(page);
   for (const [profile, a4] of [
-    ["learn", 20],
-    ["calligraphy", 30],
-    ["large", 56],
-    ["standard", 80],
-    ["economy", 120],
-    ["maximum", 192],
+    ["learn", 4],
+    ["calligraphy", 6],
+    ["large", 8],
+    ["standard", 12],
+    ["economy", 14],
+    ["maximum", 16],
   ]) {
     await page.selectOption("#paperProfile", profile);
     await expect(page.locator("#density .on")).toHaveText(String(a4));
@@ -930,14 +923,14 @@ test("A4 print profiles persist and fit across orientations", async ({
 
   await page.locator("summary").nth(1).click();
   await page.check("#land");
-  await expect(page.locator("#density .on")).toHaveText("180");
+  await expect(page.locator("#density .on")).toHaveText("16");
   await page.selectOption("#paperProfile", "custom");
   await page.selectOption("#cellMm", "22");
-  await expect(page.locator("#stats")).toContainText("Strony 2");
+  await expect(page.locator("#stats")).toContainText("Strony 5");
   await page.click("#fit");
   await expect(page.locator("#land")).not.toBeChecked();
   await expect(page.locator("#cellMm")).toHaveValue("22");
-  await expect(page.locator("#stats")).toContainText("Strony 1");
+  await expect(page.locator("#stats")).toContainText("Strony 5");
 });
 
 test("custom A4 recovers physical dimensions and first and last handwritten cells from PDF", async ({
@@ -948,7 +941,7 @@ test("custom A4 recovers physical dimensions and first and last handwritten cell
   await page.selectOption("#paperProfile", "custom");
   await page.selectOption("#cellMm", "21.5");
   await page.selectOption("#margin", "12");
-  await expect(page.locator("#gridInfo")).toContainText("8 × 10 = 80");
+  await expect(page.locator("#gridInfo")).toContainText("21,5 mm");
   await expect
     .poll(async () => (await record(page))?.options.margin)
     .toBe("12");
@@ -963,8 +956,8 @@ test("custom A4 recovers physical dimensions and first and last handwritten cell
         ctx.resetTransform();
         ctx.fillStyle = "black";
         // Measured positions in tenths of a millimetre on the physical page.
-        ctx.fillRect(285, 630, 25, 48);
-        ctx.fillRect(1790, 2565, 25, 48);
+        ctx.fillRect(715, 1290, 25, 48);
+        ctx.fillRect(1360, 1935, 25, 48);
         ctx.restore();
       }
       return original.apply(this, args);
@@ -980,7 +973,7 @@ test("custom A4 recovers physical dimensions and first and last handwritten cell
     buffer: pdf,
   });
   await page.click("#read");
-  await expect(page.locator("#scanGrid button")).toHaveCount(80, {
+  await expect(page.locator("#scanGrid button")).toHaveCount(16, {
     timeout: 20000,
   });
   await expect(page.locator("#report")).toContainText("Gotowe 2 / 80");
@@ -988,7 +981,7 @@ test("custom A4 recovers physical dimensions and first and last handwritten cell
     page.locator("#glyphs button").first().locator("canvas"),
   ).toHaveCount(1);
   await expect(
-    page.locator("#glyphs button").nth(79).locator("canvas"),
+    page.locator("#glyphs button").nth(15).locator("canvas"),
   ).toHaveCount(1);
   await page.click('nav [data-step="0"]');
   await expect(page.locator("#margin")).toHaveValue("12");
@@ -1010,7 +1003,7 @@ test("custom geometry respects the requested size, margin and QR budget", () => 
     for (const land of [true, false]) {
       for (let margin = 7; margin <= 20; margin++)
         for (let cellMm = 10; cellMm <= 35; cellMm += 0.5) {
-          const o = { size, land, margin, cellMm };
+          const o = { size, land, margin, cellMm, count: 16 };
           const { count, cell, dx, dy, w, h, factor: f, anchors } = geometry(o);
           const [x, y, a] = cell(count - 1);
           const points = [
@@ -1026,8 +1019,7 @@ test("custom geometry respects the requested size, margin and QR budget", () => 
             w !== (land ? 297 : 210) ||
             h !== (land ? 210 : 297) ||
             Math.abs(a * f - cellMm) > 1e-6 ||
-            count < 6 ||
-            count > 192 ||
+            count !== 16 ||
             points.some(
               ([x, y]) =>
                 Math.min(
@@ -1056,6 +1048,7 @@ for (const [size, count] of [
     await expect(page.locator("#size")).toHaveCount(0);
     await page.click("#project");
     const project = JSON.parse(await download(page, "#backup"));
+    delete project.sheetVersion;
     project.options.size = size;
     project.count = count;
     if (size === "A5")
@@ -1068,7 +1061,8 @@ for (const [size, count] of [
     await expect(page.locator("#manage")).toBeHidden();
     await expect(page.locator("#stats")).toContainText("A4");
     if (size === "A5")
-      await expect(page.locator("#gridInfo")).toContainText("9 × 13 = 117");
+      await expect(page.locator("#gridInfo")).toContainText("17,5 mm");
+    await expect(page.locator("#stats")).toContainText("Strony 5");
     expectA4(await download(page, "#download"));
     await page.locator("summary").nth(1).click();
     await page.check("#land");
@@ -1076,4 +1070,36 @@ for (const [size, count] of [
     await page.click("#project");
     expect(JSON.parse(await download(page, "#backup")).options.size).toBe("A4");
   });
+}
+
+for (const [letters, counts] of [
+  ["ABCDEFGHIJKLMNOPQ", [13, 4]],
+  ["Ąę", [2]],
+]) {
+  test(
+    "short A4 sheets scan only labeled cells for " + letters,
+    async ({ page }) => {
+      await start(page);
+      for (let i = 0; i < 3; i++)
+        await page.locator("#types input").nth(i).uncheck();
+      await page.locator("summary").first().click();
+      await page.fill("#custom", letters);
+      const buffer = await download(page, "#download");
+      expectA4(buffer);
+      await page.click('nav [data-step="1"]');
+      await page.setInputFiles("#files", {
+        name: "short.pdf",
+        mimeType: "application/pdf",
+        buffer,
+      });
+      await page.click("#read");
+      await expect(page.locator("#alert")).toContainText("Nie wykryto", {
+        timeout: 20000,
+      });
+      for (const [index, count] of counts.entries()) {
+        if (index) await page.selectOption("#scanPage", String(index));
+        await expect(page.locator("#scanGrid button")).toHaveCount(count);
+      }
+    },
+  );
 }

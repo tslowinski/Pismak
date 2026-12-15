@@ -1,7 +1,8 @@
 import {
   layouts,
   sizes,
-  geometry,
+  MIN_CELLS,
+  MAX_CELLS,
   scanGeometry,
   validPaper,
 } from "../../app/templates/sheet";
@@ -51,7 +52,8 @@ export function fresh(preset) {
     languages: ["pl"],
     groups: categories.slice(0, 3),
     excluded: [],
-    count: 80,
+    sheetVersion: 6,
+    count: MAX_CELLS,
     ink: {},
     imported: [],
   };
@@ -64,7 +66,7 @@ export function fresh(preset) {
     p.options.normalize = false;
   }
   if (preset === "family") {
-    p.count = 20;
+    p.count = MAX_CELLS;
     p.options.variants = "3";
   }
   if (preset === "icons") {
@@ -98,14 +100,20 @@ export function validate(data) {
     if (typeof v === typeof raw && String(raw).length <= 800)
       p.options[k] = raw;
   }
-  if (
-    !validPaper(+p.options.margin, +p.options.cellMm) ||
-    (!+p.options.cellMm && !Object.hasOwn(layouts, p.count)) ||
-    scanGeometry({ ...p.options, size: data.options.size, count: p.count })
-      .count !== p.count
-  )
-    throw Error("badfile");
-  p.count = geometry({ ...p.options, count: p.count }).count;
+  if (!validPaper(+p.options.margin, +p.options.cellMm)) throw Error("badfile");
+  if (data.sheetVersion === 6) {
+    if (p.count < MIN_CELLS || p.count > MAX_CELLS) throw Error("badfile");
+  } else {
+    if (
+      data.sheetVersion !== undefined ||
+      (!+p.options.cellMm && !Object.hasOwn(layouts, p.count)) ||
+      scanGeometry({ ...p.options, size: data.options.size, count: p.count })
+        .count !== p.count
+    )
+      throw Error("badfile");
+    p.count = Math.min(MAX_CELLS, p.count);
+    delete p.profile;
+  }
   for (const [k, min, max] of [
     ["variants", 1, 5],
     ["line", 0.1, 0.4],
@@ -212,9 +220,23 @@ export function list(p) {
   };
 }
 export function paginate(parts, count) {
+  if (!Number.isInteger(count) || count < MIN_CELLS || count > MAX_CELLS)
+    throw Error("badfile");
   const pages = [];
-  for (const a of parts)
-    for (let i = 0; i < a.length; i += count) pages.push(a.slice(i, i + count));
+  for (const group of parts) {
+    const total = Math.ceil(group.length / count);
+    let offset = 0;
+    for (let i = 0; i < total; i++) {
+      const remaining = group.length - offset;
+      // Leave four entries per later page wherever possible. Never duplicate a glyph.
+      const take = Math.min(
+        count,
+        Math.max(MIN_CELLS, remaining - (total - i - 1) * MIN_CELLS),
+      );
+      pages.push(group.slice(offset, offset + take));
+      offset += take;
+    }
+  }
   return pages;
 }
 const db = new Promise((resolve, reject) => {
@@ -300,6 +322,7 @@ export function settings(p) {
 export function fromSheet(s) {
   const next = fresh();
   next.id = s.id;
+  if (!s.current) delete next.sheetVersion;
   next.options.size = s.size;
   next.options.land = s.land;
   next.options.margin = String(s.margin ?? 7);
