@@ -146,7 +146,7 @@
   "scanHelp": "Select a cell to compare and edit the extracted glyph. The preview shows the latest batch.",
   "threshold": "Ink sensitivity",
   "restore": "Restore extraction",
-  "printLimit": "Direct printing supports up to 20 pages. For a larger set, download the PDF.",
+  "printLimit": "Print up to 20 pages at once. Choose a smaller range or download the ZIP.",
   "sheets": "QR sheet",
   "continuous": "Free handwriting",
   "plainHelp": "Add photos or PDFs, up to 20 pages. Use straight, left-to-right lines. Recognition runs on this device. Joined writing usually needs corrections.",
@@ -222,5 +222,10 @@
   "marginLabel": "Min. margin (mm)",
   "sideLabel": "Cell size (mm)",
   "portrait": "Portrait",
-  "smallCells": "Small cells. Print a test sheet."
+  "smallCells": "Small cells. Print a test sheet.",
+  "pageRange": "Pages to print or download",
+  "rangeHint": "All or e.g. 1, 3–5",
+  "badRange": "Enter existing page numbers or ascending ranges separated by commas.",
+  "downloadZip": "Download ZIP",
+  "goToPage": "Go to page"
 }

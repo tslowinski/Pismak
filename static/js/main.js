@@ -62,6 +62,7 @@ let scans = [],
 let p = fresh(),
   items = [],
   pages = [],
+  sectionLengths = [],
   allChars = [],
   page = 0,
   files = [],
@@ -259,7 +260,10 @@ $("fit").onclick = () => {
         land,
         count,
         side,
-        length: list({ ...p, count }).pages.length,
+        length: sectionLengths.reduce(
+          (sum, n) => sum + Math.ceil(n / count),
+          0,
+        ),
       });
     }
   }
@@ -337,8 +341,23 @@ function update() {
   const data = list(p);
   items = data.items;
   pages = data.pages;
+  sectionLengths = data.lengths;
+  if ($("pid").textContent !== p.id || pages.length < 2) {
+    page = 0;
+    $("pageRange").value = "";
+  }
+  if ($("page").options.length !== pages.length)
+    $("page").replaceChildren(
+      ...pages.map(
+        (_, i) =>
+          new Option(t("page") + " " + (i + 1) + " / " + pages.length, i),
+      ),
+    );
+  $("page").disabled = pages.length < 2;
+  $("rangeField").hidden = pages.length < 2;
+  updateRange();
   allChars = data.all;
-  page = 0;
+  page = Math.min(page, Math.max(0, pages.length - 1));
   $("pid").textContent = p.id;
   $("selected").textContent =
     p.languages.map((k) => display.of(k)).join(", ") || t("choose");
@@ -384,16 +403,16 @@ function options() {
 function render() {
   $("prev").disabled = !page;
   $("next").disabled = page >= pages.length - 1;
-  $("print").disabled =
-    $("one").disabled =
-    $("download").disabled =
-      !items.length;
-  $("page").textContent =
-    t("page") + " " + (pages.length ? page + 1 : 0) + " / " + pages.length;
+  $("one").disabled = !items.length;
+  $("page").selectedIndex = pages.length ? page : -1;
   const c = draw(options(), pages[page] || [], page, pages.length, 5, true);
   $("paper").style.aspectRatio = c.width + "/" + c.height;
   $("paper").replaceChildren(c);
 }
+$("page").onchange = () => {
+  page = $("page").selectedIndex;
+  render();
+};
 $("prev").onclick = () => {
   page--;
   render();
@@ -445,7 +464,7 @@ async function pdf(group, selection, o = options()) {
     const bundles = {};
     for (let start = 0; start < selection.length; start += 20) {
       const subset = selection.slice(start, start + 20);
-      bundles["Pismak-" + (start + 1) + ".pdf"] = new Uint8Array(
+      bundles["Pismak-" + (subset[0] + 1) + ".pdf"] = new Uint8Array(
         await sheetPDF(o, group, subset, (n) =>
           progress(start + n, selection.length),
         ),
@@ -464,8 +483,39 @@ async function pdf(group, selection, o = options()) {
     "application/pdf",
   );
 }
-$("print").onclick = run(() => printSheets(options(), pages, progress));
-$("download").onclick = run(() => pdf(pages));
+function selectedPages() {
+  const value = $("pageRange").value.trim();
+  if (!value) return pages.map((_, i) => i);
+  const selected = new Set();
+  for (const part of value.split(",")) {
+    const match = /^(\d+)(?:\s*[-–]\s*(\d+))?$/.exec(part.trim());
+    if (!match) throw Error("badRange");
+    const start = Number(match[1]),
+      end = Number(match[2] ?? match[1]);
+    if (start < 1 || end < start || end > pages.length) throw Error("badRange");
+    for (let n = start; n <= end; n++) selected.add(n - 1);
+  }
+  return [...selected].sort((a, b) => a - b);
+}
+function updateRange() {
+  let count;
+  try {
+    count = selectedPages().length;
+  } catch {
+    count = null;
+  }
+  $("rangeError").hidden = count !== null;
+  $("pageRange").setAttribute("aria-invalid", String(count === null));
+  $("print").disabled = $("download").disabled = !count;
+  $("downloadLabel").textContent = t(
+    count > 20 ? "downloadZip" : "download_pdf_template",
+  );
+}
+$("pageRange").oninput = updateRange;
+$("print").onclick = run(() =>
+  printSheets(options(), pages, progress, selectedPages()),
+);
+$("download").onclick = run(() => pdf(pages, selectedPages()));
 $("one").onclick = run(() => pdf(pages, [page]));
 $("calibrate").onclick = run(() =>
   pdf([[..."AaĄąig"].slice(0, p.count).map((c) => [c, 0])]),

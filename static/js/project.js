@@ -213,10 +213,12 @@ export function list(p) {
       .map((k) => JSON.parse(k)),
   );
   const items = parts.flat();
+  const sections = p.options.separate ? parts : [items];
   return {
     all,
     items,
-    pages: paginate(p.options.separate ? parts : [items], p.count),
+    lengths: sections.map((section) => section.length),
+    pages: paginate(sections, p.count),
   };
 }
 export function paginate(parts, count) {

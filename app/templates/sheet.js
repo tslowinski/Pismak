@@ -389,9 +389,14 @@ export function specimen(text, face, sz) {
   return doc.output("arraybuffer");
 }
 
-export async function printSheets(o, pages, progress) {
-  if (!pages.length) throw Error("empty");
-  if (pages.length > 20) throw Error("printLimit");
+export async function printSheets(
+  o,
+  pages,
+  progress,
+  selection = pages.map((_, i) => i),
+) {
+  if (!selection.length) throw Error("empty");
+  if (selection.length > 20) throw Error("printLimit");
   const { w, h } = geometry(o);
   const host = document.createElement("div");
   host.id = "printSheets";
@@ -409,11 +414,11 @@ export async function printSheets(o, pages, progress) {
   try {
     document.head.append(style);
     document.body.append(host);
-    for (let i = 0; i < pages.length; i++) {
+    for (const [position, i] of selection.entries()) {
       host.append(
         draw(o, pages[i], i, pages.length, Math.min(10, 3000 / Math.max(w, h))),
       );
-      await progress(i + 1, pages.length);
+      await progress(position + 1, selection.length);
     }
     document.getElementById("busy").close();
     window.print();

@@ -143,5 +143,6 @@ Pismak/
 │   └── manifest.webmanifest
 └── tests/                         # Browser and font tests / testy przeglądarki i fontów
     ├── browser.spec.js
+    ├── legacy-30.pdf
     └── test_fonts.py
 ```

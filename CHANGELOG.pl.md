@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.14.3 · 2026-12-15
+
+- Wybierz strony do druku lub pobrania i przejdź bezpośrednio do wybranej strony w podglądzie. Numery stron w kodach QR pozostają bez zmian.
+- Dopasowanie do papieru wykorzystuje gotowe liczby znaków w grupach.
+- Polski szablon A4 zawiera teraz 5 stron po 16 pól. Testy nadal sprawdzają odczyt starszego układu po 30 pól.
+
 ## 0.14.2 · 2026-12-15
 
 - Wszystkie arkusze A4 obsługują od 4 do 16 pól na stronie. Domyślnie 80 znaków zajmuje 5 stron.

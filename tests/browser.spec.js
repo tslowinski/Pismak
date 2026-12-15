@@ -109,7 +109,7 @@ test("offline export, project round trip, editing and undo", async ({
 test("reject blank sheets and invalid files", async ({ page }) => {
   await start(page);
   await page.click('nav [data-step="1"]');
-  await page.setInputFiles("#files", "Pismak-PL.pdf");
+  await page.setInputFiles("#files", "tests/legacy-30.pdf");
   await page.click("#read");
   await expect(page.locator("#alert")).toContainText("Nie wykryto", {
     timeout: 15000,
@@ -762,6 +762,13 @@ test("21 sheet pages split into independently readable PDF batches", async ({
   );
   await page.locator("#density button").filter({ hasText: /^6$/ }).click();
   await expect(page.locator("#stats")).toContainText("21 ·");
+  await expect(page.locator("#downloadLabel")).toContainText("ZIP");
+  await page.fill("#pageRange", "21");
+  await expect(page.locator("#downloadLabel")).toContainText("PDF");
+  await page.locator("#density button").filter({ hasText: /^16$/ }).click();
+  await expect(page.locator("#rangeError")).toBeVisible();
+  await page.locator("#density button").filter({ hasText: /^6$/ }).click();
+  await page.fill("#pageRange", "");
   const archive = unzipSync(await download(page, "#download"));
   expect(Object.keys(archive)).toEqual(["Pismak-1.pdf", "Pismak-21.pdf"]);
   for (const [name, bytes] of Object.entries(archive)) {
@@ -1103,3 +1110,63 @@ for (const [letters, counts] of [
     },
   );
 }
+
+test("selected pages retain QR numbering and print without duplicates", async ({
+  page,
+}) => {
+  await start(page);
+  await page.selectOption("#page", "4");
+  await expect(page.locator("#next")).toBeDisabled();
+  await page.click("#prev");
+  await expect(page.locator("#page")).toHaveValue("3");
+  for (const invalid of ["0", "6", "4-2", "2,,3", "1-999999999"]) {
+    await page.fill("#pageRange", invalid);
+    await expect(page.locator("#rangeError")).toBeVisible();
+    await expect(page.locator("#download")).toBeDisabled();
+    await expect(page.locator("#print")).toBeDisabled();
+  }
+  await page.fill("#pageRange", "5, 2–3, 3");
+  await page.evaluate(
+    () =>
+      (window.print = () => {
+        window.printed = document.querySelectorAll(
+          "#printSheets canvas",
+        ).length;
+      }),
+  );
+  await page.click("#print");
+  await expect
+    .poll(() => page.evaluate(() => window.printed), { timeout: 15000 })
+    .toBe(3);
+  const buffer = await download(page, "#download");
+  expectA4(buffer);
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "subset.pdf",
+    mimeType: "application/pdf",
+    buffer,
+  });
+  await page.click("#read");
+  await expect(page.locator("#scanPage option")).toHaveText(
+    ["Strona 2 / 5", "Strona 3 / 5", "Strona 5 / 5"],
+    { timeout: 20000 },
+  );
+  await expect(page.locator("#scanGrid button")).toHaveCount(16);
+});
+
+test("published Polish A4 sample reads as five pages of sixteen", async ({
+  page,
+}) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", "Pismak-PL.pdf");
+  await page.click("#read");
+  await expect(page.locator("#alert")).toContainText("Nie wykryto", {
+    timeout: 30000,
+  });
+  await expect(page.locator("#scanPage option")).toHaveCount(5);
+  for (let i = 0; i < 5; i++) {
+    await page.selectOption("#scanPage", String(i));
+    await expect(page.locator("#scanGrid button")).toHaveCount(16);
+  }
+});

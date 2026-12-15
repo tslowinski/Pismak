@@ -13,7 +13,7 @@
 1. Combine character sets from 32 languages, select individual characters, add custom Unicode text or include symbols and ligatures. Shared letters appear once. You can request up to five forms of each character.
 2. Choose 4 to 16 cells per A4 page (210 × 297 mm), portrait or landscape. The default 80 characters take 5 pages at 16 cells, 10 pages at 8 cells or 20 pages at 4 cells. Use **Print** (up to 20 pages) or download a PDF. Longer sets come in a ZIP containing PDFs of up to 20 pages each. Print on A4 at 100%.
 3. Write below each label in dark ink. Rest letters on the lowest guide, leaving room below for descenders. Keep borders clear. Photograph one flat sheet at a time in even light. Include all four corner markers and the QR code. You can reprint an individual page.
-4. Add JPEG, PNG or PDF files in any order. Each batch supports 20 pages, 48 MB and 32 megapixels per image. The QR identifies the page and its cells. For long custom selections, keep your project to recover the full selection across devices. The [original Polish sample](Pismak-PL.pdf) also works.
+4. Add JPEG, PNG or PDF files in any order. Each batch supports 20 pages, 48 MB and 32 megapixels per image. The QR identifies the page and its cells. For long custom selections, keep your project to recover the full selection across devices. The [five-page Polish A4 sample with 80 characters](Pismak-PL.pdf) also works.
 5. Choose a page from the latest scan batch and click a cell. Compare the scan with the result, adjust sensitivity before retouching, fix the strokes and save the glyph. Changing sensitivity again rebuilds the glyph from the scan. Crops stay in tab memory. The project keeps the saved outlines. Inspect flagged or missing cells and reprint just the missing ones. Edit a glyph with a pointer, stylus or Shift and arrow keys. Use Space to draw a dot. To work from family papers, import your own cropped image of one character in the editor with permission from the author.
 6. Set spacing, baseline alignment, slant, weight and font metadata. Preview your writing before downloading TTF, OTF, WOFF or WOFF2. Export a PDF specimen, SVG outlines or a ZIP with all font formats and SVG outlines. This ZIP omits the editable project and excluded glyphs.
 7. Repeated sheet scans fill gaps by default. Compare samples to replace a glyph or add a variant. Blank cells preserve saved outlines.
@@ -23,6 +23,8 @@
 ## Sheet layout
 
 Choose a preset or any integer from 4 to 16 (default 16). If fewer than four characters would remain on the last page, Pismak moves characters from earlier pages where possible. Leave unlabeled cells blank. The scanner skips them. **Custom cell size** supports 10–35 mm in 0.5 mm steps independently of the cell count. Older scans retain their original layout during recognition. After import, Pismak recalculates the print layout for A4.
+
+In **Pages to print or download**, enter e.g. `1, 3–5` to select pages 1, 3, 4 and 5. Leave it empty for the entire set. Pismak skips duplicates and preserves the original order and page numbers in QR codes. Use the selector below the preview to jump to any page and download it separately. Check the range again if the page count changes.
 
 **Fit to paper** compares portrait and landscape. It keeps an explicit cell size and can change preset counts. The margin of 7–20 mm sets a minimum clearance. Some edges have more space to preserve marker proportions.
 
@@ -45,7 +47,7 @@ In the editor, expand the missing characters list. For a letter with three varia
 
 ## Run locally
 
-Version 0.14.2 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.14.3 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv

@@ -146,7 +146,7 @@
   "scanHelp": "Wybierz pole, aby porównać skan z wyciętym znakiem i poprawić go. Podgląd obejmuje ostatnio wczytaną partię.",
   "threshold": "Czułość odczytu",
   "restore": "Przywróć odczyt",
-  "printLimit": "Bezpośredni wydruk obejmuje do 20 stron. Dla większego zestawu pobierz PDF.",
+  "printLimit": "Drukuj do 20 stron naraz. Wybierz krótszy zakres albo pobierz ZIP.",
   "sheets": "Arkusz z QR",
   "continuous": "Tekst ciągły",
   "plainHelp": "Wczytaj zdjęcia lub PDF, do 20 stron. Ułóż kartki prosto, z wierszami od lewej do prawej. Odczyt działa na tym urządzeniu. Pismo łączone zwykle wymaga korekty.",
@@ -222,5 +222,10 @@
   "marginLabel": "Min. margines (mm)",
   "sideLabel": "Bok pola (mm)",
   "portrait": "Pionowo",
-  "smallCells": "Małe pola. Zrób próbny wydruk."
+  "smallCells": "Małe pola. Zrób próbny wydruk.",
+  "pageRange": "Strony do wydruku lub pobrania",
+  "rangeHint": "Wszystkie lub np. 1, 3–5",
+  "badRange": "Wpisz numery istniejących stron lub rosnące zakresy oddzielone przecinkami.",
+  "downloadZip": "Pobierz ZIP",
+  "goToPage": "Przejdź do strony"
 }

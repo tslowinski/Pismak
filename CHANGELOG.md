@@ -2,6 +2,12 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.14.3 · 2026-12-15
+
+- Choose pages for print or download and jump directly to a preview page. QR codes retain the original page numbers.
+- Fit to paper reuses character counts for each group.
+- The Polish A4 sample now contains 5 pages of 16 cells each. Tests still cover reading the older 30-cell layout.
+
 ## 0.14.2 · 2026-12-15
 
 - All A4 sheets support 4 to 16 cells per page. The default 80 characters take 5 pages.

@@ -161,9 +161,13 @@
           <span data-icon="file"></span><span id="stats"></span>
         </div>
         <small id="sheetNote" hidden>{{sheetNote}}</small>
+        <label id="rangeField" hidden>{{pageRange}}
+          <input type="text" id="pageRange" autocomplete="off" maxlength="512" placeholder="{{rangeHint}}" aria-describedby="rangeError">
+          <small id="rangeError" role="alert" hidden>{{badRange}}</small>
+        </label>
         <div class="printActions">
           <button class="primary" id="download">
-            <span data-icon="download"></span>{{download_pdf_template}}
+            <span data-icon="download"></span><span id="downloadLabel">{{download_pdf_template}}</span>
           </button>
           <button id="print">{{print}}</button>
         </div>
@@ -405,7 +409,7 @@
       <div class="pager">
         <button id="prev" aria-label="{{previous_page}}">
           <span data-icon="left"></span></button
-        ><span id="page"></span
+        ><select id="page" aria-label="{{goToPage}}"></select
         ><button id="next" aria-label="{{next_page}}">
           <span data-icon="next"></span>
         </button>

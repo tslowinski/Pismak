@@ -357,9 +357,17 @@ aside {
 .top > span {
   gap: 9px;
 }
+#rangeField {
+  display: block;
+  margin-bottom: 12px;
+}
+#page {
+  min-width: 0;
+  max-width: 60%;
+}
 .pager {
   justify-content: center;
-  gap: 22px;
+  gap: 10px;
 }
 .pager button,
 #zoom {
@@ -914,6 +922,9 @@ nav button {
     #help
   ) {
   background: #191b2e;
+}
+[data-theme="dark"] #page {
+  color: #eff1ff;
 }
 [data-theme="dark"] :is(aside, #one) {
   --ink: #15172c;
