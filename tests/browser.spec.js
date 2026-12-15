@@ -289,10 +289,10 @@ test("rotated photograph and a diacritic", async ({ page }) => {
     // EN: Replace example writing with one dotted glyph.
     // PL: Zastąp przykładowe pismo pojedynczym znakiem z kropką.
     ctx.fillStyle = "white";
-    ctx.fillRect(12, 56, 186, 185);
+    ctx.fillRect(12, 69, 186, 186);
     ctx.fillStyle = "black";
-    ctx.fillRect(27, 82, 5, 7);
-    ctx.fillRect(28, 75, 3, 3);
+    ctx.fillRect(33, 95, 5, 10);
+    ctx.fillRect(34, 88, 3, 3);
     return c.toDataURL("image/jpeg", 0.92).split(",")[1];
   });
   await page.click('nav [data-step="1"]');
