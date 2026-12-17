@@ -33,7 +33,7 @@
   "upload_or_draw_instead": "Mam szablon lub chcę rysować",
   "your": "Twój",
   "writing": "pismo",
-  "add_photos_or_a_pdf_include_all_four_corner_markers_and_the_qr_code_files_stay_on_this_device": "Dodaj zdjęcia lub PDF. Pokaż cztery narożne znaczniki i kod QR. Pliki pozostają na tym urządzeniu.",
+  "add_photos_or_a_pdf_include_all_four_corner_markers_and_the_qr_code_files_stay_on_this_device": "Dodaj jeden PDF lub zdjęcia całych stron z czterema znacznikami i kodem QR. Pismak odczyta kratki i pismo ciągłe na urządzeniu.",
   "choose_files_or_drop_them_here": "Wybierz pliki lub upuść je tutaj",
   "pages": "stron",
   "take_a_photo": "Zrób zdjęcie",
@@ -236,5 +236,12 @@
   "drops": "Krople",
   "appendCopy": "Dodaj na końcu tekst do przepisania ciągiem",
   "copyTitle": "Pismo ciągłe",
-  "onlyCopy": "To strona ćwiczeniowa. Aby odczytać pismo, wybierz tryb pisma ciągłego i dodaj zdjęcie samych zapisanych wierszy."
+  "onlyCopy": "To strona ćwiczeniowa. Nie wykryto pisma na liniach. Użyj ciemniejszego pisaka i zeskanuj całą kartkę.",
+  "modelHint": "Tekst pochodzi ze wzoru. Porównaj go z pismem, popraw różnice i sprawdź podział liter. Puste linie są pomijane.",
+  "gridsOnly": "Wczytaj tylko kratki",
+  "fromModel": "Tekst ze wzoru do sprawdzenia",
+  "unknownExercise": "Brakuje wzoru starego arkusza. Aby odczytać pismo, otwórz oryginalny projekt. Pominąć strony?",
+  "shortModel": "Pismo jest krótsze od wzoru. Wpisz odręczny fragment, aby go uwzględnić. Wzór na arkuszu —",
+  "confirmModel": "Potwierdź tekst",
+  "modelChecked": "Tekst potwierdzony"
 }

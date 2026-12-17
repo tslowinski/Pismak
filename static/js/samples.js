@@ -9,10 +9,24 @@ import {
 import { canvas } from "../../app/templates/sheet";
 import { valid } from "./project";
 
-export function reviewWriting(lines, $, t, commit) {
+export function reviewWriting(
+  lines,
+  $,
+  t,
+  commit,
+  hasGrids = false,
+  preferred = null,
+) {
+  const exercise = lines.some((l) => l.model !== undefined);
+  $("modelHint").hidden = !exercise;
+  $("gridsOnly").hidden = !hasGrids;
+  $("gridsOnly").onclick = async () => {
+    if (await commit([])) dialog.close();
+  };
   const dialog = $("samples"),
     choices = new Map(),
-    skip = new Set();
+    skip = new Set(),
+    encountered = new Set();
   let groups, timer, selected;
   const pages = [...new Set(lines.map((l) => l.page))];
   const excluded = new WeakMap(),
@@ -26,7 +40,7 @@ export function reviewWriting(lines, $, t, commit) {
   $("sampleVariants").value = "1";
   $("sampleVariants").onchange = render;
   for (const l of lines) {
-    l.value = l.words.map((a) => a.text).join(" ");
+    l.value = l.short ? "" : (l.model ?? l.words.map((a) => a.text).join(" "));
     Object.assign(l, segment(l, l.value));
     refineCuts(l);
   }
@@ -38,11 +52,18 @@ export function reviewWriting(lines, $, t, commit) {
       pageCounts = new Map();
     for (const l of lines) {
       pageCounts.set(l.page, (pageCounts.get(l.page) || 0) + 1);
-      lineNumbers.set(l, pageCounts.get(l.page));
+      lineNumbers.set(
+        l,
+        l.rule === undefined ? pageCounts.get(l.page) : l.rule + 1,
+      );
     }
     for (const l of lines)
       l.chars.forEach((c, i) => {
         if (!valid(c)) return;
+        if (preferred?.size && !encountered.has(c)) {
+          encountered.add(c);
+          if (!preferred.has(c)) skip.add(c);
+        }
         if (!groups.has(c)) groups.set(c, []);
         groups.get(c).push({ l, i });
       });
@@ -164,7 +185,7 @@ export function reviewWriting(lines, $, t, commit) {
     count();
   }
   $("ocrWarning").hidden =
-    $("ocr").value === "off" || lines.some((l) => l.words.length);
+    exercise || $("ocr").value === "off" || lines.some((l) => l.words.length);
   const list = $("lines");
   function showPage() {
     list.replaceChildren();
@@ -180,7 +201,7 @@ export function reviewWriting(lines, $, t, commit) {
       input.maxLength = 180;
       input.autocomplete = "off";
       input.spellcheck = false;
-      input.placeholder = t("lineText") + " " + (index + 1);
+      input.placeholder = t("lineText") + " " + ((l.rule ?? index) + 1);
       input.setAttribute("aria-label", input.placeholder);
       input.value = l.value;
       const tools = document.createElement("div");
@@ -188,14 +209,26 @@ export function reviewWriting(lines, $, t, commit) {
       const badge = document.createElement("small");
       function confidence() {
         badge.textContent =
-          l.value.length > 180
-            ? t("tooLong")
-            : l.corrected || !l.words.length
-              ? ""
-              : t("confidence") +
-                " " +
-                Math.round(Math.min(...l.words.map((a) => a.confidence))) +
-                "%";
+          l.rule !== undefined && !l.corrected
+            ? t("rowNumber") +
+              " " +
+              (l.rule + 1) +
+              " · " +
+              t(
+                l.confirmed
+                  ? "modelChecked"
+                  : l.model
+                    ? "fromModel"
+                    : "lineText",
+              )
+            : l.value.length > 180
+              ? t("tooLong")
+              : l.corrected || !l.words.length
+                ? ""
+                : t("confidence") +
+                  " " +
+                  Math.round(Math.min(...l.words.map((a) => a.confidence))) +
+                  "%";
       }
       confidence();
       const cut = document.createElement("select");
@@ -226,6 +259,7 @@ export function reviewWriting(lines, $, t, commit) {
           row.value = split
             ? (i ? l.value.slice(pos) : l.value.slice(0, pos)).trim()
             : text;
+          row.sheet = l.sheet;
           row.corrected = true;
           Object.assign(row, segment(row, row.value));
           refineCuts(row);
@@ -238,6 +272,27 @@ export function reviewWriting(lines, $, t, commit) {
       split.textContent = t("split");
       split.onclick = () => change(true);
       tools.append(badge);
+      if (l.model && !l.short) {
+        const verified = document.createElement("button");
+        verified.textContent = t("confirmModel");
+        verified.setAttribute("aria-pressed", !!l.confirmed);
+        verified.hidden = !!l.corrected;
+        verified.onclick = () => {
+          l.confirmed = !l.confirmed;
+          verified.setAttribute("aria-pressed", l.confirmed);
+          confidence();
+          render();
+        };
+        input.addEventListener("input", () => {
+          verified.hidden = true;
+        });
+        tools.append(verified);
+      }
+      if (l.short) {
+        const hint = document.createElement("p");
+        hint.textContent = t("shortModel") + " " + l.model;
+        wrap.append(hint);
+      }
       if (l.alternatives?.length) {
         const alternate = document.createElement("button");
         alternate.textContent = t("otherRead");
@@ -276,7 +331,7 @@ export function reviewWriting(lines, $, t, commit) {
         tools.append(alternate);
       }
       tools.append(cut, split);
-      if (index < current.length - 1) {
+      if (index < current.length - 1 && current[index + 1].sheet === l.sheet) {
         const merge = document.createElement("button");
         merge.textContent = t("joinRows");
         merge.onclick = () => change(false);
@@ -429,7 +484,7 @@ export function reviewWriting(lines, $, t, commit) {
         for (const [v, index] of selected.get(char).entries()) {
           const { l, i } = items[index];
           const g = sample(l, i);
-          if (g) glyphs.push({ ...g, v });
+          if (g) glyphs.push({ ...g, v, sheet: l.sheet });
           else invalid.push(char);
         }
       }
@@ -447,7 +502,11 @@ export function reviewWriting(lines, $, t, commit) {
         null;
     $("transcript").value = "";
     $("bulk").open = false;
-    $("pasteText").onclick = $("acceptSamples").onclick = dialog.onclose = null;
+    $("gridsOnly").onclick =
+      $("pasteText").onclick =
+      $("acceptSamples").onclick =
+      dialog.onclose =
+        null;
     list.replaceChildren();
     $("sampleGrid").replaceChildren();
   };

@@ -137,7 +137,8 @@ function visibleCells(items) {
 }
 function sheetCode(o, items, index, total) {
   // A PS6 page with no glyphs is a copy exercise, never a grid to segment.
-  if (items.lines) items = [];
+  const model = items.lines;
+  if (model) items = [];
   const chars = items.map(([char]) => char).join("");
   const variants = items
     .map(([, v]) => v)
@@ -162,6 +163,8 @@ function sheetCode(o, items, index, total) {
   ];
   // PS6 stores the chosen page capacity independently of the cell dimensions.
   meta.push(+o.margin, +o.cellMm);
+  // Keep QR modules large on photographs. Embed rows only when the selection does not fit.
+  if (model && !o.settings) meta.push(model);
   const payload = [
     {
       mode: "byte",
@@ -320,6 +323,13 @@ export function copyPages(items, language, options) {
     pages.push({ lines: lines.slice(i, i + rows) });
   return pages;
 }
+export function copyLayout(count, h) {
+  const top = 67 + (count - 1) * 7;
+  const start = top + 10,
+    end = h - 21;
+  const n = Math.max(count, Math.floor((end - start) / 16));
+  return { top, start, end, n, pitch: (end - start) / n };
+}
 function drawCopy(ctx, o, lines, w, h) {
   const pl = o.ui === "pl";
   ctx.fillStyle = "#263451";
@@ -327,17 +337,14 @@ function drawCopy(ctx, o, lines, w, h) {
   ctx.fillText(pl ? "Pismo ciągłe" : "Continuous writing", 15, 49);
   ctx.font = "4.6px Sheet";
   lines.forEach((line, i) => ctx.fillText(line, 15, 59 + i * 7, w - 30));
-  const top = 67 + (lines.length - 1) * 7;
+  const { top, start, n, pitch } = copyLayout(lines.length, h);
   ctx.fillStyle = "#eff2f8";
   ctx.fillRect(15, top, w - 30, 10);
   ctx.fillStyle = "#364460";
   ctx.font = "800 3.4px Manrope";
   ctx.fillText(pl ? "Twoje pismo" : "Your handwriting", 19, top + 6.3);
-  const start = top + 10,
-    end = h - 21;
-  const n = Math.max(lines.length, Math.floor((end - start) / 16));
   for (let i = 1; i <= n; i++) {
-    const y = start + (i * (end - start)) / n;
+    const y = start + i * pitch;
     ctx.strokeStyle = o.eco ? "#ddd" : "#acb7c9";
     ctx.lineWidth = 0.18;
     ctx.beginPath();
@@ -385,8 +392,8 @@ export function draw(o, items, index, total, scale = 7, pdf = false) {
   ctx.fillText(
     items.lines
       ? o.ui === "pl"
-        ? "Przepisz tekst poniżej. Do analizy sfotografuj tylko własne pismo."
-        : "Copy the text below. Photograph only your handwriting for analysis."
+        ? "Przepisuj wiersz po wierszu. Zeskanuj całą stronę razem z kratkami."
+        : "Copy one line per rule. Scan this entire page along with the grids."
       : o.ui === "pl"
         ? "Pisz ciemnym pisakiem na dolnej linii."
         : "Write in dark ink on the lower line.",

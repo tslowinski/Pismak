@@ -1,4 +1,4 @@
-import { inspect } from "../../app/processing/writing";
+import { inspect, inspectExercise } from "../../app/processing/writing";
 import { reviewWriting } from "./samples";
 import example from "../../examples/demo.json";
 import { zipSync } from "fflate";
@@ -703,26 +703,89 @@ $("read").onclick = run(async () => {
     $("busy").close();
     return $("read").onclick();
   }
-  batch = batch.filter((s) => !s.copyPage);
-  if (!batch.length) return notify("onlyCopy");
-  const blank = !batch.some((s) => s.glyphs.some((g) => g.paths.length));
+  const grids = batch.filter((s) => !s.copyPage);
+  const exercises = batch
+    .filter((s) => s.copyPage)
+    .sort((a, b) => a.index - b.index);
   if (
     batch.some((s) => s.id !== p.id) &&
     Object.keys(p.ink).length &&
     !confirm(t("merge"))
   )
     return;
-  const first = batch[0];
+  const first = grids[0] ?? exercises[0];
   const target =
     !Object.keys(p.ink).length && first.id !== p.id && first.id !== "legacy"
       ? fromSheet(first)
       : p;
-  const changes = await planSheets(batch, target);
-  if (!changes) return;
-  snapshot();
-  p = target;
-  importScans(batch, changes);
-  if (blank) notify("blank");
+  const lines = [],
+    unknown = [];
+  for (const sheet of exercises) {
+    let model = sheet.model;
+    if (!model) {
+      // Rebuild standard exercise rows from the selection, including v0.14.5 sheets.
+      const source = sheet.settings
+        ? fromSheet(sheet)
+        : sheet.id === p.id
+          ? p
+          : null;
+      if (source) {
+        const copies = copyPages(list(source).items, source.languages[0], {
+          appendCopy: true,
+          land: sheet.land,
+        });
+        model = copies[sheet.index - sheet.total + copies.length]?.lines;
+      }
+    }
+    if (model) {
+      for (const row of inspectExercise(sheet.writingArea, model)) {
+        row.page = sheet.index;
+        row.sheet = sheet;
+        lines.push(row);
+      }
+    } else unknown.push(sheet.index + 1);
+    delete sheet.writingArea;
+  }
+  if (
+    unknown.length &&
+    !confirm(t("unknownExercise") + " " + unknown.join(", "))
+  )
+    return;
+  async function commit(glyphs) {
+    const combined = [...grids];
+    for (const sheet of exercises) {
+      const samples = glyphs.filter((g) => g.sheet === sheet);
+      if (samples.length)
+        combined.push({
+          id: sheet.id,
+          index: sheet.index,
+          total: sheet.total,
+          writing: true,
+          glyphs: samples,
+        });
+    }
+    if (!combined.length) {
+      notify("onlyCopy");
+      return false;
+    }
+    const changes = await planSheets(combined, target);
+    if (!changes) return false;
+    snapshot();
+    p = target;
+    importScans(combined, changes);
+    if (!combined.some((s) => s.glyphs.some((g) => g.paths.length)))
+      notify("blank");
+    return true;
+  }
+  if (lines.length) {
+    $("emptyPages").textContent = "";
+    $("busy").close();
+    const preferred =
+      first.settings || first.id === p.id
+        ? new Set(list(target).items.map(([char]) => char))
+        : null;
+    reviewWriting(lines, $, t, commit, grids.length > 0, preferred);
+  } else await commit([]);
 });
 
 // Stage every choice before committing so cancelling leaves the project intact.

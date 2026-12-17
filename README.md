@@ -24,7 +24,11 @@
 
 Choose a preset or any integer from 4 to 16 (default 16). If fewer than four characters would remain on the last page, Pismak moves characters from earlier pages where possible. Leave unlabeled cells blank. The scanner skips them. **Custom cell size** supports 10–35 mm in 0.5 mm steps independently of the cell count. Older scans retain their original layout during recognition. After import, Pismak recalculates the print layout for A4.
 
-The last exercise contains a passage in the first selected language, runs of all selected letters and space for handwriting. Large alphabets may span more pages. Turn off **Append a continuous handwriting exercise** for grids only. The grid scanner skips these pages. For continuous handwriting analysis, photograph the handwritten rows separately without the printed model.
+The last exercise contains a passage in the first selected language, runs of all selected letters and space for handwriting. Large alphabets may span more pages. Turn off **Append a continuous handwriting exercise** for grids only.
+
+Copy one printed line onto each rule. In sheet mode, add one PDF containing grids and the exercise or full-page photos. Include the QR code and all four corner markers. The QR code stores the selection or, for large sets, the printed lines. Older 0.14.5 sheets may require the original project.
+
+Pismak matches the printed model to the positions of handwritten lines. Compare each suggestion with the scan and select **Confirm text** or correct the text. Check the letter boundaries. You may need to transcribe very short fragments. Clear a field to omit the row. **Import grids only** skips the whole exercise. If a letter occurs in both sources, compare the samples, replace the glyph or keep a variant. If the selection is known, extra characters from the passage are unchecked by default. Select them in the sample table to include them. Closing the review before approval leaves the project unchanged.
 
 New projects start with a grid, dots and faint letter shadows. Under **Print settings**, turn the grid or letter shadows on or off independently. Use **Guide marks** to select dots, droplets or no marks. Trace the pale letters in dark ink. Scan a test sheet first to check whether your printer darkens the background.
 
@@ -51,7 +55,7 @@ In the editor, expand the missing characters list. For a letter with three varia
 
 ## Run locally
 
-Version 0.14.5 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.15.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv

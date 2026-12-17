@@ -2,6 +2,12 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.15.0 · 2026-12-17
+
+- Import a single PDF or photos containing both grids and continuous writing. Pismak straightens pages and separates handwritten lines from the printed model.
+- Check the suggested text for each rule. Adjust boundaries, compare samples and keep variants before committing.
+- The exercise QR stores the selection or printed lines. Older 0.14.5 sheets may need the original project. Tests include simulated scans and photos.
+
 ## 0.14.5 · 2026-12-15
 
 - The Polish sample includes five grids and a sixth A4 page with a passage covering the alphabet, lowercase and uppercase sequences and ruled space for handwriting.

@@ -1256,3 +1256,167 @@ test("continuous exercise covers selected letters and is never read as cells", a
   });
   await expect(page.locator("#scanGrid button")).toHaveCount(0);
 });
+
+test("mixed PDF keeps grids and maps handwriting to its original ruled lines", async ({
+  page,
+}) => {
+  await start(page);
+  await page.fill("#pageRange", "1,6");
+  await page.evaluate(() => {
+    let index = 0;
+    const encode = HTMLCanvasElement.prototype.toDataURL;
+    HTMLCanvasElement.prototype.toDataURL = function (...args) {
+      if (args[0] === "image/jpeg" && this.width > 800) {
+        const ctx = this.getContext("2d");
+        ctx.save();
+        ctx.fillStyle = "black";
+        ctx.textAlign = "left";
+        if (index++ === 0) {
+          ctx.font = "20px Caveat";
+          ctx.fillText("A", 27, 104);
+        } else {
+          ctx.font = "10px Caveat";
+          ctx.fillText("Ala", 17, 142.67);
+          ctx.fillText("Żuk", 17, 176);
+        }
+        ctx.restore();
+      }
+      return encode.apply(this, args);
+    };
+  });
+  const buffer = await download(page, "#download");
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "mixed.pdf",
+    mimeType: "application/pdf",
+    buffer,
+  });
+  await page.click("#read");
+  const fields = page.locator("#lines input");
+  await expect(fields).toHaveCount(2, { timeout: 20000 });
+  await expect(fields.first()).toHaveValue("");
+  await expect(page.locator("#lines")).toContainText("W piątek");
+  await expect(fields.last()).toHaveValue("");
+  await expect(page.locator("#lines")).toContainText("gałąź");
+  await expect(page.locator("#modelHint")).toBeVisible();
+  await fields.first().fill("Ala.");
+  await expect(page.locator("#sampleCount")).toHaveText("3 / 4");
+  const period = page
+    .locator("#sampleGrid label")
+    .filter({ hasText: "." })
+    .locator("input");
+  await expect(period).not.toBeChecked();
+  await period.check();
+  await expect(page.locator("#sampleCount")).toHaveText("4 / 4");
+  await fields.first().fill("Ala");
+  await fields.last().fill("Żuk");
+  await page.click("#acceptSamples");
+  await expect(page.locator("#collision")).toBeVisible();
+  await page.selectOption("#scanAction", "extra");
+  await page.click('#collision button[value="ok"]');
+  await expect(page.locator("#scanPage option")).toHaveText([
+    "Strona 1 / 6",
+    "Strona 6 / 6",
+  ]);
+  await page.selectOption("#scanPage", "1");
+  await expect(page.locator("#scanGrid button")).toHaveCount(6);
+  await expect(page.locator("#report")).toContainText("Gotowe 7 / 81");
+  await page.click("#project");
+  const backup = JSON.parse(await download(page, "#backup"));
+  expect(backup.ink['["Ż",0]'].paths.length).toBeGreaterThan(1);
+  expect(backup.ink['["A",1]']).toBeTruthy();
+  expect(JSON.stringify(backup)).not.toContain("Żuk");
+});
+
+test("rotated exercise photo keeps the writing area and ignores the printed model", async ({
+  page,
+}) => {
+  await start(page);
+  await page.selectOption("#page", "5");
+  const jpg = await page.evaluate(() => {
+    const source = document.querySelector("#paper canvas");
+    const c = document.createElement("canvas");
+    c.width = source.height + 160;
+    c.height = source.width + 160;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#aaa";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.translate(c.width / 2, c.height / 2);
+    ctx.rotate(Math.PI / 2 + 0.035);
+    ctx.translate(-source.width / 2, -source.height / 2);
+    ctx.drawImage(source, 0, 0);
+    ctx.scale(5, 5);
+    ctx.font = "9px Caveat";
+    ctx.fillStyle = "#131725";
+    ctx.fillText("W piątek Józek wziął łódź i popłynął", 18, 142.6, 173);
+    return c.toDataURL("image/jpeg", 0.92).split(",")[1];
+  });
+  page.on("dialog", (dialog) => dialog.dismiss());
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "photo.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(jpg, "base64"),
+  });
+  await page.click("#read");
+  await expect(page.locator("#busy")).not.toBeVisible({ timeout: 20000 });
+  await expect(page.locator("#alert")).toBeHidden();
+  await expect(page.locator("#lines input")).toHaveCount(1);
+  await expect(page.locator("#lines input")).toHaveValue(/^W piątek/);
+  await expect(page.locator("#gridsOnly")).toBeHidden();
+  const confirm = page.getByRole("button", { name: "Potwierdź tekst" });
+  await confirm.click();
+  await expect(confirm).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#lines")).toContainText("Tekst potwierdzony");
+  await confirm.click();
+  await expect(confirm).toHaveAttribute("aria-pressed", "false");
+  await page.click("#samples .close");
+  await expect(page.locator("#files")).toBeAttached();
+  await expect(page.locator("#read")).toBeEnabled();
+});
+
+test("a long custom selection embeds the model and can import only grids", async ({
+  page,
+}) => {
+  await start(page);
+  await page.locator("summary").first().click();
+  await page.fill("#custom", "a".repeat(120));
+  await page.fill("#pageRange", "1,6");
+  await page.evaluate(() => {
+    const encode = HTMLCanvasElement.prototype.toDataURL;
+    let pageNumber = 0;
+    HTMLCanvasElement.prototype.toDataURL = function (...args) {
+      if (args[0] === "image/jpeg" && this.width > 800) {
+        const ctx = this.getContext("2d");
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#132a46";
+        if (pageNumber++ === 0) {
+          ctx.font = "20px Caveat";
+          ctx.fillText("A", 27, 104);
+        } else {
+          ctx.font = "9px Caveat";
+          ctx.fillText("W piątek Józek wziął łódź i popłynął", 18, 142.6, 173);
+        }
+        ctx.restore();
+      }
+      return encode.apply(this, args);
+    };
+  });
+  const buffer = await download(page, "#download");
+  await page.click("#project");
+  await page.click("#reset");
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "custom.pdf",
+    mimeType: "application/pdf",
+    buffer,
+  });
+  await page.click("#read");
+  await expect(page.locator("#lines input")).toHaveValue(/^W piątek/, {
+    timeout: 20000,
+  });
+  await page.click("#gridsOnly");
+  await expect(page.locator("#scanPage option")).toHaveCount(1);
+  await expect(page.locator("#report")).toContainText("Gotowe 1 / 16");
+});

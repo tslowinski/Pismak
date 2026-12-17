@@ -158,8 +158,22 @@ function findPage(points, gray, w) {
         settings,
         margin = 7,
         cellMm = 0,
+        model,
       ] = JSON.parse(payload);
       if (
+        (model !== undefined &&
+          (!current ||
+            chars !== "" ||
+            !Array.isArray(model) ||
+            !model.length ||
+            model.length > (wide ? 7 : 9) ||
+            !model.every(
+              (s) =>
+                typeof s === "string" &&
+                s.length > 0 &&
+                s.length <= 54 &&
+                !/\p{C}/u.test(s),
+            ))) ||
         typeof id !== "string" ||
         !/^[a-z0-9-]{1,16}$/i.test(id) ||
         !Object.hasOwn(sizes, format) ||
@@ -219,6 +233,7 @@ function findPage(points, gray, w) {
         current,
         columns: geo.nx,
         count,
+        model,
         copyPage: current && items.length === 0,
         cell: (i) => {
           const [x, y, a, b] = geo.cell(i);
@@ -246,6 +261,26 @@ export function scan({ width: w, height: h, data }) {
     gray,
     w,
   );
+  if (meta.copyPage) {
+    // Project the whole possible writing area. Old PS6 sheets carry no model.
+    const [W, H] = meta.land ? [297, 210] : [210, 297];
+    const scale = 8,
+      origin = 77,
+      width = (W - 30) * scale,
+      height = (H - 15 - origin) * scale;
+    const pixels = new Uint8Array(width * height);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++)
+        pixels[y * width + x] = sample(
+          (3 + x / scale) / (W - 24),
+          (origin - 12 + y / scale) / (H - 24),
+        );
+    return {
+      ...meta,
+      glyphs: [],
+      writingArea: { pixels, width, height, scale, origin, H },
+    };
+  }
   const glyphs = items.map(([char, v], i) => {
     const [x, y, a, b] = cell(i),
       n = 240,

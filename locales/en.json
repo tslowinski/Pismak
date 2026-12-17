@@ -33,7 +33,7 @@
   "upload_or_draw_instead": "Upload or draw instead",
   "your": "Your",
   "writing": "writing",
-  "add_photos_or_a_pdf_include_all_four_corner_markers_and_the_qr_code_files_stay_on_this_device": "Add photos or a PDF. Include all four corner markers and the QR code. Files stay on this device.",
+  "add_photos_or_a_pdf_include_all_four_corner_markers_and_the_qr_code_files_stay_on_this_device": "Add one PDF or full-page photos with four markers and a QR code. Grids and continuous writing are processed on this device.",
   "choose_files_or_drop_them_here": "Choose files or drop them here",
   "pages": "pages",
   "take_a_photo": "Take a photo",
@@ -236,5 +236,12 @@
   "drops": "Droplets",
   "appendCopy": "Append a continuous handwriting exercise",
   "copyTitle": "Continuous writing",
-  "onlyCopy": "This is a practice page. To read it, switch to continuous writing and upload a photo of just the handwritten lines."
+  "onlyCopy": "No handwriting was detected on the exercise lines. Use darker ink and scan the whole page.",
+  "modelHint": "The text comes from the printed model. Compare it with the handwriting, correct differences and check letter boundaries. Blank lines are skipped.",
+  "gridsOnly": "Import grids only",
+  "fromModel": "Check against the printed model",
+  "unknownExercise": "The old sheet has no model. Open the original project to read it. Skip these pages?",
+  "shortModel": "The handwriting appears shorter than the model. Enter the handwritten fragment to include it. Printed model —",
+  "confirmModel": "Confirm text",
+  "modelChecked": "Text confirmed"
 }

@@ -4,7 +4,9 @@ self.onmessage = ({ data }) => {
     const result = scan(data);
     self.postMessage(
       result,
-      result.glyphs.map((g) => g.crop.buffer),
+      result.copyPage
+        ? [result.writingArea.pixels.buffer]
+        : result.glyphs.map((g) => g.crop.buffer),
     );
   } catch (e) {
     self.postMessage({ error: e.message });

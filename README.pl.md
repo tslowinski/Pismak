@@ -24,7 +24,11 @@
 
 Wybierz gotowy profil lub dowolną liczbę całkowitą od 4 do 16 (domyślnie 16). Jeśli na ostatniej stronie zostałyby mniej niż cztery znaki, Pismak przeniesie wcześniejsze znaki, gdy to możliwe. Pola bez etykiety pozostaw puste. Skaner je pomija. **Własny bok pola** pozwala ustawić 10–35 mm co 0,5 mm niezależnie od liczby pól. Starsze skany zachowują układ przy odczycie. Po imporcie Pismak przelicza układ do wydruku na A4.
 
-Na końcu zestawu znajdziesz tekst w pierwszym wybranym języku, ciągi wszystkich wybranych liter i miejsce na własne pismo. Większe alfabety mogą wymagać kolejnych stron. Aby wydrukować tylko pola, wyłącz **Dodaj na końcu tekst do przepisania ciągiem**. Skaner kratek pomija ćwiczenie. Do analizy pisma ciągłego sfotografuj osobno same odręczne wiersze, bez drukowanego wzoru.
+Na końcu zestawu znajdziesz tekst w pierwszym wybranym języku, ciągi wszystkich wybranych liter i miejsce na własne pismo. Większe alfabety mogą wymagać kolejnych stron. Aby wydrukować tylko pola, wyłącz **Dodaj na końcu tekst do przepisania ciągiem**.
+
+Przepisuj po jednym wierszu wzoru na każdej linii. W trybie arkuszy dodaj jeden PDF z kratkami i ćwiczeniem lub zdjęcia całych stron. Zostaw w kadrze kod QR i wszystkie cztery narożne znaczniki. Kod QR przechowuje wybór znaków lub, przy dużych zestawach, wiersze wzoru. Do starszych arkuszy z wersji 0.14.5 może być potrzebny oryginalny projekt.
+
+Pismak dopasowuje wzór do położenia pisma na liniach. Porównaj propozycję ze skanem, wybierz **Potwierdź tekst** przy zgodnym wierszu lub wpisz poprawki. Sprawdź granice liter. Bardzo krótki fragment może wymagać wpisania treści. Pusta treść pomija wiersz. **Wczytaj tylko kratki** pomija całe ćwiczenie. Jeśli znak występuje także w kratce, możesz porównać obie próbki, zastąpić znak lub dodać wariant. Dodatkowe znaki z tekstu spoza znanego zestawu są domyślnie odznaczone. Możesz włączyć je w tabeli próbek. Zamknięcie okna przed zatwierdzeniem pozostawia projekt bez zmian.
 
 Nowe projekty mają włączoną kratkę, kropki i cienie liter. W **Ustawieniach wydruku** możesz osobno wyłączyć kratkę lub cienie i zmienić **Punkty pomocnicze** na krople albo wyłączyć punkty. Jasne znaki na wszystkich stronach służą do pisania po śladzie. Użyj ciemnego pisaka. Przed wypełnieniem całego zestawu zeskanuj arkusz próbny, aby sprawdzić, czy drukarka nie przyciemnia tła.
 
@@ -51,7 +55,7 @@ W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków
 
 ## Uruchomienie lokalne
 
-Wersja 0.14.5 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.15.0 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv

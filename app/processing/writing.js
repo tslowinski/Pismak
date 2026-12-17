@@ -1,5 +1,5 @@
 import { createWorker } from "tesseract.js";
-import { canvas } from "../templates/sheet";
+import { canvas, copyLayout } from "../templates/sheet";
 import { trace, project } from "./vector";
 
 // Adaptive threshold removes slow variations in paper brightness.
@@ -249,6 +249,72 @@ function inkMask(page, clean) {
   }
   ctx.putImageData(image, 0, 0);
   return { rows, d };
+}
+// Keep the physical row number even when the writer skipped one or more rules.
+export function inspectExercise(area, model) {
+  const { pixels, width: w, height: h, scale, origin, H } = area;
+  const { start, pitch, n } = copyLayout(model.length, H);
+  const mask = new Uint8Array(w * h);
+  const first = Math.round((start - origin + 0.6) * scale);
+  // Local background estimate rejects light rules and uneven illumination.
+  for (let y = first; y < h; y += 32)
+    for (let x = 0; x < w; x += 32) {
+      let light = 0;
+      const bottom = Math.min(h, y + 32),
+        right = Math.min(w, x + 32);
+      for (let j = y; j < bottom; j += 2)
+        for (let i = x; i < right; i += 2)
+          light = Math.max(light, pixels[j * w + i]);
+      const threshold = Math.min(157, light * 0.68);
+      for (let j = y; j < bottom; j++)
+        for (let i = x; i < right; i++)
+          mask[j * w + i] = pixels[j * w + i] < threshold ? 1 : 0;
+    }
+  removeRules(mask, w, h);
+  denoise(mask, w, h);
+  const page = canvas(w, h),
+    ctx = page.getContext("2d"),
+    image = ctx.createImageData(w, h);
+  image.data.fill(255);
+  const rows = new Uint16Array(h);
+  for (let i = 0; i < mask.length; i++)
+    if (mask[i]) {
+      image.data.fill(0, 4 * i, 4 * i + 3);
+      rows[Math.floor(i / w)]++;
+    }
+  const bands = [];
+  for (let i = 0; i < n; i++) {
+    const boundary = (k) =>
+      Math.min(h, Math.round((start + (k + 0.26) * pitch - origin) * scale));
+    let a = i ? boundary(i) : first,
+      b = boundary(i + 1);
+    while (a < b && rows[a] < 2) a++;
+    while (b > a && rows[b - 1] < 2) b--;
+    if (b - a < Math.max(8, scale * pitch * 0.1)) continue;
+    let mass = 0;
+    for (let y = a; y < b; y++) mass += rows[y];
+    if (mass >= 35) bands.push({ start: a, end: b, row: i });
+  }
+  if (!bands.length) return [];
+  ctx.putImageData(image, 0, 0);
+  try {
+    const lines = extract(page, image.data, bands);
+    for (const l of lines) {
+      l.rule = bands.find((b) => b.start === l.start).row;
+      l.model = model[l.rule] ?? "";
+      // A few strokes cannot account for a whole sentence. Keep the model as a hint.
+      const letters = [...l.model.replace(/\s/g, "")].length;
+      l.short =
+        letters >= 5 &&
+        l.strip.width < letters * Math.max(5, l.strip.height * 0.18);
+    }
+    return lines;
+  } catch (e) {
+    if (e.message === "noLines") return [];
+    throw e;
+  } finally {
+    page.width = 0;
+  }
 }
 function detect(page, clean) {
   const { width: w, height: h } = page,
@@ -549,6 +615,37 @@ export async function inspect(page, lang, clean) {
   for (const l of lines) l.words.sort((a, b) => a.x - b.x);
   return lines;
 }
+// Only anchor words when blank gaps agree with the lengths in the transcript.
+function exerciseWords(pixels, words) {
+  const n = words.reduce((sum, word) => sum + [...word].length, 0);
+  const unit = pixels.length / n;
+  const gaps = [];
+  for (let i = 0; i < pixels.length;) {
+    if (pixels[i]) {
+      i++;
+      continue;
+    }
+    const start = i;
+    while (i < pixels.length && !pixels[i]) i++;
+    if (start > 0 && i < pixels.length && i - start >= Math.max(3, unit * 0.35))
+      gaps.push({ start, end: i, size: i - start });
+  }
+  if (gaps.length < words.length - 1) return [];
+  const breaks = gaps
+    .sort((a, b) => b.size - a.size)
+    .slice(0, words.length - 1)
+    .sort((a, b) => a.start - b.start);
+  const boxes = words.map((word, i) => {
+    const x = breaks[i - 1]?.end ?? 0;
+    return { x, w: (breaks[i]?.start ?? pixels.length) - x };
+  });
+  return boxes.every((box, i) => {
+    const ratio = box.w / (unit * [...words[i]].length);
+    return ratio >= 0.25 && ratio <= 2.1;
+  })
+    ? boxes
+    : [];
+}
 // Align the transcription to valleys between strokes, even when letters touch.
 // Dopasuj transkrypcję do przerw i przewężeń między połączonymi literami.
 export function segment(line, value) {
@@ -566,12 +663,16 @@ export function segment(line, value) {
   const ctx = strip.getContext("2d");
   ctx.font = "48px Caveat, sans-serif";
   const targets = [0];
-  const aligned = words.length === line.words.length;
+  const boxes =
+    line.model !== undefined && words.length > 1
+      ? exerciseWords(pixels, words)
+      : line.words;
+  const aligned = words.length === boxes.length;
   const full = ctx.measureText(words.join(" ")).width;
   let offset = 0;
   for (const [i, word] of words.entries()) {
     const box = aligned
-      ? line.words[i]
+      ? boxes[i]
       : { x: (offset * w) / full, w: (ctx.measureText(word).width * w) / full };
     const widths = [...word].map((c) => Math.max(4, ctx.measureText(c).width));
     const sum = widths.reduce((a, b) => a + b, 0);
@@ -739,14 +840,15 @@ export function assess(line, i) {
     char = line.chars[i];
   const mid = (line.cuts[i] + line.cuts[i + 1]) / 2;
   const word = line.words.find((a) => a.x <= mid && mid <= a.x + a.w);
-  const confidence = line.corrected ? 100 : (word?.confidence ?? 0);
+  const confidence =
+    line.corrected || line.confirmed ? 100 : (word?.confidence ?? 0);
   const dot = /^[ijżŻİ]$/u.test(char);
   const reasons = [];
   if (ink < 4) reasons.push("weakInk");
   else {
     if (edge > Math.max(1, h * 0.055)) reasons.push("touchingInk");
     if (dot && !gap) reasons.push("checkDot");
-    if (confidence < 75) reasons.push("weakRead");
+    if (confidence < 75) reasons.push(line.model ? "fromModel" : "weakRead");
   }
   const score =
     (ink < 4 ? 100 : 0) +

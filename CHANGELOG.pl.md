@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.15.0 · 2026-12-17
+
+- Jeden PDF lub zestaw zdjęć może zawierać zarówno kratki, jak i ćwiczenie pisma ciągłego. Pismak prostuje strony i oddziela odręczne wiersze od wzoru.
+- Aplikacja proponuje tekst według numeru linii. Sprawdź go przed zatwierdzeniem. Możesz poprawić granice liter, porównać próbki i zachować warianty.
+- Kod QR zawiera ustawienia lub wiersze wzoru. Wersja 0.14.5 może wymagać oryginalnego projektu. Testy obejmują symulowane skany i zdjęcia.
+
 ## 0.14.5 · 2026-12-15
 
 - Polski zestaw zawiera 5 stron z polami oraz szóstą stronę A4 z tekstem obejmującym cały alfabet, ciągami małych i wielkich liter i liniami do pisania.
