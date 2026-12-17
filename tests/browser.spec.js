@@ -1326,6 +1326,9 @@ test("mixed PDF keeps grids and maps handwriting to its original ruled lines", a
   const backup = JSON.parse(await download(page, "#backup"));
   expect(backup.ink['["Ż",0]'].paths.length).toBeGreaterThan(1);
   expect(backup.ink['["A",1]']).toBeTruthy();
+  // The narrow l in Ala must survive as a full stroke, not fringe pixels.
+  const ys = backup.ink['["l",0]'].paths.flat().map(([, y]) => y);
+  expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(90);
   expect(JSON.stringify(backup)).not.toContain("Żuk");
 });
 

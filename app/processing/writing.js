@@ -688,8 +688,15 @@ export function segment(line, value) {
   const prefix = new Uint32Array(w + 1);
   for (let i = 0; i < w; i++) prefix[i + 1] = prefix[i] + pixels[i];
   const unit = w / n;
+  // A few antialiased edge pixels are not a narrow letter. Scale the minimum
+  // with the row, while allowing real punctuation to occupy much less ink.
+  const minimumInk = Math.max(
+    4,
+    Math.min(strip.height * 0.6, (prefix[w] / n) * 0.1),
+  );
   let prev = [{ x: 0, cost: 0 }];
   for (let i = 1; i <= n; i++) {
+    const required = /\p{L}/u.test(chars[i - 1]) ? minimumInk : 3;
     const center = Math.min(w - n + i, Math.max(i, Math.round(targets[i])));
     const radius = i === n ? 0 : Math.min(75, Math.ceil(unit * 0.85));
     const next = [];
@@ -707,7 +714,7 @@ export function segment(line, value) {
           const c =
             p.cost +
             penalty +
-            (prefix[x] - prefix[p.x] < 3 ? 50 : 0) +
+            (prefix[x] - prefix[p.x] < required ? 50 : 0) +
             0.95 * ((x - p.x - (targets[i] - targets[i - 1])) / unit) ** 2;
           if (c < cost) {
             cost = c;

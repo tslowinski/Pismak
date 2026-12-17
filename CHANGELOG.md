@@ -4,6 +4,7 @@
 
 ## 0.15.1 · 2026-12-17
 
+- Improve narrow letter separation in handwriting and retain the lighter threshold for punctuation.
 - Sample confirmation becomes available after the last transcript edit is processed. The table no longer moves the button during confirmation.
 
 ## 0.15.0 · 2026-12-17

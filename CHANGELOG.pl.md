@@ -4,6 +4,7 @@
 
 ## 0.15.1 · 2026-12-17
 
+- Podział pisma lepiej oddziela wąskie litery, zachowując niższy próg dla interpunkcji.
 - Zatwierdzanie próbek jest dostępne po przeliczeniu ostatnich zmian w tekście. Tabela nie przesuwa przycisku w trakcie zatwierdzania.
 
 ## 0.15.0 · 2026-12-17
