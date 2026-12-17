@@ -1310,6 +1310,7 @@ test("mixed PDF keeps grids and maps handwriting to its original ruled lines", a
   await expect(page.locator("#sampleCount")).toHaveText("4 / 4");
   await fields.first().fill("Ala");
   await fields.last().fill("Żuk");
+  await expect(page.locator("#sampleCount")).toHaveText("6 / 6");
   await page.click("#acceptSamples");
   await expect(page.locator("#collision")).toBeVisible();
   await page.selectOption("#scanAction", "extra");

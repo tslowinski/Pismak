@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.15.1 · 2026-12-17
+
+- Zatwierdzanie próbek jest dostępne po przeliczeniu ostatnich zmian w tekście. Tabela nie przesuwa przycisku w trakcie zatwierdzania.
+
 ## 0.15.0 · 2026-12-17
 
 - Jeden PDF lub zestaw zdjęć może zawierać zarówno kratki, jak i ćwiczenie pisma ciągłego. Pismak prostuje strony i oddziela odręczne wiersze od wzoru.

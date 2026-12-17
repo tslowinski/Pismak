@@ -55,7 +55,7 @@ In the editor, expand the missing characters list. For a letter with three varia
 
 ## Run locally
 
-Version 0.15.0 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.15.1 is a development release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv

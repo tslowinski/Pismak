@@ -2,6 +2,10 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.15.1 · 2026-12-17
+
+- Sample confirmation becomes available after the last transcript edit is processed. The table no longer moves the button during confirmation.
+
 ## 0.15.0 · 2026-12-17
 
 - Import a single PDF or photos containing both grids and continuous writing. Pismak straightens pages and separates handwritten lines from the printed model.

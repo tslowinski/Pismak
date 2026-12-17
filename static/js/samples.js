@@ -410,9 +410,9 @@ export function reviewWriting(
       input.oninput = () => {
         update();
         clearTimeout(timer);
+        $("acceptSamples").disabled = true;
         timer = setTimeout(render, 180);
       };
-      input.onchange = render;
       let moving;
       const coord = (e) =>
         Math.round(
