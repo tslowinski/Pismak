@@ -6,7 +6,7 @@ import {
   scanGeometry,
   validPaper,
 } from "../../app/templates/sheet";
-import { languages, sets, scripts } from "../../dist/catalog.json";
+import { languages, sets, scripts } from "@pismak/catalog";
 export const id = () =>
   crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
 export const langs = Object.keys(languages);

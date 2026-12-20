@@ -243,5 +243,18 @@
   "unknownExercise": "The old sheet has no model. Open the original project to read it. Skip these pages?",
   "shortModel": "The handwriting appears shorter than the model. Enter the handwritten fragment to include it. Printed model —",
   "confirmModel": "Confirm text",
-  "modelChecked": "Text confirmed"
+  "modelChecked": "Text confirmed",
+  "description": "Make a font from your handwriting. Download an A4 sheet, add a scan and export your font. Pismak processes handwriting locally in your browser.",
+  "needsJs": "Pismak requires JavaScript. Enable it in your browser and refresh this page.",
+  "samplePDF": "Download the Polish A4 sample with writing exercise (PDF)",
+  "terms": "Terms of use",
+  "useTerms": "Pismak is free for noncommercial use. Obtain a separate paid license before client work, business use or creating fonts for sale.",
+  "rights": "You retain your rights to your own handwriting and fonts. There is no additional charge for later use of the finished font made from your own material.",
+  "fullLicense": "Full Pismak license",
+  "components": "Third-party licenses",
+  "privacyDetails": "The server may log requests for the app, including IP addresses. The QR code stores layout data and may contain the printed text. Project files are unencrypted. Starting a new project does not delete recovery copies.",
+  "preparing": "Preparing for offline use…",
+  "updateReady": "Update ready. Close all Pismak tabs and reopen the app.",
+  "retryOffline": "Try again",
+  "needsHttps": "Offline mode requires HTTPS or a local server."
 }

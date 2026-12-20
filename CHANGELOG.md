@@ -2,6 +2,12 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.16.0 · 2026-12-20
+
+- A portable PYZ launcher runs with standard Python. The web archive includes headers for static HTTPS hosting.
+- The app includes licensing terms, privacy information and an offline sample PDF. Offline installation can be retried.
+- Release builds compare packaged assets, write SHA-256 checksums and test local offline export. Tagged builds upload GitHub Actions artifacts for 14 days.
+
 ## 0.15.1 · 2026-12-17
 
 - Improve narrow letter separation in handwriting and retain the lighter threshold for punctuation.

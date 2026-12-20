@@ -1,4 +1,6 @@
+import argparse
 import hashlib
+import tempfile
 import json
 import re
 import shutil
@@ -9,7 +11,11 @@ from pathlib import Path
 
 import fontTools
 
-out = Path("dist")
+parser = argparse.ArgumentParser()
+parser.add_argument("--release", action="store_true")
+args = parser.parse_args()
+stage = tempfile.TemporaryDirectory() if args.release else None
+out = Path(stage.name) if stage else Path("dist")
 node = Path("node_modules")
 runtime = out / "runtime"
 runtime.mkdir(parents=True, exist_ok=True)
@@ -30,17 +36,24 @@ for name in ("pdf.min.mjs", "pdf.worker.min.mjs"):
     shutil.copy(node / "pdfjs-dist/build" / name, runtime)
 shutil.copytree(node / "pdfjs-dist/wasm", runtime / "wasm", dirs_exist_ok=True)
 for path in [
-    *Path("assets/fonts").glob("*"),
-    *Path("assets/icons").glob("*"),
+    *(Path("assets/fonts") / name for name in (
+        "Caveat.ttf", "Caveat-OFL.txt", "DejaVuSans.ttf", "DejaVu-license.txt",
+        "Manrope.ttf", "Manrope-OFL.txt",
+    )),
+    Path("assets/icons/icon.png"),
+    Path("assets/icons/small.png"),
     Path("app/fonts/build.py"),
+    Path("Pismak-PL.pdf"),
     Path("static/css/style.css"),
     Path("static/manifest.webmanifest"),
 ]:
     shutil.copy(path, out)
+shutil.copy("LICENSE", out / "LICENSE.txt")
 with zipfile.ZipFile(out / "fonttools.zip", "w", zipfile.ZIP_DEFLATED) as z:
-    package = Path(fontTools.__file__).parent
-    for f in sorted(package.rglob("*.py")):
-        z.write(f, f.relative_to(package.parent))
+    library = Path(fontTools.__file__).parent
+    for f in sorted(library.rglob("*.py")):
+        z.writestr(zipfile.ZipInfo(f.relative_to(library.parent).as_posix()),
+                   f.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
 catalog = {
     key: {
         f.stem: json.loads(f.read_text())
@@ -71,6 +84,7 @@ for src, name in (
             str(node / ".bin/esbuild"),
             src,
             "--bundle",
+            "--alias:@pismak/catalog=" + str((out / "catalog.json").resolve()),
             "--format=esm",
             "--platform=browser",
             "--minify",
@@ -93,7 +107,7 @@ for f in sorted(Path("docs/licenses").glob("*.txt")):
     notices.append(f.read_text())
 for f in sorted((runtime / "wasm").glob("LICENSE*")):
     notices.append(f.read_text())
-for f in sorted(Path("assets/fonts").glob("*.txt")):
+for f in (out / name for name in ("Caveat-OFL.txt", "DejaVu-license.txt", "Manrope-OFL.txt")):
     notices.append(f.read_text())
 for f in distribution("fonttools").files:
     if "LICENSE" in str(f):
@@ -102,7 +116,7 @@ for path, pkg in json.loads(Path("package-lock.json").read_text())["packages"].i
     if not path or pkg.get("dev") or not Path(path).exists():
         continue
     notices.append(f"{path} {pkg['version']} {pkg.get('license', '')}")
-    for f in Path(path).iterdir():
+    for f in sorted(Path(path).iterdir()):
         if f.is_file() and f.name.lower().startswith(
             ("license", "licence", "notice", "copying")
         ):
@@ -113,7 +127,14 @@ paths = ["/"] + ["/" + p.relative_to(out).as_posix() for p in files]
 sw = Path("static/js/sw.js").read_text()
 digest = hashlib.sha256(sw.encode())
 for file in files:
+    digest.update(file.relative_to(out).as_posix().encode())
     digest.update(file.read_bytes())
 (out / "sw.js").write_text(
     f'const VERSION="{digest.hexdigest()}", PATHS={json.dumps(paths)};\n' + sw
 )
+
+if stage:
+    from release import package
+
+    package(out, version, paths)
+    stage.cleanup()

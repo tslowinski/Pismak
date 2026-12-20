@@ -539,6 +539,7 @@ for (const [id, target] of Object.entries({
   help: "guide",
   project: "manage",
   privacy: "data",
+  licenses: "terms",
 }))
   $(id).onclick = () => {
     if (id === "project") copies();
@@ -1156,9 +1157,37 @@ await Promise.all([
 sync();
 starting = false;
 step(0);
-if ("serviceWorker" in navigator)
-  navigator.serviceWorker
-    .register("/sw.js")
-    .then(() => navigator.serviceWorker.ready)
-    .then(() => ($("offline").textContent = t("available")))
-    .catch(() => ($("offline").textContent = t("offlineFailed")));
+function offlineStatus(key) {
+  $("offline").textContent = t(key);
+  $("retryOffline").hidden = key !== "offlineFailed";
+}
+async function prepareOffline() {
+  if (!("serviceWorker" in navigator)) return offlineStatus("needsHttps");
+  offlineStatus("preparing");
+  try {
+    const reg = await navigator.serviceWorker.register("/sw.js", {
+      updateViaCache: "none",
+    });
+    function status() {
+      if (reg.waiting && reg.active) return offlineStatus("updateReady");
+      if (reg.active?.state === "activated") return offlineStatus("available");
+      if (!reg.installing && !reg.waiting && !reg.active)
+        offlineStatus("offlineFailed");
+    }
+    function watch() {
+      const worker = reg.installing || reg.waiting || reg.active;
+      worker?.addEventListener("statechange", () => {
+        if (worker.state === "redundant" && !reg.active)
+          offlineStatus("offlineFailed");
+        else status();
+      });
+      status();
+    }
+    reg.addEventListener("updatefound", watch);
+    watch();
+  } catch {
+    offlineStatus("offlineFailed");
+  }
+}
+$("retryOffline").onclick = prepareOffline;
+prepareOffline();

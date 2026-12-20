@@ -2,7 +2,7 @@
 
 [English](privacy.md) · **Polski**
 
-Pismak przetwarza skany, rysunki i dane fontów w przeglądarce. Serwer dostarcza zasoby aplikacji i może rejestrować zwykłe żądania, w tym adresy IP. Aplikacja nie ma analityki, kont ani punktu odbierającego skany. Kod QR na papierze zawiera identyfikator projektu, ustawienia strony i znaki. Traktuj go jako część dokumentu.
+Pismak przetwarza skany, rysunki i dane fontów w przeglądarce. Serwer dostarcza zasoby aplikacji i może rejestrować zwykłe żądania, w tym adresy IP. Aplikacja nie ma analityki, kont ani punktu odbierającego skany. Kod QR na papierze zawiera identyfikator projektu, ustawienia strony i znaki, a w przypadku dużych zestawów także drukowany tekst ćwiczenia. Traktuj go jako część dokumentu.
 
 IndexedDB przechowuje bieżący projekt z konturami i metadanymi autora. Osobne kopie po konflikcie kart lub odzyskiwaniu pozostają dostępne do pobrania i usunięcia w menu Projekt także po utworzeniu nowego projektu. Przeglądarka zachowuje zasoby do pracy offline i preferencję motywu. Pismak nie archiwizuje oryginalnych skanów. Nowy projekt zastępuje aktywny. Na współdzielonym urządzeniu wyczyść dane witryny i osobno usuń pobrane pliki. Wcześniej wykonaj kopię swojej pracy. Pliki projektu nie są szyfrowane. Uzyskaj zgodę przed użyciem cudzego pisma.
 

@@ -51,7 +51,9 @@ test("offline export, project round trip, editing and undo", async ({
   context,
 }) => {
   await start(page);
-  await expect(page.locator("#offline")).not.toBeEmpty({ timeout: 15000 });
+  await expect(page.locator("#offline")).toHaveText("Gotowe do pracy offline", {
+    timeout: 20000,
+  });
   await context.setOffline(true);
   await page.reload();
   await page.click('nav [data-step="1"]');
@@ -391,7 +393,9 @@ test("free handwriting offline OCR, correction, samples and TrueType", async ({
   context,
 }) => {
   await start(page);
-  await expect(page.locator("#offline")).not.toBeEmpty({ timeout: 15000 });
+  await expect(page.locator("#offline")).toHaveText("Gotowe do pracy offline", {
+    timeout: 20000,
+  });
   await context.setOffline(true);
   await page.reload();
   await page.click('nav [data-step="1"]');
@@ -1423,4 +1427,66 @@ test("a long custom selection embeds the model and can import only grids", async
   await page.click("#gridsOnly");
   await expect(page.locator("#scanPage option")).toHaveCount(1);
   await expect(page.locator("#report")).toContainText("Gotowe 1 / 16");
+});
+
+test("release serves local resources, both languages and licensing offline", async ({
+  page,
+  context,
+  request,
+}) => {
+  const response = await page.goto("/");
+  const headers = require("../static/headers.json");
+  for (const [key, value] of Object.entries(headers))
+    expect(response.headers()[key.toLowerCase()]).toBe(value);
+  for (const [path, kind] of [
+    ["/runtime/pyodide.asm.wasm", "application/wasm"],
+    ["/runtime/pdf.min.mjs", "javascript"],
+    ["/Pismak-PL.pdf", "application/pdf"],
+  ]) {
+    const resource = await request.head(path);
+    expect(resource.status()).toBe(200);
+    expect(resource.headers()["content-type"]).toContain(kind);
+  }
+  expect((await request.get("/package.json")).status()).toBe(404);
+  expect((await request.get("/__main__.py")).status()).toBe(404);
+  expect((await request.post("/", { data: "test" })).ok()).toBe(false);
+  await expect(page.locator("#offline")).toHaveText("Gotowe do pracy offline", {
+    timeout: 20000,
+  });
+  await context.setOffline(true);
+  await page.click("#licenses");
+  await expect(page.locator("#terms")).toContainText("płatnej licencji");
+  await page.click("#terms .close");
+  await page.click("#privacy");
+  await expect(page.locator("#data")).toContainText("adres IP");
+  await page.click("#data .close");
+  await page.selectOption("#ui", "en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.click("#licenses");
+  await expect(page.locator("#terms")).toContainText("paid license");
+  const files = await page.evaluate(async () =>
+    Promise.all(
+      ["/LICENSE.txt", "/notices.txt", "/Pismak-PL.pdf"].map(
+        async (path) => (await (await fetch(path)).blob()).size,
+      ),
+    ),
+  );
+  expect(files.every((size) => size > 1000)).toBe(true);
+});
+
+test("offline preparation offers retry on failure", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: {
+        register: async () => {
+          throw new Error("unavailable");
+        },
+      },
+    });
+  });
+  await start(page);
+  await expect(page.locator("#retryOffline")).toBeVisible();
+  await page.click("#retryOffline");
+  await expect(page.locator("#offline")).toContainText("Nie udało");
+  await expect(page.locator("#download")).toBeEnabled();
 });

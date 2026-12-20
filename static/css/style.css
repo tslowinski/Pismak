@@ -1398,3 +1398,18 @@ nav button {
     grid-template-columns: 1fr;
   }
 }
+
+#terms a,
+#guide a,
+#retryOffline {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 28px;
+}
+#terms p,
+#data p {
+  line-height: 1.6;
+}
+footer button {
+  min-height: 30px;
+}

@@ -8,6 +8,12 @@
 
 **Korzystanie z Pismaka do celów niekomercyjnych jest bezpłatne. Użycie komercyjne wymaga wcześniejszego uzyskania odrębnej płatnej licencji.**
 
+## Wypróbuj wersję beta
+
+Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.16.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.16.0.pyz` (Windows: `py Pismak-0.16.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
+
+Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A4](Pismak-PL.pdf). Zapisz kopię projektu przed zmianą urządzenia, przeglądarki, domeny lub portu. Każdy adres ma oddzielny magazyn danych. Na współdzielonym komputerze po zakończeniu usuń dane witryny i pobrane kopie.
+
 ## Tworzenie fontu
 
 1. Połącz zestawy z 32 języków, zaznacz pojedyncze znaki, wpisz własny tekst Unicode lub dodaj symbole i ligatury. Wspólne litery pojawią się raz. Możesz przygotować do pięciu wariantów każdego znaku.
@@ -55,7 +61,7 @@ W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków
 
 ## Uruchomienie lokalne
 
-Wersja 0.15.1 jest rozwojowa. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.16.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv
@@ -66,7 +72,15 @@ npm run build
 python app.py
 ```
 
-Otwórz [wersję polską](http://localhost:3000/) albo [angielską](http://localhost:3000/en.html). Serwer deweloperski nasłuchuje na wszystkich interfejsach. Używaj zaufanej sieci. Przy wdrożeniu serwuj zawartość `dist/` pod adresem głównym domeny przez HTTPS. Przenieś nagłówki zabezpieczeń z [app/server.py](app/server.py). Przed rozłączeniem poczekaj na komunikat **Gotowe do pracy offline**. Po aktualizacji zamknij wszystkie karty Pismaka i otwórz go ponownie.
+Otwórz [wersję polską](http://localhost:3000/) albo [angielską](http://localhost:3000/en.html). Serwer deweloperski nasłuchuje na wszystkich interfejsach. Używaj zaufanej sieci. Przed rozłączeniem poczekaj na komunikat **Gotowe do pracy offline**. Po aktualizacji zamknij wszystkie karty Pismaka i otwórz go ponownie.
+
+## Przygotowanie wydania
+
+Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.16.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła.
+
+Rozpakuj `Pismak-0.16.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
+
+Przed otwarciem dostępu sprawdź na docelowej domenie obie wersje językowe, ponowne otwarcie bez sieci, import PDF i eksport TTF. Zweryfikuj prawdziwe skany za zgodą autorów, kanał prywatnych zgłoszeń bezpieczeństwa oraz publiczny kontakt do licencji komercyjnych. Osobno sprawdź historię Git i prawa do materiałów, zanim udostępnisz repozytorium.
 
 ## Weryfikacja
 

@@ -23,3 +23,15 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - run: npm run release
+      - run: npx playwright test -g 'release serves|offline export|free handwriting offline|offline preparation'
+        env:
+          PISMAK_PORTABLE: '1'
+      - uses: actions/upload-artifact@v7
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: Pismak-${{ github.ref_name }}
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

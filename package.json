@@ -1,9 +1,10 @@
 {
   "name": "pismak",
-  "version": "0.15.1",
+  "version": "0.16.0",
   "description": "Create personal handwriting fonts offline / Twórz fonty odręczne offline",
   "scripts": {
     "build": "python scripts/build.py",
+    "release": "python scripts/build.py --release",
     "start": "python app.py",
     "test": "python -m unittest discover tests && playwright test",
     "check": "python scripts/check-repository.py"

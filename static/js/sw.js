@@ -6,7 +6,8 @@ self.addEventListener("activate", (event) =>
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys())
-        if (key.startsWith("pismak-") && key !== name) await caches.delete(key);
+        if (/^pismak-[a-f0-9]{64}$/.test(key) && key !== name)
+          await caches.delete(key);
       await self.clients.claim();
     })(),
   ),

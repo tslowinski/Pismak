@@ -2,12 +2,16 @@
 <html lang="pl">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="{{description}}" />
+  <link rel="alternate" hreflang="pl" href="/" />
+  <link rel="alternate" hreflang="en" href="/en.html" />
   <title>Pismak — {{create_your_font}}</title>
   <link rel="stylesheet" href="/style.css" />
   <link rel="manifest" href="/manifest.webmanifest" /><link
     rel="icon"
     href="/icon.png"
   /><meta name="theme-color" content="#4656ed" />
+  <noscript>{{needsJs}}</noscript>
   <header>
     <div class="bar">
       <a href="/" class="brand"
@@ -429,13 +433,23 @@
   </main>
   <footer>
     <span>Pismak v{{appVersion}}</span> ·
-    <span id="offline" role="status"></span> ·
+    <span id="offline" role="status"></span>
+    <button id="retryOffline" hidden>{{retryOffline}}</button> ·
     <button id="privacy">{{privacy}}</button> ·
-    <a href="/notices.txt">{{licenses}}</a>
+    <button id="licenses">{{licenses}}</button>
   </footer>
-  <dialog id="guide">
+  <dialog id="terms" aria-labelledby="termsTitle">
     <button class="close">×</button>
-    <h2>{{how_does_it_work}}</h2>
+    <h2 id="termsTitle">{{terms}}</h2>
+    <p>{{useTerms}}</p>
+    <p>{{rights}}</p>
+    <p><a href="/LICENSE.txt" target="_blank" rel="noopener">{{fullLicense}}</a></p>
+    <p><a href="/notices.txt" target="_blank" rel="noopener">{{components}}</a></p>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <button class="close">×</button>
+    <h2 id="guideTitle">{{how_does_it_work}}</h2>
+    <a href="/Pismak-PL.pdf" download>{{samplePDF}}</a>
     <p>
       {{sheetHelp}}
     </p>
@@ -449,9 +463,10 @@
       {{4_preview_your_work_missing_characters_use_a_system_font_export_your_font_and_save_your_project_for_later}}
     </p>
   </dialog>
-  <dialog id="data">
+  <dialog id="data" aria-labelledby="privacyTitle">
     <button class="close">×</button>
-    <h2>{{privacy}}</h2>
+    <h2 id="privacyTitle">{{privacy}}</h2>
+    <p>{{privacyDetails}}</p>
     <p>
       {{scans_and_fonts_are_processed_locally_pismak_does_not_upload_them_your_project_including_extracted_glyphs_is_saved_in_this_browser_on_a_shared_computer_clear_it_via_project_new_project_only_use_handwriting_you_have_permission_to_use}}
     </p>

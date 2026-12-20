@@ -129,10 +129,13 @@ Pismak/
 ├── requirements.txt               # Python dependencies / zależności Pythona
 ├── scripts/                       # Maintenance scripts / skrypty pomocnicze
 │   ├── build.py                   # Offline build / budowanie aplikacji offline
-│   └── check-repository.py        # Tree generator and check / generowanie i kontrola drzewa
+│   ├── check-repository.py        # Tree generator and check / generowanie i kontrola drzewa
+│   ├── portable.py
+│   └── release.py
 ├── static/                        # Browser interface / interfejs przeglądarkowy
 │   ├── css/
 │   │   └── style.css              # Page styles / style strony
+│   ├── headers.json
 │   ├── index.html                 # Page layout / układ strony
 │   ├── js/
 │   │   ├── draw.js

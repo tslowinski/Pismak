@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.16.0 · 2026-12-20
+
+- Lokalny plik PYZ działa ze standardowym Pythonem. Paczka WWW zawiera konfigurację nagłówków dla statycznego hostingu HTTPS.
+- Informacje o licencji, prywatności i przykładowy PDF są dostępne w aplikacji również offline. Po błędzie pobierania można ponowić próbę.
+- Proces wydania porównuje paczki, generuje sumy SHA-256 i testuje lokalny eksport offline. Paczki z tagu są dostępne w artefaktach GitHub Actions przez 14 dni.
+
 ## 0.15.1 · 2026-12-17
 
 - Podział pisma lepiej oddziela wąskie litery, zachowując niższy próg dla interpunkcji.

@@ -243,5 +243,18 @@
   "unknownExercise": "Brakuje wzoru starego arkusza. Aby odczytać pismo, otwórz oryginalny projekt. Pominąć strony?",
   "shortModel": "Pismo jest krótsze od wzoru. Wpisz odręczny fragment, aby go uwzględnić. Wzór na arkuszu —",
   "confirmModel": "Potwierdź tekst",
-  "modelChecked": "Tekst potwierdzony"
+  "modelChecked": "Tekst potwierdzony",
+  "description": "Twórz fonty z własnego pisma. Pobierz arkusz A4, dodaj skan i wyeksportuj font. Pismak przetwarza pismo lokalnie w przeglądarce.",
+  "needsJs": "Pismak wymaga JavaScript. Włącz go w przeglądarce i odśwież stronę.",
+  "samplePDF": "Pobierz polski arkusz A4 z ćwiczeniem (PDF)",
+  "terms": "Zasady korzystania",
+  "useTerms": "Pismak jest bezpłatny do użytku niekomercyjnego. Praca dla klienta, użycie w działalności gospodarczej lub tworzenie fontów na sprzedaż wymaga wcześniejszego uzyskania osobnej płatnej licencji.",
+  "rights": "Zachowujesz prawa do własnego pisma i fontów. Za późniejsze używanie gotowego fontu z własnych materiałów nie ma dodatkowych opłat.",
+  "fullLicense": "Pełna licencja Pismaka",
+  "components": "Licencje komponentów",
+  "privacyDetails": "Serwer może rejestrować żądania pobrania aplikacji, w tym adres IP. Kod QR zawiera dane układu i może zawierać tekst wzoru. Pliki projektu nie są szyfrowane. Rozpoczęcie nowego projektu nie usuwa kopii odzyskiwania.",
+  "preparing": "Przygotowywanie do pracy offline…",
+  "updateReady": "Aktualizacja gotowa. Zamknij wszystkie karty Pismaka i otwórz go ponownie.",
+  "retryOffline": "Ponów próbę",
+  "needsHttps": "Tryb offline wymaga HTTPS lub lokalnego serwera."
 }
