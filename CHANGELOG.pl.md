@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.17.0 · 2026-12-21
+
+- Wyszukiwanie znaków współpracuje z filtrami. Po zapisaniu znaku można od razu przejść do następnego wyniku lub pola skanu.
+- Edytor na telefonie ma większe przyciski, dostępny podczas przewijania pasek zapisu i opcjonalny podgląd skanu. Drugi punkt dotyku nie łączy kresek.
+- Dodano skróty cofania i ponawiania, potwierdzenie odrzucenia zmian i ochronę rysunku przy błędnym imporcie obrazu. Poprawiono ponawianie usunięcia znaku.
+
 ## 0.16.0 · 2026-12-20
 
 - Lokalny plik PYZ działa ze standardowym Pythonem. Paczka WWW zawiera konfigurację nagłówków dla statycznego hostingu HTTPS.

@@ -10,7 +10,7 @@
 
 ## Wypróbuj wersję beta
 
-Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.16.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.16.0.pyz` (Windows: `py Pismak-0.16.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
+Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.17.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.17.0.pyz` (Windows: `py Pismak-0.17.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
 
 Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A4](Pismak-PL.pdf). Zapisz kopię projektu przed zmianą urządzenia, przeglądarki, domeny lub portu. Każdy adres ma oddzielny magazyn danych. Na współdzielonym komputerze po zakończeniu usuń dane witryny i pobrane kopie.
 
@@ -20,7 +20,7 @@ Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A
 2. Wybierz od 4 do 16 pól na stronie A4 (210 × 297 mm), w pionie lub poziomie. Z ćwiczeniem pisma ciągłego domyślne 80 znaków zajmuje 6 stron przy 16 polach, 11 przy 8 polach i 21 przy 4 polach. Użyj przycisku **Drukuj** (do 20 stron) albo pobierz PDF. Dłuższe zestawy otrzymasz w archiwum ZIP z plikami PDF po maksymalnie 20 stron. W drukarce ustaw A4 i skalę 100%.
 3. Pisz ciemnym pisakiem pod etykietami. Opieraj litery na dolnej linii, zostawiając pod nią miejsce na wydłużenia. Omijaj ramki. Fotografuj pojedyncze, płasko ułożone kartki w równym świetle. Uwzględnij cztery znaczniki narożne i kod QR. Możesz wydrukować ponownie wybraną stronę.
 4. Dodaj pliki JPEG, PNG lub PDF w dowolnej kolejności. Jedna partia może obejmować 20 stron i 48 MB, a pojedynczy obraz do 32 megapikseli. QR identyfikuje stronę i pola. Przy długich zestawach niestandardowych zachowaj projekt, aby odtworzyć pełny wybór na innym urządzeniu. Działa również [polski szablon A4 z 80 znakami na sześciu stronach](Pismak-PL.pdf).
-5. W podglądzie ostatniej partii skanów wybierz stronę i kliknij pole. Porównaj skan z wynikiem, ustaw czułość przed retuszem, popraw kreski i zapisz znak. Ponowna zmiana czułości odtwarza znak ze skanu. Wycinki pozostają w pamięci karty, a projekt przechowuje zapisane kontury. Sprawdź oznaczone i puste pola. Możesz wydrukować tylko brakujące znaki. Edytuj znak myszą, rysikiem lub strzałkami z Shift. Spacja stawia punkt. Aby wykorzystać pismo z rodzinnych dokumentów, wczytaj w edytorze przycięte zdjęcie jednego znaku za zgodą autora.
+5. W podglądzie ostatniej partii skanów wybierz stronę i kliknij pole. Porównaj skan z wynikiem, ustaw czułość przed retuszem, popraw kreski i zapisz znak. Ponowna zmiana czułości odtwarza znak ze skanu. Wycinki pozostają w pamięci karty, a projekt przechowuje zapisane kontury. Sprawdź oznaczone i puste pola. Możesz wydrukować tylko brakujące znaki. Edytuj znak myszą, rysikiem lub strzałkami z Shift. Spacja stawia punkt. Aby wykorzystać pismo z rodzinnych dokumentów, wczytaj w edytorze przycięte zdjęcie jednego znaku za zgodą autora. W galerii wyszukaj np. **ą** lub **Ą**. Wyszukiwarka rozróżnia wielkość liter. Przycisk **Zapisz i dalej** prowadzi przez wyniki filtra albo pola wybranej strony skanu. Na telefonie **Pokaż skan** włącza porównanie. **Linie** zmieniają tylko widok edytora. Użyj Ctrl+Z, aby cofnąć zmianę, i Ctrl+Shift+Z, aby ją ponowić. Na Macu użyj klawisza Command zamiast Ctrl.
 6. Ustaw odstępy, wyrównanie do linii bazowej, pochylenie, grubość i metadane. Sprawdź podgląd przed pobraniem TTF, OTF, WOFF lub WOFF2. Możesz też wyeksportować próbkę PDF, kontury SVG albo ZIP ze wszystkimi formatami fontu i konturami SVG. ZIP pomija plik roboczy i wykluczone znaki.
 7. Przy ponownym skanowaniu arkusza Pismak domyślnie uzupełnia braki. Porównaj próbki, aby zastąpić konkretny znak lub dodać wariant. Puste pola nie usuwają zapisanych liter.
 8. W razie konfliktu kart pobierz dodatkowy zapis w menu **Projekt**. Aby do niego wrócić, otwórz pobraną kopię w świeżo wczytanej karcie. Przy nieobsługiwanej wersji zapisu pobierz oryginał. Po potwierdzeniu możesz go zachować w menu **Projekt** i wznowić zapis.
@@ -61,7 +61,7 @@ W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków
 
 ## Uruchomienie lokalne
 
-Wersja 0.16.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.17.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv
@@ -76,9 +76,9 @@ Otwórz [wersję polską](http://localhost:3000/) albo [angielską](http://local
 
 ## Przygotowanie wydania
 
-Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.16.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła.
+Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.17.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła.
 
-Rozpakuj `Pismak-0.16.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
+Rozpakuj `Pismak-0.17.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
 
 Przed otwarciem dostępu sprawdź na docelowej domenie obie wersje językowe, ponowne otwarcie bez sieci, import PDF i eksport TTF. Zweryfikuj prawdziwe skany za zgodą autorów, kanał prywatnych zgłoszeń bezpieczeństwa oraz publiczny kontakt do licencji komercyjnych. Osobno sprawdź historię Git i prawa do materiałów, zanim udostępnisz repozytorium.
 

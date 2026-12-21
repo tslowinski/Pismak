@@ -2,6 +2,12 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.17.0 · 2026-12-21
+
+- Search the filtered gallery by character and save directly to advance through matches or scan cells.
+- Mobile editing includes larger controls, sticky save buttons and optional scan comparison. Additional touches no longer connect separate strokes.
+- Undo and redo shortcuts, discard confirmation and validation of imported images protect edits. Redo now preserves explicit glyph deletion.
+
 ## 0.16.0 · 2026-12-20
 
 - A portable PYZ launcher runs with standard Python. The web archive includes headers for static HTTPS hosting.

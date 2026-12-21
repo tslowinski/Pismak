@@ -121,7 +121,7 @@
   "close": "Close",
   "replace": "Replace this project? Save a copy first if you want to keep it.",
   "remove": "Remove",
-  "pad": "Draw with a pointer or Shift and arrow keys. Space adds a dot.",
+  "pad": "Draw with touch, pen, mouse or Shift and arrow keys. Space places a dot.",
   "loading": "Processing",
   "empty": "Choose at least one character.",
   "blank": "No ink detected. Use a darker pen or the editor.",
@@ -256,5 +256,13 @@
   "preparing": "Preparing for offline use…",
   "updateReady": "Update ready. Close all Pismak tabs and reopen the app.",
   "retryOffline": "Try again",
-  "needsHttps": "Offline mode requires HTTPS or a local server."
+  "needsHttps": "Offline mode requires HTTPS or a local server.",
+  "findGlyph": "Find a glyph",
+  "noGlyph": "No matching glyphs",
+  "pen": "Pen",
+  "guides": "Guides",
+  "geometry": "Position and size",
+  "saveNext": "Save and next",
+  "discardGlyph": "Discard unsaved changes to this glyph?",
+  "showScan": "Show scan"
 }

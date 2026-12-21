@@ -946,6 +946,14 @@ const edit = editor($, t, (item, g) => {
   persist();
   gallery();
 });
+function editSequence(sequence, index, sources) {
+  const item = sequence[index];
+  const next =
+    index + 1 < sequence.length
+      ? () => editSequence(sequence, index + 1, sources)
+      : null;
+  edit(item, p.ink[key(item)], sources?.[index] ?? sourceFor(item), next);
+}
 function sourceFor(a) {
   const current = scans[+$("scanPage").value];
   for (const s of [current, ...scans]) {
@@ -965,10 +973,16 @@ function review() {
   const grid = $("scanGrid");
   grid.style.gridTemplateColumns = "repeat(" + columns + ",minmax(36px,1fr))";
   grid.replaceChildren(
-    ...s.glyphs.map((g) => {
+    ...s.glyphs.map((g, i) => {
       const a = [g.char, g.v],
         current = p.ink[key(a)];
-      const cell = button("", () => edit(a, current, g));
+      const cell = button("", () =>
+        editSequence(
+          s.glyphs.map(({ char, v }) => [char, v]),
+          i,
+          s.glyphs,
+        ),
+      );
       cell.setAttribute(
         "aria-label",
         t("edit") + " " + g.char + " · " + (g.v + 1),
@@ -1041,10 +1055,13 @@ function gallery() {
     filled.filter((a) => a[2].warn).length;
   const scroll = $("glyphs").scrollTop;
   $("glyphs").replaceChildren();
+  const query = $("findGlyph").value.normalize("NFC");
+  const matches = [];
   for (const a of items) {
     const g = p.ink[key(a)],
       filter = $("filter").value;
     if (
+      !a[0].includes(query) ||
       (filter === "empty" && g) ||
       (filter === "ready" && !g) ||
       (filter === "warn" && !g?.warn)
@@ -1052,7 +1069,8 @@ function gallery() {
       continue;
     const label =
       a[0] + (a[1] ? " ·" + (a[1] + 1) : "") + (g?.warn ? " ⚠" : "");
-    const b = button(label, () => edit(a, g, sourceFor(a)));
+    const index = matches.push(a) - 1;
+    const b = button(label, () => editSequence(matches, index));
     b.setAttribute(
       "aria-label",
       label + " " + (g ? t("readyLabel") : t("missing")),
@@ -1060,9 +1078,14 @@ function gallery() {
     if (g) b.append(paint(g, 80));
     $("glyphs").append(b);
   }
+  $("noGlyph").hidden = !!matches.length;
+  $("glyphs").hidden = !matches.length;
   $("glyphs").scrollTop = scroll;
 }
-$("filter").onchange = gallery;
+$("filter").onchange = $("findGlyph").oninput = () => {
+  $("glyphs").scrollTop = 0;
+  gallery();
+};
 function step(n) {
   active = n;
   if (n !== 2) review();
@@ -1072,6 +1095,7 @@ function step(n) {
     b.setAttribute("aria-current", i === n ? "step" : "false");
   });
   if (n === 2) {
+    $("findGlyph").value = "";
     $("filter").value = "all";
     gallery();
   }

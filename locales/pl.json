@@ -121,7 +121,7 @@
   "close": "Zamknij",
   "replace": "Zastąpić bieżący projekt? Najpierw zapisz kopię, jeśli chcesz go zachować.",
   "remove": "Usuń",
-  "pad": "Rysuj myszą albo strzałkami z Shift. Spacja stawia punkt.",
+  "pad": "Rysuj palcem, rysikiem, myszą albo strzałkami z Shift. Spacja stawia punkt.",
   "loading": "Przetwarzanie",
   "empty": "Wybierz przynajmniej jeden znak.",
   "blank": "Nie wykryto pisma. Użyj ciemniejszego pisaka lub edytora.",
@@ -256,5 +256,13 @@
   "preparing": "Przygotowywanie do pracy offline…",
   "updateReady": "Aktualizacja gotowa. Zamknij wszystkie karty Pismaka i otwórz go ponownie.",
   "retryOffline": "Ponów próbę",
-  "needsHttps": "Tryb offline wymaga HTTPS lub lokalnego serwera."
+  "needsHttps": "Tryb offline wymaga HTTPS lub lokalnego serwera.",
+  "findGlyph": "Szukaj znaku",
+  "noGlyph": "Brak pasujących znaków",
+  "pen": "Pióro",
+  "guides": "Linie",
+  "geometry": "Położenie i rozmiar",
+  "saveNext": "Zapisz i dalej",
+  "discardGlyph": "Odrzucić niezapisane zmiany tego znaku?",
+  "showScan": "Pokaż skan"
 }

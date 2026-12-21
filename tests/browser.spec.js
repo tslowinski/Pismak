@@ -1490,3 +1490,96 @@ test("offline preparation offers retry on failure", async ({ page }) => {
   await expect(page.locator("#offline")).toContainText("Nie udało");
   await expect(page.locator("#download")).toBeEnabled();
 });
+
+test.describe("touch editor", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 320, height: 568 },
+  });
+  test("one finger draws, a second contact cannot join the stroke", async ({
+    page,
+  }) => {
+    await start(page);
+    await page.tap('nav [data-step="2"]');
+    await page.selectOption("#filter", "empty");
+    const tiles = page.locator("#glyphs button");
+    const next = await tiles.nth(1).innerText();
+    await tiles.first().tap();
+    const dialog = page.locator("#editor");
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    await expect(page.locator("#apply")).toBeInViewport();
+    await page.tap("#padGuides");
+    await expect(page.locator("#pad")).toHaveClass("plain");
+    const pad = page.locator("#pad"),
+      box = await pad.boundingBox();
+    const session = await page.context().newCDPSession(page);
+    const send = (type, ...touchPoints) =>
+      session.send("Input.dispatchTouchEvent", { type, touchPoints });
+    const a = { x: box.x + box.width / 4, y: box.y + box.height / 4, id: 1 };
+    const b = { ...a, x: box.x + box.width * 0.8, id: 2 };
+    await send("touchStart", a);
+    await send("touchStart", a, b);
+    await send("touchMove", { ...a, y: a.y + box.height / 2 }, b);
+    await send("touchEnd");
+    const marks = await pad.evaluate((el) => {
+      const ctx = el.getContext("2d");
+      return [
+        ctx.getImageData(55, 105, 10, 20),
+        ctx.getImageData(120, 0, 120, 240),
+      ].map((im) => im.data.some((v) => v > 0));
+    });
+    expect(marks).toEqual([true, false]);
+    await page.tap("#saveNext");
+    await expect(page.locator("#editing")).toContainText(next.trim() + " · 1");
+    await expect(page.locator("#undo")).toBeDisabled();
+    await expect(tiles).toHaveCount(79);
+    await pad.tap();
+    await expect(page.locator("#undo")).toBeEnabled();
+    page.once("dialog", (d) => d.dismiss());
+    await page.tap("#editor .close");
+    await expect(dialog).toBeVisible();
+    await page.tap("#undo");
+    await page.tap("#editor .close");
+    await expect(dialog).toBeHidden();
+  });
+});
+test("case-sensitive glyph search, safe image replacement and redo deletion", async ({
+  page,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  await page.fill("#findGlyph", "x");
+  await expect(page.locator("#noGlyph")).toBeVisible();
+  await page.fill("#findGlyph", "a\u0328");
+  await expect(page.locator("#glyphs button")).toHaveCount(1);
+  await page.click("#glyphs button");
+  await expect(page.locator("#editing")).toHaveText("ą · 1");
+  await expect(page.locator("#saveNext")).toBeHidden();
+  const image = () => page.locator("#pad").evaluate((el) => el.toDataURL());
+  const before = await image();
+  const blank = await page.evaluate(
+    () => document.createElement("canvas").toDataURL().split(",")[1],
+  );
+  await page.setInputFiles("#single", {
+    name: "blank.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(blank, "base64"),
+  });
+  await expect(page.locator("#drawError")).toBeVisible();
+  expect(await image()).toBe(before);
+  await page.click("#geometry summary");
+  await page.locator("#scale").press("ArrowLeft");
+  await expect(page.locator('output[for="scale"]')).toHaveText("99%");
+  await page.keyboard.press("Control+z");
+  expect(await image()).toBe(before);
+  await page.click("#clear");
+  await page.keyboard.press("Control+z");
+  expect(await image()).toBe(before);
+  await page.keyboard.press("Control+Shift+z");
+  await page.click("#apply");
+  await expect(page.locator("#report")).toContainText("10 / 11");
+  await expect(page.locator("#glyphs canvas")).toHaveCount(0);
+});

@@ -63,81 +63,149 @@ export function showCrop(c, crop) {
 export function editor($, t, commit) {
   const pad = $("pad"),
     ctx = pad.getContext("2d", { willReadFrequently: true });
-  const reset = () => {
-    for (const k of ["dx", "dy", "angle", "scale"])
-      $(k).value = k === "scale" ? 100 : 0;
-  };
-  let current,
+  const dialog = $("editor");
+  let thresholdBefore = 160;
+  const transforms = ["dx", "dy", "angle", "scale"];
+  const units = { angle: "°", scale: "%" };
+  function updateValues() {
+    for (const id of [...transforms, "brush"])
+      dialog.querySelector('output[for="' + id + '"]').value =
+        $(id).value + (units[id] || " px");
+  }
+  $("brush").oninput = updateValues;
+  function reset() {
+    for (const k of transforms) $(k).value = k === "scale" ? 100 : 0;
+    snapshot = null;
+    updateValues();
+  }
+  let needsReview,
+    current,
+    next,
     last,
+    snapshot,
+    activePointer,
+    initial,
     undo = [],
     redo = [],
-    snapshot,
-    erase = false;
+    cleared = false,
+    erase = false,
+    revision = 0;
   const copy = () => ctx.getImageData(0, 0, 240, 240);
-  function replace(im) {
-    cleared = false;
-    ctx.putImageData(im, 0, 0);
-    reset();
-    snapshot = null;
+  function refresh() {
+    revision++;
+    $("drawError").hidden = true;
+    $("undo").disabled = !undo.length;
+    $("redo").disabled = !redo.length;
+  }
+  function state() {
+    return { image: copy(), cleared, threshold: thresholdBefore };
   }
   function save() {
-    cleared = false;
-    undo.push(copy());
-    undo = undo.slice(-25);
+    undo.push(state());
+    if (undo.length > 25) undo.shift();
     redo = [];
+    cleared = false;
     reset();
-    snapshot = null;
+    refresh();
   }
-  let cleared = false;
+  function replay(from, to) {
+    if (!from.length || activePointer != null) return;
+    to.push(state());
+    const previous = from.pop();
+    ctx.putImageData(previous.image, 0, 0);
+    cleared = previous.cleared;
+    $("threshold").value = thresholdBefore = previous.threshold;
+    reset();
+    refresh();
+  }
   $("clear").onclick = () => {
     save();
     cleared = true;
     ctx.clearRect(0, 0, 240, 240);
   };
-  $("undo").onclick = () => {
-    if (undo.length) {
-      redo.push(copy());
-      replace(undo.pop());
-    }
+  $("undo").onclick = () => replay(undo, redo);
+  $("redo").onclick = () => replay(redo, undo);
+  dialog.onkeydown = (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k !== "z" && k !== "y") return;
+    e.preventDefault();
+    $(k === "y" || e.shiftKey ? "redo" : "undo").click();
   };
-  $("redo").onclick = () => {
-    if (redo.length) {
-      undo.push(copy());
-      replace(redo.pop());
-    }
+  function chooseTool(rubber) {
+    erase = rubber;
+    $("pen").setAttribute("aria-pressed", !erase);
+    $("eraser").setAttribute("aria-pressed", erase);
+  }
+  $("pen").onclick = () => chooseTool(false);
+  $("eraser").onclick = () => chooseTool(true);
+  $("padGuides").onclick = () => {
+    $("padGuides").setAttribute("aria-pressed", !pad.classList.toggle("plain"));
   };
-  $("eraser").onclick = () => {
-    $("eraser").setAttribute("aria-pressed", (erase = !erase));
+  $("showScan").onclick = () => {
+    $("showScan").setAttribute(
+      "aria-expanded",
+      $("comparison").classList.toggle("expanded"),
+    );
+  };
+  function canDiscard() {
+    return !undo.length || !changed() || confirm(t("discardGlyph"));
+  }
+  function changed() {
+    return copy().data.some((v, i) => v !== initial.data[i]);
+  }
+  dialog.oncancel = (e) => {
+    if (!canDiscard()) e.preventDefault();
+  };
+  dialog.querySelector(".close").onclick = () => {
+    if (canDiscard()) dialog.close();
   };
   function stroke(pt) {
     ctx.lineWidth = +$("brush").value;
     ctx.lineCap = "round";
     ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
     ctx.beginPath();
-    ctx.moveTo(...(last || pt));
-    ctx.lineTo(...pt);
-    ctx.stroke();
+    if (!last || (last[0] === pt[0] && last[1] === pt[1])) {
+      ctx.arc(...pt, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.moveTo(...last);
+      ctx.lineTo(...pt);
+      ctx.stroke();
+    }
     last = pt;
     ctx.globalCompositeOperation = "source-over";
   }
-  const point = (e) => [
-    (e.offsetX * 240) / pad.clientWidth,
-    (e.offsetY * 240) / pad.clientHeight,
-  ];
+  function point(e) {
+    const rect = pad.getBoundingClientRect();
+    return [
+      ((e.clientX - rect.left - pad.clientLeft) * 240) / pad.clientWidth,
+      ((e.clientY - rect.top - pad.clientTop) * 240) / pad.clientHeight,
+    ];
+  }
   pad.onpointerdown = (e) => {
-    save();
+    if (activePointer != null || !e.isPrimary || e.button !== 0) return;
     pad.setPointerCapture(e.pointerId);
+    activePointer = e.pointerId;
+    save();
     stroke(point(e));
   };
   pad.onpointermove = (e) => {
-    if (last && pad.hasPointerCapture(e.pointerId)) stroke(point(e));
+    if (activePointer !== e.pointerId) return;
+    const samples = e.getCoalescedEvents?.();
+    for (const sample of samples?.length ? samples : [e]) stroke(point(sample));
   };
   pad.onlostpointercapture =
     pad.onpointercancel =
     pad.onpointerup =
-      () => (last = null);
+      (e) => {
+        if (activePointer !== e.pointerId) return;
+        activePointer = null;
+        last = null;
+      };
   let cursor = [120, 120];
   pad.onkeydown = (e) => {
+    if (activePointer != null) return;
     if (
       !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)
     )
@@ -158,14 +226,16 @@ export function editor($, t, commit) {
       last = null;
     }
   };
-  for (const k of ["dx", "dy", "angle", "scale"])
+  for (const k of transforms)
     $(k).oninput = () => {
       if (!snapshot) {
+        const value = $(k).value;
+        save();
+        $(k).value = value;
         snapshot = canvas(240);
         snapshot.getContext("2d").drawImage(pad, 0, 0);
-        undo.push(copy());
-        redo = [];
       }
+      updateValues();
       ctx.clearRect(0, 0, 240, 240);
       ctx.save();
       ctx.translate(120 + Number($("dx").value), 120 + Number($("dy").value));
@@ -179,6 +249,7 @@ export function editor($, t, commit) {
     const f = e.target.files[0];
     e.target.value = "";
     if (!f) return;
+    const request = revision;
     try {
       if (f.size > 12000000) throw Error("limit");
       const { size } = await import("../../app/processing/input");
@@ -186,31 +257,36 @@ export function editor($, t, commit) {
       if (w * h > 32000000) throw Error("limit");
       const img = await createImageBitmap(f),
         r = 200 / Math.max(img.width, img.height);
-      save();
-      ctx.clearRect(0, 0, 240, 240);
-      ctx.drawImage(
-        img,
-        120 - (img.width * r) / 2,
-        120 - (img.height * r) / 2,
-        img.width * r,
-        img.height * r,
-      );
+      const stage = canvas(240);
+      stage
+        .getContext("2d")
+        .drawImage(
+          img,
+          120 - (img.width * r) / 2,
+          120 - (img.height * r) / 2,
+          img.width * r,
+          img.height * r,
+        );
       img.close();
-      const paths = trace(pad);
+      if (request !== revision || !dialog.open) return;
+      const paths = trace(stage);
       if (!paths.length) {
         drawError();
         return;
       }
-      replace(paint({ paths }).getContext("2d").getImageData(0, 0, 240, 240));
+      save();
+      ctx.clearRect(0, 0, 240, 240);
+      ctx.drawImage(paint({ paths }), 0, 0);
     } catch {
-      alert(t("badfile"));
+      if (request === revision && dialog.open) alert(t("badfile"));
     }
   };
   function drawError() {
     $("drawError").textContent = t("traceError");
     $("drawError").hidden = false;
   }
-  $("apply").onclick = () => {
+  function apply(advance) {
+    if (activePointer != null) return;
     const paths = trace(pad);
     if (
       !paths.length &&
@@ -219,30 +295,42 @@ export function editor($, t, commit) {
       drawError();
       return;
     }
-    commit(current, paths.length ? { paths } : null);
-    $("editor").close();
-  };
-  return (item, g, original) => {
+    if (changed() || needsReview)
+      commit(current, paths.length ? { paths } : null);
+    if (advance && next) next();
+    else dialog.close();
+  }
+  $("apply").onclick = () => apply(false);
+  $("saveNext").onclick = () => apply(true);
+  return (item, g, original, advance) => {
+    next = advance;
+    $("saveNext").hidden = !next;
+    $("comparison").classList.remove("expanded");
+    $("showScan").hidden = !original;
+    $("showScan").setAttribute("aria-expanded", false);
     cleared = false;
-    $("drawError").hidden = true;
     $("source").hidden =
       $("adjust").hidden =
       $("editedLabel").hidden =
         !original;
     $("comparison").classList.toggle("compare", !!original);
-    $("threshold").value = 160;
+    $("threshold").value = thresholdBefore = 160;
     if (original) {
       showCrop($("raw"), original.crop);
       $("restore").onclick = () => {
         save();
         ctx.clearRect(0, 0, 240, 240);
         ctx.drawImage(paint(original), 0, 0);
-        $("threshold").value = 160;
+        $("threshold").value = thresholdBefore = 160;
       };
+
       let adjusting = false;
       $("threshold").oninput = () => {
-        if (!adjusting) save();
+        if (!adjusting) {
+          save();
+        }
         adjusting = true;
+        thresholdBefore = $("threshold").value;
         ctx.clearRect(0, 0, 240, 240);
         ctx.drawImage($("raw"), 0, 0, 240, 240);
         ctx.clearRect(0, 0, 240, 51);
@@ -255,22 +343,34 @@ export function editor($, t, commit) {
       };
       $("threshold").onchange = () => (adjusting = false);
     }
-    $("editor").onclose = () => {
+    dialog.onclose = () => {
+      if (dialog.open) return;
+      initial = next = snapshot = null;
+      undo = [];
+      redo = [];
+      $("threshold").onchange = null;
       $("restore").onclick = null;
       $("threshold").oninput = null;
       $("raw").width = 120;
     };
-    erase = false;
-    $("eraser").setAttribute("aria-pressed", "false");
+    chooseTool(false);
+    cursor = [120, 120];
+    pad.style.removeProperty("--x");
+    pad.style.removeProperty("--y");
+    activePointer = last = null;
     current = item;
+    needsReview = !!g?.warn;
     undo = [];
     redo = [];
-    snapshot = null;
     reset();
     $("editing").textContent = item[0] + " · " + (item[1] + 1);
     pad.setAttribute("aria-label", t("pad"));
     ctx.clearRect(0, 0, 240, 240);
     ctx.drawImage(paint(g), 0, 0);
-    $("editor").showModal();
+    initial = copy();
+    refresh();
+    if (!dialog.open) dialog.showModal();
+    else $("pen").focus();
+    dialog.scrollTop = 0;
   };
 }

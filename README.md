@@ -10,7 +10,7 @@
 
 ## Try the beta
 
-With Python 3.12 installed, obtain `Pismak-0.16.0.pyz` from the release package. Run `python3 Pismak-0.16.0.pyz --en` in its folder (Windows: `py Pismak-0.16.0.pyz --en`). Only the standard library is needed. The launcher opens [local Pismak](http://127.0.0.1:8765/en.html). Use Ctrl+C to stop the server. Omit `--en` for Polish or add `--no-browser` to prevent automatic opening.
+With Python 3.12 installed, obtain `Pismak-0.17.0.pyz` from the release package. Run `python3 Pismak-0.17.0.pyz --en` in its folder (Windows: `py Pismak-0.17.0.pyz --en`). Only the standard library is needed. The launcher opens [local Pismak](http://127.0.0.1:8765/en.html). Use Ctrl+C to stop the server. Omit `--en` for Polish or add `--no-browser` to prevent automatic opening.
 
 Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Save a project backup before switching devices, browsers, domains or ports. Browser storage is separate for each origin. On a shared computer, clear site data and remove downloaded copies after use.
 
@@ -20,7 +20,7 @@ Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Sav
 2. Choose 4 to 16 cells per A4 page (210 × 297 mm), portrait or landscape. With the writing exercise, the default 80 characters take 6 pages at 16 cells, 11 at 8 cells or 21 at 4 cells. Use **Print** (up to 20 pages) or download a PDF. Longer sets come in a ZIP containing PDFs of up to 20 pages each. Print on A4 at 100%.
 3. Write below each label in dark ink. Rest letters on the lowest guide, leaving room below for descenders. Keep borders clear. Photograph one flat sheet at a time in even light. Include all four corner markers and the QR code. You can reprint an individual page.
 4. Add JPEG, PNG or PDF files in any order. Each batch supports 20 pages, 48 MB and 32 megapixels per image. The QR identifies the page and its cells. For long custom selections, keep your project to recover the full selection across devices. The [six-page Polish A4 sample with 80 characters](Pismak-PL.pdf) also works.
-5. Choose a page from the latest scan batch and click a cell. Compare the scan with the result, adjust sensitivity before retouching, fix the strokes and save the glyph. Changing sensitivity again rebuilds the glyph from the scan. Crops stay in tab memory. The project keeps the saved outlines. Inspect flagged or missing cells and reprint just the missing ones. Edit a glyph with a pointer, stylus or Shift and arrow keys. Use Space to draw a dot. To work from family papers, import your own cropped image of one character in the editor with permission from the author.
+5. Choose a page from the latest scan batch and click a cell. Compare the scan with the result, adjust sensitivity before retouching, fix the strokes and save the glyph. Changing sensitivity again rebuilds the glyph from the scan. Crops stay in tab memory. The project keeps the saved outlines. Inspect flagged or missing cells and reprint just the missing ones. Edit a glyph with a pointer, stylus or Shift and arrow keys. Use Space to draw a dot. To work from family papers, import your own cropped image of one character in the editor with permission from the author. Search for **ą** or **Ą** in the gallery. Search is case-sensitive. **Save and next** works through the filtered results or cells on the selected scan page. On phones, **Show scan** opens a comparison. **Guides** only affects the editor display. Use Ctrl+Z to undo and Ctrl+Shift+Z to redo. On Mac, use Command instead of Ctrl.
 6. Set spacing, baseline alignment, slant, weight and font metadata. Preview your writing before downloading TTF, OTF, WOFF or WOFF2. Export a PDF specimen, SVG outlines or a ZIP with all font formats and SVG outlines. This ZIP omits the editable project and excluded glyphs.
 7. Repeated sheet scans fill gaps by default. Compare samples to replace a glyph or add a variant. Blank cells preserve saved outlines.
 8. If tabs conflict, download the extra copy under **Project**. Reopen the downloaded copy in a freshly loaded tab. For unsupported data, download the original record. You can confirm archiving it under **Project** to resume saving.
@@ -61,7 +61,7 @@ In the editor, expand the missing characters list. For a letter with three varia
 
 ## Run locally
 
-Version 0.16.0 is a beta release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.17.0 is a beta release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv
@@ -76,9 +76,9 @@ Open [English](http://localhost:3000/en.html) or [Polish](http://localhost:3000/
 
 ## Preparing a release
 
-After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.16.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source.
+After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.17.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source.
 
-Extract `Pismak-0.16.0-web.zip` to the root of a dedicated HTTPS origin. Use a host that supports `_headers` or configure [equivalent headers](static/headers.json). Serve `.mjs` as JavaScript, `.wasm` as `application/wasm` and `.traineddata.gz` as gzip files without transparent decoding. Keep original paths, the license and third-party notices. Do not rewrite missing resources to index.html.
+Extract `Pismak-0.17.0-web.zip` to the root of a dedicated HTTPS origin. Use a host that supports `_headers` or configure [equivalent headers](static/headers.json). Serve `.mjs` as JavaScript, `.wasm` as `application/wasm` and `.traineddata.gz` as gzip files without transparent decoding. Keep original paths, the license and third-party notices. Do not rewrite missing resources to index.html.
 
 Before opening access, test both languages, offline reload, PDF import and TTF export on the target domain. Verify real scans with permission, a private security reporting channel and a public commercial license contact. Separately review Git history and distribution rights before making the repository public.
 

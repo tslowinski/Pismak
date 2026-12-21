@@ -821,7 +821,8 @@ summary {
   width: 100%;
 }
 #pad {
-  width: min(100%, 36vh);
+  width: min(100%, 40dvh);
+  border-radius: 8px;
   display: block;
   margin: auto;
   touch-action: none;
@@ -848,17 +849,11 @@ summary {
     ),
     white;
 }
-#editor {
-  padding: 18px 26px;
-}
 #editor h2 {
   margin: 0 auto 10px;
 }
 #editor input[type="range"] {
   vertical-align: middle;
-}
-#editor .row {
-  font-size: 14px;
 }
 #editor .camera {
   display: block;
@@ -1412,4 +1407,157 @@ nav button {
 }
 footer button {
   min-height: 30px;
+}
+
+.row:has(#findGlyph) {
+  align-items: end;
+}
+.row:has(#findGlyph) label {
+  flex: 1 1 120px;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+}
+#findGlyph,
+#filter {
+  display: block;
+  width: 100%;
+  margin: 5px 0 0;
+  height: 44px;
+  font-size: 16px;
+}
+#missing {
+  min-height: 44px;
+}
+#editor {
+  width: min(600px, 96vw);
+  max-width: 96vw;
+  max-height: 96dvh;
+  padding: 16px 20px 0;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 76px;
+}
+#editing {
+  font-size: 24px;
+  overflow-wrap: anywhere;
+  padding-right: 42px;
+}
+#editor .close {
+  width: 44px;
+  height: 44px;
+}
+#pad.plain:not(:focus-visible) {
+  background: white;
+}
+#showScan {
+  display: none;
+}
+.drawingTools,
+.editorActions {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0;
+}
+.drawingTools button,
+.editorActions button {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-size: 14px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.drawingTools button[aria-pressed="true"] {
+  border-color: var(--blue);
+}
+#editor input[type="range"] {
+  accent-color: var(--blue);
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+}
+.brushSize {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 14px;
+}
+#brush {
+  flex: 1;
+}
+#editor output {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#editor .fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+#editor .camera,
+#editor summary {
+  padding: 12px 0;
+  min-height: 44px;
+  max-width: 100%;
+}
+#editor .camera:focus-within {
+  outline: 2px solid currentColor;
+}
+.editorActions {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  background: inherit;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  margin: 0;
+}
+.editorActions button {
+  height: 48px;
+}
+@media (max-width: 600px) {
+  #editor {
+    padding: 12px 12px 0;
+  }
+  #editor #pad,
+  #editor .compare #pad {
+    width: min(100%, max(212px, 43dvh));
+  }
+  #comparison.compare:not(.expanded) {
+    display: block;
+  }
+  #comparison:not(.expanded) :is(#source, #editedLabel) {
+    display: none;
+  }
+  #showScan {
+    display: inline-flex;
+  }
+  .drawingTools {
+    gap: 4px;
+  }
+  .drawingTools button {
+    font-size: 13px;
+  }
+  #editor #adjust {
+    gap: 4px;
+  }
+  #adjust label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+  }
+  #threshold {
+    flex: 1;
+  }
+  #editor #restore {
+    min-height: 44px;
+  }
+  .bar nav button,
+  #density button,
+  .tools button,
+  .tools select {
+    min-height: 44px;
+  }
 }

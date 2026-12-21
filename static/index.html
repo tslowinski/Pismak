@@ -259,8 +259,10 @@
               <option value="ready">{{ready}}</option>
             </select></label
           >
+          <label>{{findGlyph}}<input type="search" id="findGlyph" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
           <button id="missing" class="link">{{missing_pdf}}</button>
         </div>
+        <p id="noGlyph" role="status" hidden>{{noGlyph}}</p>
         <div id="glyphs"></div>
         <button class="primary" id="make">
           {{preview_font}} <span data-icon="right"></span>
@@ -524,7 +526,13 @@
   </dialog>
   <dialog id="editor" aria-labelledby="editing">
     <button class="close">×</button>
-    <h2 id="editing"></h2>
+    <h2 id="editing" aria-live="polite"></h2>
+    <div class="drawingTools">
+      <button id="pen" aria-pressed="true">{{pen}}</button>
+      <button id="eraser" aria-pressed="false">{{eraser}}</button>
+      <button id="padGuides" aria-pressed="true">{{guides}}</button>
+      <button id="showScan" aria-expanded="false" aria-controls="source" hidden>{{showScan}}</button>
+    </div>
     <div id="comparison">
       <div id="source" hidden>
         <span>{{original}}</span
@@ -542,23 +550,25 @@
       /></label>
       <button id="restore" class="link">{{restore}}</button>
     </div>
-    <div class="row">
-      <button id="eraser" aria-pressed="false">{{eraser}}</button
-      ><button id="undo">{{undo}}</button><button id="redo">{{redo}}</button
+    <div class="drawingTools">
+      <button id="undo">{{undo}}</button><button id="redo">{{redo}}</button
       ><button id="clear">{{clear}}</button>
     </div>
     <label
-      >{{brush}}<input type="range" id="brush" min="1" max="25" value="6"
+       class="brushSize">{{brush}} <output for="brush"></output><input type="range" id="brush" min="1" max="25" value="6"
     /></label>
+    <details id="geometry">
+    <summary>{{geometry}}</summary>
     <div class="grid fields">
-      <label>X<input id="dx" type="range" min="-100" max="100" /></label
-      ><label>Y<input id="dy" type="range" min="-100" max="100" /></label>
+      <label>X<output for="dx"></output><input id="dx" type="range" min="-100" max="100" /></label
+      ><label>Y<output for="dy"></output><input id="dy" type="range" min="-100" max="100" /></label>
       <label
-        >{{scale}}<input id="scale" type="range" min="30" max="200" /></label
+        >{{scale}}<output for="scale"></output><input id="scale" type="range" min="30" max="200" /></label
       ><label
-        >{{rotate}}<input id="angle" type="range" min="-180" max="180"
+        >{{rotate}}<output for="angle"></output><input id="angle" type="range" min="-180" max="180"
       /></label>
     </div>
+    </details>
     <label class="camera link"
       >{{import_glyph_image}}<input
         type="file"
@@ -566,7 +576,10 @@
         accept="image/jpeg,image/png"
     /></label>
     <p id="drawError" role="alert" hidden></p>
-    <button class="primary" id="apply">{{save_glyph}}</button>
+    <div class="editorActions">
+      <button class="primary" id="apply">{{save_glyph}}</button>
+      <button id="saveNext">{{saveNext}}</button>
+    </div>
   </dialog>
   <dialog id="samples" aria-labelledby="sampleTitle">
     <button class="close">×</button>
