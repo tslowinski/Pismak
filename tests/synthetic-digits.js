@@ -1,8 +1,35 @@
 import { inspect } from "../app/processing/writing";
 import { canvas } from "../app/templates/sheet";
 
-// Re-render the same movements at five widths/spacing settings.
-// Pięć wariantów tych samych trajektorii i odstępów między cyframi.
+// Degrade only the simulated page. Keep labels and stroke coordinates fixed.
+// Zmieniamy wyłącznie obraz, zachowując wzorcowe opisy i punkty trajektorii.
+async function simulatePhoto(c, d, mode) {
+  const copy = canvas(c.width, c.height);
+  const g = copy.getContext("2d");
+  g.fillStyle = "white";
+  g.fillRect(0, 0, c.width, c.height);
+  if (mode === "tilt") {
+    g.translate(750, 875);
+    g.rotate(-0.05);
+    g.scale(0.92, 0.92);
+    g.translate(-750, -875);
+  }
+  if (mode === "shadow" || mode === "blur") g.filter = "blur(1.2px)";
+  g.drawImage(c, 0, 0);
+  if (mode === "shadow") {
+    g.filter = "none";
+    const gradient = g.createLinearGradient(0, 0, 1500, 1750);
+    gradient.addColorStop(0, "#00000000");
+    gradient.addColorStop(1, "#00000088");
+    g.fillStyle = gradient;
+    g.fillRect(0, 0, 1500, 1750);
+  }
+  const blob = await new Promise((r) => copy.toBlob(r, "image/jpeg", 0.74));
+  const bitmap = await createImageBitmap(blob);
+  d.drawImage(bitmap, 0, 0);
+  bitmap.close();
+}
+
 window.readBatch = async (data, mode) => {
   const c = canvas(1500, 1750);
   const d = c.getContext("2d", { willReadFrequently: true });
@@ -36,12 +63,18 @@ window.readBatch = async (data, mode) => {
     }
     rows.push(text);
   }
-  const lines = await inspect(c, "digits", false);
+  const photo = ["jpeg", "blur", "shadow", "tilt"].includes(mode);
+  if (photo) await simulatePhoto(c, d, mode);
+  const lines = await inspect(c, "digits", photo);
+  // Transformed rows no longer have fixed y coordinates. If a line is
+  // missing, charge the whole page instead of guessing its position.
+  if (photo && lines.length !== rows.length)
+    return { correct: 0, wrong: 0, unaligned: data.length };
   const totals = { correct: 0, wrong: 0, unaligned: 0 };
   rows.forEach((text, j) => {
-    const line = lines.find(
-      (r) => r.start >= j * 116 + 22 && r.end < j * 116 + 143,
-    );
+    const line = photo
+      ? lines[j]
+      : lines.find((r) => r.start >= j * 116 + 22 && r.end < j * 116 + 143);
     const output = line?.words.map((w) => w.text).join("");
     // Score a length mismatch against the whole row. Never shift later labels.
     if (output?.length !== text.length) totals.unaligned += text.length;

@@ -11,7 +11,9 @@
 - Dodano pisanie na ekranie z cofaniem i ponawianiem kresek. Kartki trafiają do kolejki odczytu bez linii pomocniczych.
 - Przed udostępnieniem paczki testowej na gałęzi 0.21.0 sprawdzane są sumy kontrolne i funkcje wersji przenośnej.
 - Dodano trzeci lokalny odczyt niepewnych wierszy, licznik unikalnych propozycji i dwustronne sprawdzanie dopasowania słów.
+- Dodano cztery warianty symulacji zdjęć odręcznych cyfr.
 - Dodano powtarzalne pomiary odczytu tekstu i cyfr offline z opisem niezgodnych długości wierszy i ograniczeń oceny.
+- Zmiana poleceń testowych npm nie wymusza ponownego pobrania zasobów offline.
 
 ## 0.20.0 · 2026-12-26
 

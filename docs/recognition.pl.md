@@ -32,6 +32,17 @@ Pobierz [oryginalne archiwum UCI](licenses/pen-digits.txt) poza katalog projektu
 
 Jeśli odczyt ma inną długość, cały wiersz trafia do ostatniej kolumny. Ocena do 100 punktów w interfejsie służy do ustalania kolejności sprawdzania. Nawet wysoka ocena nie gwarantuje prawidłowej cyfry.
 
+### Symulacja zdjęć
+
+Polecenie `npm run test:digits -- /ścieżka/pen.zip --photos` wykorzystuje te same cyfry i włącza usuwanie linii. Każdy obraz przechodzi przez JPEG o jakości 0,74. Rozmycie ma promień 1,2 px. Zacienienie to gradient na rozmytej kartce. W ostatniej próbie obraz jest obrócony o około 2,9° i pomniejszony do 92%. Jeśli brakuje wiersza, wszystkie cyfry na stronie są zaliczane do niezgodnych długości. Test nie odtwarza optyki konkretnego aparatu.
+
+| Obraz | Poprawne | Błędne | Niezgodna długość |
+| --- | ---: | ---: | ---: |
+| JPEG | 3370 | 88 | 40 |
+| Rozmycie | 3373 | 85 | 40 |
+| Zacienienie | 3368 | 90 | 40 |
+| Obrót | 3372 | 86 | 40 |
+
 ## Granice liter
 
 Osobno oceniono podział przy znanej transkrypcji na 2858 próbkach z [Character Trajectories, Ben Williams, UCI](https://doi.org/10.24432/C58G7V). To pojedyncze litery jednej osoby złożone w sztuczne wiersze. Przy równych odstępach 22 px liczba liter, dla których do właściwego wycinka trafiło mniej niż 95% punktów ruchu pióra, spadła z 395 do 0. Przy odstępach 8 px zostały 3 takie litery. Próba dotyczy podziału, nie odgadywania treści pisma łączonego. Surowe dane nie są częścią projektu.

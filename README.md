@@ -134,13 +134,13 @@ Open [English](http://localhost:3000/en.html) or [Polish](http://localhost:3000/
 
 ## Preparing a release
 
-After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.21.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source.
+After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.21.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source. The compatibility report receives the app version at build time. Changes to npm scripts alone leave the offline cache intact.
 
 Extract `Pismak-0.21.0-web.zip` to the root of a dedicated HTTPS origin. Use a host that supports `_headers` or configure [equivalent headers](static/headers.json). Serve `.mjs` as JavaScript, `.wasm` as `application/wasm` and `.traineddata.gz` as gzip files without transparent decoding. Keep original paths, the license and third-party notices. Do not rewrite missing resources to index.html.
 
 Before opening access, test both languages, offline reload, PDF import and TTF export on the target domain. Verify real scans with permission, a private security reporting channel and a public commercial license contact. Separately review Git history and distribution rights before making the repository public.
 
-[Recognition results and methodology](docs/recognition.md) · Run `npm run test:ocr` after `npm run release`. With the original UCI ZIP, use `npm run test:digits -- /path/to/pen.zip`. Both runs report aggregate counts.
+[Recognition results and methodology](docs/recognition.md) · Run `npm run test:ocr` after `npm run release`. With the original UCI ZIP, use `npm run test:digits -- /path/to/pen.zip`. Append `--photos` after the ZIP path to measure digit recognition with JPEG compression, blur, shadow and rotation. Both runs report aggregate counts.
 
 ## Verify
 

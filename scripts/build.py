@@ -85,6 +85,9 @@ for src, name in (
             src,
             "--bundle",
             "--alias:@pismak/catalog=" + str((out / "catalog.json").resolve()),
+            # Keep unrelated npm scripts out of the minifier's symbol frequency table.
+            # Zmiany poleceń testowych nie powinny unieważniać pamięci offline.
+            "--define:PISMAK_VERSION=" + json.dumps(version),
             "--format=esm",
             "--platform=browser",
             "--minify",

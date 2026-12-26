@@ -1,5 +1,5 @@
 import { inspect } from "../../app/processing/writing";
-import { version } from "../../package.json";
+const version = PISMAK_VERSION;
 
 // Use the real recognition path, including thresholding, but no user images.
 // Testuj ten sam tor odczytu na sztucznym obrazie bez dostępu do skanów.

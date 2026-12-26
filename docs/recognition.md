@@ -32,6 +32,17 @@ Download the [original UCI archive](licenses/pen-digits.txt) outside the reposit
 
 If lengths differ, the entire row counts toward the last column. Scores out of 100 help prioritize review. Even a high score can be wrong.
 
+### Simulated photos
+
+Use `npm run test:digits -- /path/to/pen.zip --photos` to test the same digits with rule removal enabled. Each image passes through JPEG at quality 0.74. The blur radius is 1.2 px. The shadow is a gradient on a blurred page. For the last case, the image rotates about 2.9° and scales to 92%. A missing row counts all digits on the page as unaligned. This test does not model any specific camera.
+
+| Image | Correct | Incorrect | Length mismatch |
+| --- | ---: | ---: | ---: |
+| JPEG | 3370 | 88 | 40 |
+| Blur | 3373 | 85 | 40 |
+| Shadow | 3368 | 90 | 40 |
+| Rotation | 3372 | 86 | 40 |
+
 ## Letter boundaries
 
 A separate experiment used a known transcript and 2,858 samples from [Character Trajectories, Ben Williams, UCI](https://doi.org/10.24432/C58G7V). These were isolated letters by one writer arranged in simulated lines. With 22 px gaps, the number of letters with under 95% of pen points assigned to their intended crop fell from 395 to 0. With 8 px gaps, 3 letters remained below that threshold. This measures segmentation given known labels. It does not measure recognition of connected cursive. The repository excludes raw data.

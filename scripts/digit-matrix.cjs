@@ -70,7 +70,10 @@ async function run() {
     const page = await browser.newPage();
     await page.route("**/*", (route) => route.abort());
     await page.addScriptTag({ content: code });
-    for (const mode of ["clear", "close", "uneven", "thin", "bold"]) {
+    const modes = process.argv.includes("--photos")
+      ? ["jpeg", "blur", "shadow", "tilt"]
+      : ["clear", "close", "uneven", "thin", "bold"];
+    for (const mode of modes) {
       const totals = { mode, correct: 0, wrong: 0, unaligned: 0 };
       for (let i = 0; i < data.length; i += 150) {
         const row = await page.evaluate(
