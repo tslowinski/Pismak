@@ -141,6 +141,7 @@ Pismak/
 │   ├── headers.json
 │   ├── index.html                 # Page layout / układ strony
 │   ├── js/
+│   │   ├── base.js
 │   │   ├── draw.js
 │   │   ├── library.js
 │   │   ├── main.js                # Template setup and uploads / konfiguracja szablonu i przesyłanie plików

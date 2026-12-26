@@ -1,3 +1,4 @@
+import { baseGlyph } from "./base";
 import { projectLibrary } from "./library";
 import { pairEditor } from "./pairs";
 import { inspect, inspectExercise } from "../../app/processing/writing";
@@ -1046,6 +1047,7 @@ function editSequence(sequence, index, sources) {
     sources?.[index] ?? sourceFor(item),
     next,
     p.options,
+    p.ink[key(item)] ? null : baseGlyph(item, ready()),
   );
 }
 function sourceFor(a) {

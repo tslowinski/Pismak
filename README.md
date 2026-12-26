@@ -28,6 +28,8 @@ Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Sav
 
 For grid scans, **Try separating strokes** appears if another sensitivity gives the expected number of parts and retains at least 75% of the ink. Compare the result before saving. Undo or restore the original to try again.
 
+Open an empty **ą** after drawing **a**, then select **Use as a base**. Draw the ogonek and save. This copies only the drawing. The original stays unchanged. If a matching variant is unavailable, the editor offers another reviewed variant from the selected characters.
+
 ## Several projects on one device
 
 Choose **Project → My projects**, enter a name and select **Save a copy in this browser**. Each save creates a separate version. Open it in the editor, download it or remove just that copy. Opening a copy replaces your current work after confirmation. Save the current version first if you need both. The project ID stays the same so printed sheets still match.

@@ -187,7 +187,8 @@ export function editor($, t, commit) {
     snapshot = null;
     updateValues();
   }
-  let savedGlyph,
+  let baseImage,
+    savedGlyph,
     current,
     next,
     last,
@@ -206,6 +207,7 @@ export function editor($, t, commit) {
     adjustingMetric = null;
     redraw();
     $("drawError").hidden = true;
+    $("useBase").hidden = !$("useBase").onclick || undo.length > 0;
     $("undo").disabled = !undo.length;
     $("redo").disabled = !redo.length;
   }
@@ -324,8 +326,8 @@ export function editor($, t, commit) {
   function currentPaths() {
     return savedGlyph && !changed() ? savedGlyph.paths : trace(pad);
   }
-  function changed() {
-    return copy().data.some((v, i) => v !== initial.data[i]);
+  function changed(reference = initial) {
+    return copy().data.some((v, i) => v !== reference.data[i]);
   }
   dialog.oncancel = (e) => {
     if (!canDiscard()) e.preventDefault();
@@ -476,12 +478,13 @@ export function editor($, t, commit) {
       if (request === revision && dialog.open) alert(t("badfile"));
     }
   };
-  function drawError() {
-    $("drawError").textContent = t("traceError");
+  function drawError(message = "traceError") {
+    $("drawError").textContent = t(message);
     $("drawError").hidden = false;
   }
   function apply(advance) {
     if (activePointer != null) return;
+    if (baseImage && !changed(baseImage)) return drawError("finishBase");
     const paths = currentPaths();
     if (
       !paths.length &&
@@ -497,7 +500,22 @@ export function editor($, t, commit) {
   }
   $("apply").onclick = () => apply(false);
   $("saveNext").onclick = () => apply(true);
-  return (item, g, original, advance, opts) => {
+  return (item, g, original, advance, opts, base) => {
+    baseImage = null;
+    $("useBase").onclick = null;
+    if (base) {
+      const [letter, index, glyph] = base;
+      $("useBase").textContent =
+        t("useBase") + " · " + letter + " (" + (index + 1) + ")";
+      $("useBase").onclick = () => {
+        if (activePointer != null || changed()) return;
+        save();
+        ctx.drawImage(paint(glyph), 0, 0);
+        baseImage = copy();
+        chooseTool(false);
+        pad.focus();
+      };
+    }
     options = opts;
     metrics = g?.metrics || {};
     showMetrics();
@@ -558,7 +576,8 @@ export function editor($, t, commit) {
     }
     dialog.onclose = () => {
       if (dialog.open) return;
-      initial = next = snapshot = savedGlyph = null;
+      $("useBase").onclick = null;
+      initial = next = snapshot = savedGlyph = baseImage = null;
       undo = [];
       redo = [];
       $("threshold").onchange = null;

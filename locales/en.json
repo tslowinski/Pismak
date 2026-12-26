@@ -220,6 +220,8 @@
   "cutKeys": "Letter boundaries. Up and down select a boundary, left and right move it.",
   "weakInk": "Too little ink",
   "touchingInk": "Stroke at edge",
+  "useBase": "Use as a base",
+  "finishBase": "Draw the missing part of the letter before saving.",
   "splitInk": "Try separating strokes",
   "checkMarks": "Check for merged strokes or dots",
   "checkDot": "Check dot",

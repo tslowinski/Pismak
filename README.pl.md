@@ -28,6 +28,8 @@ Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A
 
 Po skanie tabeli przycisk **Spróbuj rozdzielić kreski** pojawia się, gdy zmiana czułości daje oczekiwaną liczbę części znaku i zachowuje co najmniej 75% tuszu. Porównaj wynik przed zapisem. Możesz cofnąć zmianę lub przywrócić pierwotny odczyt.
 
+Po narysowaniu **a** otwórz puste **ą** i wybierz **Użyj jako bazy**. Dorysuj ogonek i zapisz literę. Kopiowany jest tylko rysunek. Oryginał pozostaje bez zmian. Gdy brakuje tego samego wariantu, edytor proponuje inny sprawdzony wariant spośród wybranych znaków.
+
 ## Kilka projektów na jednym urządzeniu
 
 Wybierz **Projekt → Moje projekty**, wpisz nazwę i kliknij **Zachowaj kopię w przeglądarce**. Każdy zapis tworzy oddzielną wersję. Możesz otworzyć kopię w edytorze, pobrać plik lub usunąć samą kopię. Otwarcie wymaga potwierdzenia, ponieważ zastępuje bieżącą pracę. Jeśli chcesz zachować obie wersje, przed przełączeniem zapisz także bieżącą. Identyfikator projektu pozostaje ten sam, dzięki czemu nadal pasują wydrukowane arkusze.

@@ -2507,3 +2507,83 @@ test("language switch in a stale tab preserves work and offers a local copy", as
   await expect(other.locator("#libraryStatus")).toContainText("nie jest");
   await expect(other.locator("#savedList li")).toHaveCount(0);
 });
+test("missing accents reuse an independent matching variant on a small screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await start(page);
+  await page.locator("summary").nth(1).click();
+  await page.selectOption("#variants", "2");
+  await page.click('nav [data-step="2"]');
+  const open = async (char, index = 0) => {
+    await page.fill("#findGlyph", char);
+    await page.locator("#glyphs button").nth(index).click();
+  };
+  const pad = page.locator("#pad");
+  const button = page.locator("#useBase");
+  for (let i = 0; i < 2; i++) {
+    await open("a", i);
+    await expect(button).toBeHidden();
+    if (i) for (let k = 0; k < 8; k++) await pad.press("ArrowRight");
+    await pad.press("Space");
+    await page.click("#apply");
+  }
+  const original = (await record(page)).ink;
+  await open("ą", 1);
+  await expect(button).toHaveText("Użyj jako bazy · a (2)");
+  await button.click();
+  await expect(button).toBeHidden();
+  await page.click("#apply");
+  await expect(page.locator("#drawError")).toContainText("Dorysuj");
+  await page.click("#undo");
+  await expect(button).toBeVisible();
+  await page.click("#redo");
+  await page.click("#apply");
+  await expect(page.locator("#editor")).toBeVisible();
+  await pad.press("Space");
+  await page.click("#apply");
+  const after = (await record(page)).ink;
+  expect(after['["ą",1]'].paths).toHaveLength(2);
+  expect(after['["a",1]']).toEqual(original['["a",1]']);
+  await open("ą", 1);
+  await expect(button).toBeHidden();
+  await page.click("#apply");
+  await open("ą");
+  await expect(button).toHaveText("Użyj jako bazy · a (1)");
+  await pad.press("Space");
+  await expect(button).toBeHidden();
+});
+test("accent bases respect script, case, review flags and partial accents", () => {
+  const bundle = require("esbuild").buildSync({
+    entryPoints: ["static/js/base.js"],
+    platform: "node",
+    bundle: true,
+    write: false,
+  });
+  const mod = { exports: {} };
+  new Function("module", "require", bundle.outputFiles[0].text)(mod, require);
+  const find = (ch) =>
+    mod.exports.baseGlyph(
+      [ch, 1],
+      [
+        ["a", 0, {}],
+        ["â", 0, {}],
+        ["a", 1, { warn: true }],
+        ["L", 0, {}],
+        ["α", 0, {}],
+        ["і", 1, {}],
+        ["o", 0, {}],
+      ],
+    );
+  for (const [ch, target] of [
+    ["ậ", "â"],
+    ["ą", "a"],
+    ["Ł", "L"],
+    ["ά", "α"],
+    ["ї", "і"],
+    ["ø", "o"],
+  ])
+    expect(find(ch)?.[0]).toBe(target);
+  for (const ch of ["Ą", "а", "o", "fi", "a", "Ł́", "😀"])
+    expect(find(ch)).toBeUndefined();
+});

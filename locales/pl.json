@@ -220,6 +220,8 @@
   "cutKeys": "Granice liter. Góra i dół wybierają granicę, lewo i prawo ją przesuwają.",
   "weakInk": "Za mało tuszu",
   "touchingInk": "Kreska na granicy",
+  "useBase": "Użyj jako bazy",
+  "finishBase": "Dorysuj brakujący element litery przed zapisem.",
   "splitInk": "Spróbuj rozdzielić kreski",
   "checkMarks": "Sprawdź, czy kreski lub kropki się nie zlały",
   "checkDot": "Sprawdź kropkę",
