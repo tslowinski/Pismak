@@ -2,6 +2,15 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.18.0 · 2026-12-26
+
+- The OCR comparison uses revised confidence thresholds for uncertain readings. Alternate readings and manual corrections remain available.
+- Stop imports without losing the file list and review partially read batches before accepting valid sheets.
+- The scanner retries small QR codes, recovers faint ink and flags possible missing dots. Projects keep review hints without source crops.
+- Zoom to 300%, pan, use the landscape phone layout and find missing glyphs directly from the font sample.
+- Font export preserves uppercase ogoneks and corrects joined glyph bearings and non-Latin PostScript name collisions.
+- A repeatable A4 scan matrix covers different resolutions, lighting and rotations.
+
 ## 0.17.0 · 2026-12-21
 
 - Search the filtered gallery by character and save directly to advance through matches or scan cells.

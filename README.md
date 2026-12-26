@@ -10,7 +10,7 @@
 
 ## Try the beta
 
-With Python 3.12 installed, obtain `Pismak-0.17.0.pyz` from the release package. Run `python3 Pismak-0.17.0.pyz --en` in its folder (Windows: `py Pismak-0.17.0.pyz --en`). Only the standard library is needed. The launcher opens [local Pismak](http://127.0.0.1:8765/en.html). Use Ctrl+C to stop the server. Omit `--en` for Polish or add `--no-browser` to prevent automatic opening.
+With Python 3.12 installed, obtain `Pismak-0.18.0.pyz` from the release package. Run `python3 Pismak-0.18.0.pyz --en` in its folder (Windows: `py Pismak-0.18.0.pyz --en`). Only the standard library is needed. The launcher opens [local Pismak](http://127.0.0.1:8765/en.html). Use Ctrl+C to stop the server. Omit `--en` for Polish or add `--no-browser` to prevent automatic opening.
 
 Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Save a project backup before switching devices, browsers, domains or ports. Browser storage is separate for each origin. On a shared computer, clear site data and remove downloaded copies after use.
 
@@ -59,9 +59,17 @@ Where strokes overlap, Pismak looks for a path between letters. Moving a boundar
 
 In the editor, expand the missing characters list. For a letter with three variants, two missing variants count as one character and two slots. Download the missing cells PDF to fill just those gaps.
 
+## Review and text checks
+
+**Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. An unreadable PDF document, resource limits or errors in continuous handwriting mode can stop the entire batch. **Stop reading** preserves the file list and saved project.
+
+**Touch-up.** Filter for glyphs needing review to find faint strokes or potentially missing dots. Review hints persist after closing the tab. Saving a checked glyph without editing clears the warning and preserves its outline. Zoom between 100% and 300%. Above 100%, select **Pan** and drag the view or use the arrow keys. Select the pen or eraser to resume editing. Zoom affects only the view.
+
+**Sample text.** Type a sentence in the font preview. **Draw missing characters in order** opens the first empty slot of each missing character in the selection. **Add characters outside the selection** adds new characters and restores listed exclusions. Only that button changes the selection. Sample text is not stored in the project. This check uses NFC, ignores whitespace and does not assess glyph shapes.
+
 ## Run locally
 
-Version 0.17.0 is a beta release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.18.0 is a beta release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv
@@ -76,9 +84,9 @@ Open [English](http://localhost:3000/en.html) or [Polish](http://localhost:3000/
 
 ## Preparing a release
 
-After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.17.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source.
+After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.18.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source.
 
-Extract `Pismak-0.17.0-web.zip` to the root of a dedicated HTTPS origin. Use a host that supports `_headers` or configure [equivalent headers](static/headers.json). Serve `.mjs` as JavaScript, `.wasm` as `application/wasm` and `.traineddata.gz` as gzip files without transparent decoding. Keep original paths, the license and third-party notices. Do not rewrite missing resources to index.html.
+Extract `Pismak-0.18.0-web.zip` to the root of a dedicated HTTPS origin. Use a host that supports `_headers` or configure [equivalent headers](static/headers.json). Serve `.mjs` as JavaScript, `.wasm` as `application/wasm` and `.traineddata.gz` as gzip files without transparent decoding. Keep original paths, the license and third-party notices. Do not rewrite missing resources to index.html.
 
 Before opening access, test both languages, offline reload, PDF import and TTF export on the target domain. Verify real scans with permission, a private security reporting channel and a public commercial license contact. Separately review Git history and distribution rights before making the repository public.
 
@@ -89,6 +97,8 @@ npx playwright install chromium
 npm test
 npm run check
 ```
+
+After building the app, optionally run `npm run test:scans`. The test generates synthetic grids with stems, detached dots and empty cells. Run `npm run test:scans -- --full` to cover four image variants for each language, orientation and cell count from 4 to 16. Add `--stress` to run seven more demanding conditions instead. Split longer runs with `--shard=1/2` and `--shard=2/2`. Use `--json` for one record per page on standard output. Unreadable pages, mapping errors, empty glyphs, missing second contours or ink in empty cells fail the run. Extra contours are reported separately. These tests measure synthetic stroke recovery and do not assess handwriting OCR accuracy.
 
 [Browser code](static/js/) uses [catalogues](data/) and [translations](locales/). [Sheet generation](app/templates/), [scan processing](app/processing/) and [FontTools](app/fonts/) run locally. Rebuild after changing source files. See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
 

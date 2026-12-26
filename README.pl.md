@@ -10,7 +10,7 @@
 
 ## Wypróbuj wersję beta
 
-Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.17.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.17.0.pyz` (Windows: `py Pismak-0.17.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
+Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.18.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.18.0.pyz` (Windows: `py Pismak-0.18.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
 
 Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A4](Pismak-PL.pdf). Zapisz kopię projektu przed zmianą urządzenia, przeglądarki, domeny lub portu. Każdy adres ma oddzielny magazyn danych. Na współdzielonym komputerze po zakończeniu usuń dane witryny i pobrane kopie.
 
@@ -59,9 +59,17 @@ Przy nachodzących kreskach Pismak szuka granicy biegnącej między literami. Pr
 
 W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków. Dla trzech wariantów litery dwa brakujące warianty liczą się jako jeden znak i dwa pola. **PDF brakujących** zawiera tylko pola do uzupełnienia.
 
+## Korekta i kontrola tekstu
+
+**Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Nieczytelny dokument PDF, przekroczone limity i błędy odczytu w trybie tekstu ciągłego mogą zatrzymać całą partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.
+
+**Retusz liter.** Wybierz **Do sprawdzenia**, żeby znaleźć np. bladą kreskę lub możliwy brak kropki. Wskazówki pozostają w projekcie po zamknięciu karty. Zapisanie sprawdzonej litery bez edycji usuwa ostrzeżenie i zachowuje kontur. Wybierz powiększenie od 100% do 300%. Powyżej 100% użyj **Przesuń** i przeciągnij widok lub użyj strzałek. Wróć do pióra albo gumki, żeby poprawić znak. Powiększenie dotyczy tylko podglądu.
+
+**Tekst próbny.** W podglądzie fontu wpisz zdanie. Jeśli brakuje liter, **Rysuj brakujące po kolei** otwiera pierwsze puste pole każdego brakującego znaku z zestawu. **Dodaj znaki spoza zestawu** dopisuje nowe znaki i przywraca wskazane na liście znaki wykluczone. Dopiero ten przycisk zmienia wybór. Sam tekst próbny nie jest zapisywany w projekcie. Kontrola dotyczy znaków po normalizacji NFC, pomija białe znaki i nie ocenia jakości kształtów.
+
 ## Uruchomienie lokalne
 
-Wersja 0.17.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.18.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv
@@ -76,9 +84,9 @@ Otwórz [wersję polską](http://localhost:3000/) albo [angielską](http://local
 
 ## Przygotowanie wydania
 
-Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.17.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła.
+Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.18.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła.
 
-Rozpakuj `Pismak-0.17.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
+Rozpakuj `Pismak-0.18.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
 
 Przed otwarciem dostępu sprawdź na docelowej domenie obie wersje językowe, ponowne otwarcie bez sieci, import PDF i eksport TTF. Zweryfikuj prawdziwe skany za zgodą autorów, kanał prywatnych zgłoszeń bezpieczeństwa oraz publiczny kontakt do licencji komercyjnych. Osobno sprawdź historię Git i prawa do materiałów, zanim udostępnisz repozytorium.
 
@@ -89,6 +97,8 @@ npx playwright install chromium
 npm test
 npm run check
 ```
+
+Po zbudowaniu aplikacji uruchom opcjonalnie `npm run test:scans`. Test tworzy sztuczne arkusze z kreską i oddzielną kropką oraz pustymi kratkami. Polecenie `npm run test:scans -- --full` sprawdza cztery warianty obrazu dla każdego języka, obu orientacji i każdej liczby pól od 4 do 16. Dodaj `--stress`, by zamiast nich sprawdzić siedem trudniejszych warunków. Opcje `--shard=1/2` i `--shard=2/2` pozwalają rozdzielić długi test. Użyj `--json`, aby zapisać osobne wyniki stron ze standardowego wyjścia. Test zgłasza błąd przy nieczytelnej stronie, złym przypisaniu, pustym znaku, brakującym drugim konturze lub śladzie w pustym polu. Dodatkowe kontury są raportowane osobno. Wyniki dotyczą sztucznych kresek, bez oceny skuteczności OCR pisma odręcznego.
 
 [Interfejs](static/js/) korzysta z [katalogów danych](data/) i [tłumaczeń](locales/). [Generowanie arkuszy](app/templates/), [przetwarzanie skanów](app/processing/) i [FontTools](app/fonts/) działają lokalnie. Po zmianie źródeł ponownie zbuduj aplikację. Zobacz [zasady współpracy](CONTRIBUTING.pl.md) i [bezpieczeństwo](SECURITY.pl.md).
 

@@ -2,6 +2,15 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.18.0 · 2026-12-26
+
+- Przy niepewnym OCR porównywanie dwóch odczytów częściej wybiera wiarygodniejszą propozycję. Nadal można przywrócić drugi odczyt lub wpisać własny tekst.
+- Można przerwać odczyt zdjęć lub PDF i zdecydować, czy przyjąć poprawne strony częściowo odczytanej partii arkuszy.
+- Skaner ponawia odczyt małych kodów QR, lepiej zachowuje blade kreski i sygnalizuje możliwe problemy z kropkami. Projekt przechowuje przyczyny ostrzeżeń bez wycinków skanu.
+- Edytor oferuje powiększenie do 300%, przesuwanie i układ poziomy telefonu. Próbka tekstu wskazuje brakujące znaki i prowadzi do ich edycji.
+- Eksport zachowuje ogonki wielkich liter i poprawia odstępy łączonych liter oraz nazwy PostScript dla alfabetów innych niż łaciński.
+- Dodano powtarzalny test symulowanych skanów A4 z wariantami rozdzielczości, jasności i obrotu.
+
 ## 0.17.0 · 2026-12-21
 
 - Wyszukiwanie znaków współpracuje z filtrami. Po zapisaniu znaku można od razu przejść do następnego wyniku lub pola skanu.
