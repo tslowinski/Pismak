@@ -9,6 +9,7 @@
 - Powiązano próbki z miejscami w tekście. Zachowano ręczny podział przy zmianie podpisów o tej samej długości, również dla liter z akcentami.
 - Dodano lokalny test zgodności, podgląd raportu TXT oraz instrukcję publicznych testów beta.
 - Dodano pisanie na ekranie z cofaniem i ponawianiem kresek. Kartki trafiają do kolejki odczytu bez linii pomocniczych.
+- Przed udostępnieniem paczki testowej na gałęzi 0.21.0 sprawdzane są sumy kontrolne i funkcje wersji przenośnej.
 
 ## 0.20.0 · 2026-12-26
 

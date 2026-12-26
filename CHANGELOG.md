@@ -9,6 +9,7 @@
 - Linked each candidate to its position in the transcript. Kept manual cuts during same-length corrections, including composed accents.
 - Added a local compatibility test, a previewable TXT report and a public beta testing guide.
 - Added a temporary handwriting pad with undo and redo. Its pages join the existing OCR queue without the guides.
+- Verify checksums and test beta features in the portable package before uploading the temporary Actions artifact on the 0.21.0 branch.
 
 ## 0.20.0 · 2026-12-26
 

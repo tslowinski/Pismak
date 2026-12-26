@@ -1463,6 +1463,9 @@ test("release serves local resources, both languages and licensing offline", asy
     expect(resource.status()).toBe(200);
     expect(resource.headers()["content-type"]).toContain(kind);
   }
+  const notices = await (await request.get("/notices.txt")).text();
+  expect(notices).toContain("10.24432/C5MG6K");
+  expect(notices).toContain("pen-digits.json · CC BY 4.0");
   expect((await request.get("/package.json")).status()).toBe(404);
   expect((await request.get("/__main__.py")).status()).toBe(404);
   for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {

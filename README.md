@@ -10,6 +10,8 @@
 
 [Beta testing guide](docs/beta.md) · Start with a synthetic digit check in **Help**. You can review and download the results before reporting a problem.
 
+**Beta download.** Sign in to GitHub and open a successful [0.21.0 push run](https://github.com/tslowinski/Pismak/actions/workflows/repository-check.yml?query=branch%3Acodex%2Fpismak-0.21.0+event%3Apush). Under Artifacts, download `Pismak-0.21.0-beta` within 14 days of the build. Extract it and read `START.txt`. The included source ZIP contains the full documentation.
+
 ## Try the beta
 
 With Python 3.12 installed, obtain `Pismak-0.21.0.pyz` from the release package. Run `python3 Pismak-0.21.0.pyz --en` in its folder (Windows: `py Pismak-0.21.0.pyz --en`). Only the standard library is needed. The launcher opens [local Pismak](http://127.0.0.1:8765/en.html). Use Ctrl+C to stop the server. Omit `--en` for Polish or add `--no-browser` to prevent automatic opening.

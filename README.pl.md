@@ -10,6 +10,8 @@
 
 [Instrukcja testów beta](docs/beta.pl.md) · W **Pomocy** sprawdź odczyt sztucznie narysowanych cyfr. Przed zgłoszeniem błędu możesz obejrzeć i pobrać wyniki.
 
+**Pobieranie bety.** Zaloguj się do GitHuba i otwórz zakończony powodzeniem [test gałęzi 0.21.0 po wysłaniu zmian](https://github.com/tslowinski/Pismak/actions/workflows/repository-check.yml?query=branch%3Acodex%2Fpismak-0.21.0+event%3Apush). W sekcji Artifacts pobierz `Pismak-0.21.0-beta` w ciągu 14 dni od kompilacji. Rozpakuj paczkę i przeczytaj `START.txt`. Pełna dokumentacja jest w archiwum kodu źródłowego.
+
 ## Wypróbuj wersję beta
 
 Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.21.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.21.0.pyz` (Windows: `py Pismak-0.21.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
