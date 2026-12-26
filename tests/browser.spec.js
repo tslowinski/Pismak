@@ -1620,6 +1620,12 @@ test("partial sheet import lists rejected pages and waits for approval", async (
   ];
   await page.click('nav [data-step="1"]');
   await page.setInputFiles("#files", files);
+  await page.selectOption("#theme", "dark");
+  const contrast = await new AxeBuilder({ page })
+    .include("#list")
+    .withRules(["color-contrast"])
+    .analyze();
+  expect(contrast.violations).toEqual([]);
   const before = await record(page);
   await page.click("#read");
   const dialog = page.locator("#partialScan");
@@ -1876,4 +1882,17 @@ test("preview distinguishes unselected characters from empty cells and keeps the
   await expect(page.locator("#test")).toBeVisible();
   await expect(page.locator("#textCheck")).toBeHidden();
   expect(JSON.stringify(await record(page))).not.toContain("ć! ć!");
+});
+
+test("English format menu fits a 320 px viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/en.html");
+  await page.click('nav [data-step="1"]');
+  await page.click("#demo");
+  await page.click("#make");
+  await expect(page.locator("#format")).toBeVisible({ timeout: 30000 });
+  await page.selectOption("#format", "ZIP");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
 });

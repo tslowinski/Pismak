@@ -552,8 +552,20 @@ dialog p {
   overflow: auto;
 }
 #list button {
-  float: right;
   color: var(--blue);
+}
+[data-theme="dark"] #list button {
+  color: #b0bbff;
+}
+label:has(> #format) {
+  width: 100%;
+  min-width: 0;
+}
+#format {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 14px;
 }
 input[type="text"],
 textarea {
