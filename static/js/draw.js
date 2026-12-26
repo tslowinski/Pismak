@@ -78,7 +78,7 @@ export function editor($, t, commit) {
     snapshot = null;
     updateValues();
   }
-  let needsReview,
+  let savedGlyph,
     current,
     next,
     last,
@@ -295,8 +295,8 @@ export function editor($, t, commit) {
       drawError();
       return;
     }
-    if (changed() || needsReview)
-      commit(current, paths.length ? { paths } : null);
+    if (changed()) commit(current, paths.length ? { paths } : null);
+    else if (savedGlyph?.warn) commit(current, { paths: savedGlyph.paths });
     if (advance && next) next();
     else dialog.close();
   }
@@ -314,14 +314,14 @@ export function editor($, t, commit) {
       $("editedLabel").hidden =
         !original;
     $("comparison").classList.toggle("compare", !!original);
-    $("threshold").value = thresholdBefore = 160;
+    $("threshold").value = thresholdBefore = original?.threshold ?? 160;
     if (original) {
       showCrop($("raw"), original.crop);
       $("restore").onclick = () => {
         save();
         ctx.clearRect(0, 0, 240, 240);
         ctx.drawImage(paint(original), 0, 0);
-        $("threshold").value = thresholdBefore = 160;
+        $("threshold").value = thresholdBefore = original?.threshold ?? 160;
       };
 
       let adjusting = false;
@@ -345,7 +345,7 @@ export function editor($, t, commit) {
     }
     dialog.onclose = () => {
       if (dialog.open) return;
-      initial = next = snapshot = null;
+      initial = next = snapshot = savedGlyph = null;
       undo = [];
       redo = [];
       $("threshold").onchange = null;
@@ -359,7 +359,12 @@ export function editor($, t, commit) {
     pad.style.removeProperty("--y");
     activePointer = last = null;
     current = item;
-    needsReview = !!g?.warn;
+    savedGlyph = g;
+    $("reviewHints").hidden = !g?.warn;
+    $("reviewHints").textContent = [
+      t("review"),
+      ...(g?.reasons || []).map(t),
+    ].join(" · ");
     undo = [];
     redo = [];
     reset();

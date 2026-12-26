@@ -1698,3 +1698,49 @@ test("skipped files still count against the scan limit", async ({ page }) => {
   await expect(page.locator("#partialScan")).toBeHidden();
   await expect(page.locator("#list button")).toHaveCount(2);
 });
+test("faint grid ink and dot checks survive reload without changing contours", async ({
+  page,
+}) => {
+  await start(page);
+  for (const box of (await page.locator("#types input").all()).slice(0, 3))
+    await box.uncheck();
+  await page.locator("summary").first().click();
+  await page.fill("#custom", "iżab");
+  await page.locator("#density button").filter({ hasText: /^4$/ }).click();
+  await expect(page.locator("#stats")).toContainText("Znaki 4");
+  const source = await page.locator("#paper canvas").evaluate((canvas) => {
+    const d = canvas.getContext("2d");
+    d.resetTransform();
+    // Two stems, one with a detached dot. Bottom cells have only print guides.
+    d.fillStyle = "#a4a4a4";
+    d.fillRect(277, 552, 21, 130);
+    d.fillStyle = "#121215";
+    d.fillRect(738, 552, 21, 130);
+    d.fillRect(738, 485, 21, 29);
+    return canvas.toDataURL().split(",")[1];
+  });
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "letter.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(source, "base64"),
+  });
+  await page.click("#read");
+  await expect(page.locator("#report")).toContainText("2 / 4", {
+    timeout: 15000,
+  });
+  const first = (await record(page)).ink['["i",0]'];
+  expect(first.reasons).toContain("checkDot");
+  expect(first.reasons).toContain("paleInk");
+  expect(Object.keys(first).sort()).toEqual(["paths", "reasons", "warn"]);
+  await page.reload();
+  await page.click('nav [data-step="2"]');
+  await page.selectOption("#filter", "warn");
+  await expect(page.locator("#glyphs button")).toHaveCount(1);
+  await page.click("#glyphs button");
+  await expect(page.locator("#reviewHints")).toContainText("Sprawdź kropkę");
+  await expect(page.locator("#reviewHints")).toContainText("Blada kreska");
+  await page.click("#apply");
+  await expect(page.locator("#noGlyph")).toBeVisible();
+  expect((await record(page)).ink['["i",0]']).toEqual({ paths: first.paths });
+});

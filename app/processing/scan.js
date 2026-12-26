@@ -78,6 +78,27 @@ function corners(gray, w, h) {
   });
 }
 
+// A second sampling grid can recover narrow QR modules on small phone photos.
+// Only retry a crop with plausible dark module coverage.
+function readCode(sample, w, h) {
+  for (const n of [400, 240, 200]) {
+    const data = new Uint8ClampedArray(n * n * 4);
+    let dark = 0;
+    for (let y = 0; y < n; y++) {
+      const v = ((y * 40) / n - 9) / (h - 24);
+      for (let x = 0; x < n; x++) {
+        const val = sample(1 + ((x * 40) / n - 48) / (w - 24), v);
+        const start = (x + y * n) * 4;
+        data[start] = data[start + 1] = data[start + 2] = val;
+        data[start + 3] = 255;
+        if (val < 128) dark++;
+      }
+    }
+    const qr = jsQR(data, n, n, { inversionAttempts: "dontInvert" });
+    if (qr) return qr;
+    if (dark < n * n * 0.14 || dark > n * n * 0.57) break;
+  }
+}
 function findPage(points, gray, w) {
   for (let r = 0; r < 4; r++) {
     const p = points.slice(r).concat(points.slice(0, r)),
@@ -117,19 +138,7 @@ function findPage(points, gray, w) {
     for (const size of ["A4", "Letter", "A5", "A3"]) {
       const land = ratio > 1;
       const { w: W, h: H } = scanGeometry({ size, land, count: 30 });
-      const N = 400,
-        data = new Uint8ClampedArray(N * N * 4);
-      for (let y = 0; y < N; y++)
-        for (let x = 0; x < N; x++) {
-          const val = sample(
-            1 + (x * 0.1 - 48) / (W - 24),
-            (y * 0.1 - 9) / (H - 24),
-          );
-          const start = (x + y * N) * 4;
-          data[start] = data[start + 1] = data[start + 2] = val;
-          data[start + 3] = 255;
-        }
-      const qr = jsQR(data, N, N, { inversionAttempts: "dontInvert" });
+      const qr = readCode(sample, W, H);
       if (!qr) continue;
       const packed =
         qr.binaryData[0] === 80 &&
@@ -306,8 +315,10 @@ export function scan({ width: w, height: h, data }) {
         sum += val;
         amount++;
       }
-    const threshold = Math.min(161, (sum / amount) * 0.68);
-    let edge = false;
+    const threshold = Math.min(172, (sum / amount) * 0.7);
+    let edge = false,
+      ink = 0,
+      inkSum = 0;
     for (let j = 52; j < 230; j++)
       for (let k = 10; k < 230; k++) {
         const q = j * n + k;
@@ -318,12 +329,36 @@ export function scan({ width: w, height: h, data }) {
             if (luma[q + r * n + t] < threshold) dark++;
         if (dark >= 4) {
           image.data[4 * q + 3] = 255;
+          ink++;
+          inkSum += luma[q];
           if (j < 55 || j > 226 || k < 14 || k > 226) edge = true;
         }
       }
     ctx.putImageData(image, 0, 0);
-    const paths = trace(c);
-    return { char, v, paths, crop, warn: edge || paths.length > 12 };
+    // Ignore detached fragments of printed descenders along the label boundary.
+    // Keep marks above the writing line, including central dots and accents.
+    const paths = trace(c).filter(
+      (path) =>
+        !(
+          path.some(([, y]) => y === 52) &&
+          path.every(([x, y]) => y <= 56 && (x < 65 || x > 175))
+        ),
+    );
+    const reasons = [];
+    if (edge) reasons.push("touchingInk");
+    if (paths.length > 12) reasons.push("manyContours");
+    if (paths.length && ink && inkSum / ink > threshold * 0.86)
+      reasons.push("paleInk");
+    if (paths.length === 1 && /^[ijżŻİ]$/u.test(char)) reasons.push("checkDot");
+    return {
+      char,
+      v,
+      paths,
+      crop,
+      warn: reasons.length > 0,
+      reasons,
+      threshold: Math.round(threshold),
+    };
   });
   return { ...meta, glyphs };
 }

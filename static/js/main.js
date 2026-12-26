@@ -26,6 +26,7 @@ import {
   fresh,
   storage,
   saveProject,
+  storedGlyph,
   recoveryKeys,
   recovery,
   validate,
@@ -973,7 +974,7 @@ function importScans(batch, changes = batch.flatMap((s) => s.glyphs)) {
   for (const g of changes) {
     const k = key([g.char, g.v]);
 
-    if (g.paths.length) p.ink[k] = { paths: g.paths, warn: g.warn };
+    if (g.paths.length) p.ink[k] = storedGlyph(g);
   }
   const imported = new Set(p.imported);
   for (const s of scans)
@@ -1141,8 +1142,14 @@ function gallery() {
     const b = button(label, () => editSequence(matches, index));
     b.setAttribute(
       "aria-label",
-      label + " " + (g ? t("readyLabel") : t("missing")),
+      label +
+        " " +
+        (g?.warn ? t("review") : g ? t("readyLabel") : t("missing")),
     );
+    if (g?.warn) {
+      b.classList.add("reviewGlyph");
+      b.title = g.reasons?.map(t).join(" · ") || t("review");
+    }
     if (g) b.append(paint(g, 80));
     $("glyphs").append(b);
   }

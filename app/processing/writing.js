@@ -901,5 +901,6 @@ export function sample(line, i) {
   s.drawImage(c, 0, 0, 120, 120);
   const data = s.getImageData(0, 0, 120, 120).data;
   const crop = Uint8Array.from({ length: 14400 }, (_, j) => data[j * 4]);
-  return { char, v: 0, paths, crop, warn: assess(line, i).reasons.length > 0 };
+  const { reasons } = assess(line, i);
+  return { char, v: 0, paths, crop, warn: reasons.length > 0, reasons };
 }

@@ -272,5 +272,7 @@
   "readCount": "Odczytane strony",
   "backToFiles": "Wróć do plików",
   "useReadable": "Użyj odczytanych stron",
-  "cancelScan": "Przerwij odczyt"
+  "cancelScan": "Przerwij odczyt",
+  "manyContours": "Liczne drobne kontury",
+  "paleInk": "Blada kreska"
 }

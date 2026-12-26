@@ -88,6 +88,25 @@ export function fresh(preset) {
 export const key = ([c, v]) => JSON.stringify([c, v]);
 export const valid = (s) =>
   typeof s === "string" && /^(?:ffi|ffl|fi|fl|ff|[^\p{C}\s])$/u.test(s);
+// Projects retain review hints, never source crops, OCR words or file names.
+const reviewHints = [
+  "touchingInk",
+  "checkDot",
+  "weakInk",
+  "weakRead",
+  "fromModel",
+  "manyContours",
+  "paleInk",
+];
+export function storedGlyph(g) {
+  const glyph = { paths: g.paths };
+  if (typeof g.warn === "boolean") glyph.warn = g.warn;
+  if (g.warn && Array.isArray(g.reasons)) {
+    const reasons = reviewHints.filter((hint) => g.reasons.includes(hint));
+    if (reasons.length) glyph.reasons = reasons;
+  }
+  return glyph;
+}
 export function validate(data) {
   if (
     data.schema !== 2 ||
@@ -175,7 +194,7 @@ export function validate(data) {
       )
     )
       throw Error("badfile");
-    p.ink[k] = g;
+    p.ink[k] = storedGlyph(g);
   }
   return p;
 }

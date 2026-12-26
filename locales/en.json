@@ -272,5 +272,7 @@
   "readCount": "Pages read",
   "backToFiles": "Back to files",
   "useReadable": "Use readable pages",
-  "cancelScan": "Stop reading"
+  "cancelScan": "Stop reading",
+  "manyContours": "Many separate contours",
+  "paleInk": "Faint ink"
 }
