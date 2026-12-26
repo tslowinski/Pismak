@@ -1,3 +1,4 @@
+import { lineHistory } from "./line-history";
 import {
   segment,
   assess,
@@ -187,12 +188,28 @@ export function reviewWriting(
   $("ocrWarning").hidden =
     exercise || $("ocr").value === "off" || lines.some((l) => l.words.length);
   const list = $("lines");
+  const drafts = new Map();
+  let activePage;
+  const { remember, endTyping } = lineHistory(
+    lines,
+    excluded,
+    $,
+    (page, row) => {
+      $("writingPage").value = page;
+      showPage();
+      const index = lines.filter((l) => l.page === page).indexOf(row);
+      list.children[index]?.scrollIntoView({ block: "nearest" });
+    },
+  );
   function showPage() {
     list.replaceChildren();
-    $("transcript").value = "";
+    if (activePage !== undefined) drafts.set(activePage, $("transcript").value);
+    activePage = $("writingPage").value;
+    $("transcript").value = drafts.get(activePage) ?? "";
     const current = lines.filter(
       (l) => l.page === Number($("writingPage").value),
     );
+    let bulk = false;
     for (const [index, l] of current.entries()) {
       const wrap = document.createElement("div"),
         view = canvas(l.strip.width, l.strip.height),
@@ -254,7 +271,10 @@ export function reviewWriting(
           alert(t("noLines"));
           return;
         }
-        const pos = input.selectionStart || input.value.length;
+        let pos = input.selectionStart ?? input.value.length;
+        // Never bisect a surrogate pair or separate an accent from its letter.
+        if (pos > 0 && /[\uDC00-\uDFFF]/u.test(l.value[pos] ?? "")) pos++;
+        if (pos > 0) pos += l.value.slice(pos).match(/^\p{M}*/u)[0].length;
         for (const [i, row] of rows.entries()) {
           row.value = split
             ? (i ? l.value.slice(pos) : l.value.slice(0, pos)).trim()
@@ -264,6 +284,7 @@ export function reviewWriting(
           Object.assign(row, segment(row, row.value));
           refineCuts(row);
         }
+        remember(old, rows.length);
         lines.splice(idx, count, ...rows);
         showPage();
         list.children[index]?.scrollIntoView({ block: "nearest" });
@@ -278,6 +299,7 @@ export function reviewWriting(
         verified.setAttribute("aria-pressed", !!l.confirmed);
         verified.hidden = !!l.corrected;
         verified.onclick = () => {
+          remember([l]);
           l.confirmed = !l.confirmed;
           verified.setAttribute("aria-pressed", l.confirmed);
           confidence();
@@ -304,6 +326,7 @@ export function reviewWriting(
         alternate.onclick = () => {
           // Keep manual text available when cycling through recognition candidates.
           // Zachowaj ręczną korektę przy zmianie propozycji odczytu.
+          remember([l]);
           const next = l.alternatives.shift();
           l.alternatives.push(l.words);
           const previous = {
@@ -337,11 +360,23 @@ export function reviewWriting(
         merge.onclick = () => change(false);
         tools.append(merge);
       }
+      const auto = document.createElement("button");
+      auto.textContent = t("resetCuts");
+      auto.onclick = () => {
+        remember([l]);
+        l.fixed = new Set();
+        Object.assign(l, segment(l, l.value));
+        refineCuts(l);
+        draw();
+        render();
+      };
+      tools.append(auto);
       let boundary = 1;
       view.setAttribute("role", "slider");
       view.setAttribute("aria-label", t("cutKeys"));
       view.title = t("cutKeys");
       function draw() {
+        auto.hidden = !l.fixed?.size;
         boundary = Math.max(1, Math.min(boundary, l.cuts.length - 2));
         view.tabIndex = l.cuts.length >= 3 ? 0 : -1;
         view.setAttribute("aria-valuemin", l.cuts[boundary - 1] + 1 || 0);
@@ -386,6 +421,7 @@ export function reviewWriting(
         if (e.key === "ArrowUp" || e.key === "ArrowDown")
           boundary += e.key === "ArrowUp" ? -1 : 1;
         else {
+          remember([l]);
           const delta = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 5 : 1);
           l.cuts[boundary] = Math.max(
             l.cuts[boundary - 1] + 1,
@@ -407,20 +443,24 @@ export function reviewWriting(
         refineCuts(l);
         draw();
       }
+      input.onblur = endTyping;
       input.oninput = () => {
+        if (!bulk) remember([l], 1, true);
         update();
         clearTimeout(timer);
         $("acceptSamples").disabled = true;
         timer = setTimeout(render, 180);
       };
-      let moving;
+      let moving, dragged, pointer;
       const coord = (e) =>
         Math.round(
           ((e.clientX - view.getBoundingClientRect().left) * view.width) /
             view.getBoundingClientRect().width,
         );
       view.onpointerdown = (e) => {
-        if (l.cuts.length < 3) return;
+        if (l.cuts.length < 3 || moving || !e.isPrimary) return;
+        pointer = e.pointerId;
+        dragged = false;
         const x = coord(e);
         moving = 1;
         for (let i = 2; i < l.cuts.length - 1; i++)
@@ -430,7 +470,9 @@ export function reviewWriting(
         view.setPointerCapture(e.pointerId);
       };
       view.onpointermove = (e) => {
-        if (!moving) return;
+        if (!moving || pointer !== e.pointerId || !e.buttons) return;
+        if (!dragged) remember([l]);
+        dragged = true;
         (l.fixed ??= new Set()).add(moving);
         l.seams.clear();
         l.cuts[moving] = Math.max(
@@ -439,7 +481,8 @@ export function reviewWriting(
         );
         draw();
       };
-      view.onlostpointercapture = () => {
+      view.onlostpointercapture = (e) => {
+        if (!moving || pointer !== e.pointerId) return;
         moving = 0;
         refineCuts(l);
         draw();
@@ -463,11 +506,13 @@ export function reviewWriting(
         alert(t("lineMismatch") + " " + inputs.length);
         return;
       }
-      choices.clear();
+      remember(current);
+      bulk = true;
       inputs.forEach((field, i) => {
         field.value = text[i];
-        field.oninput();
+        field.dispatchEvent(new Event("input"));
       });
+      bulk = false;
       render();
       $("bulk").open = false;
     };
@@ -502,7 +547,9 @@ export function reviewWriting(
         null;
     $("transcript").value = "";
     $("bulk").open = false;
-    $("gridsOnly").onclick =
+    $("undoLines").onclick =
+      $("redoLines").onclick =
+      $("gridsOnly").onclick =
       $("pasteText").onclick =
       $("acceptSamples").onclick =
       dialog.onclose =

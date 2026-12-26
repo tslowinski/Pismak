@@ -2689,7 +2689,81 @@ test("continuous writing keeps the original page numbers across unreadable photo
   await page.click('#partialScan [value="ok"]');
   await expect(page.locator("#emptyPages")).toContainText("1, 2, 3");
   await expect(page.locator("#writingPage option")).toHaveText(["4", "5"]);
-  await page.selectOption("#writingPage", "4");
+  await page.selectOption("#writingPage", { value: "4" });
   await expect(page.locator("#lines input")).toHaveCount(1);
   expect(await record(page)).toEqual(before);
+});
+test("line history restores text, cuts, splits, drafts and joins across notebook pages", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  const { jsPDF } = require("jspdf");
+  const pdf = new jsPDF();
+  for (let i = 0; i < 2; i++) {
+    if (i) pdf.addPage();
+    pdf.setFontSize(40);
+    pdf.text("ma", 30, 60);
+    pdf.text("ta", 30, 84);
+  }
+  await page.setInputFiles("#files", {
+    name: "history.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(pdf.output("arraybuffer")),
+  });
+  await page.click("#read");
+  const inputs = page.locator("#lines input"),
+    first = inputs.first(),
+    last = inputs.last();
+  const undo = page.locator("#undoLines"),
+    redo = page.locator("#redoLines");
+  await expect(inputs).toHaveCount(2, { timeout: 16000 });
+  await expect(undo).toBeDisabled();
+  await page.click("#bulk summary");
+  await page.fill("#transcript", "ma\nta");
+  await page.selectOption("#writingPage", { value: "1" });
+  await expect(page.locator("#transcript")).toHaveValue("");
+  await first.fill("ok");
+  await page.selectOption("#writingPage", "0");
+  await expect(page.locator("#transcript")).toHaveValue("ma\nta");
+  await page.click("#pasteText");
+  await expect(first).toHaveValue("ma");
+  await expect(last).toHaveValue("ta");
+  await undo.click();
+  await expect(last).toHaveValue("");
+  await expect(first).toHaveValue("");
+  await undo.click();
+  await expect(page.locator("#writingPage")).toHaveValue("1");
+  await expect(first).toHaveValue("");
+  await redo.click();
+  await expect(first).toHaveValue("ok");
+  await redo.click();
+  await expect(first).toHaveValue("ma");
+  const view = page.locator("#lines canvas").first();
+  const x = Number(await view.getAttribute("aria-valuenow"));
+  await view.press("ArrowRight");
+  await expect(view).toHaveAttribute("aria-valuenow", String(x + 1));
+  await page.getByRole("button", { name: "Przywróć podział liter" }).click();
+  await expect(view).toHaveAttribute("aria-valuenow", String(x));
+  await undo.click();
+  await expect(view).toHaveAttribute("aria-valuenow", String(x + 1));
+  await page.getByText("Połącz z następnym", { exact: true }).click();
+  await expect(redo).toBeDisabled();
+  await expect(inputs).toHaveCount(1);
+  await first.evaluate((el) => el.setSelectionRange(0, 0));
+  await page.getByText("Podziel wiersz", { exact: true }).click();
+  await expect(first).toHaveValue("");
+  await expect(last).toHaveValue("ma ta");
+  await undo.click();
+  await expect(inputs).toHaveCount(1);
+  await expect(first).toHaveValue("ma ta");
+  await undo.click();
+  await expect(inputs).toHaveCount(2);
+  await expect(view).toHaveAttribute("aria-valuenow", String(x + 1));
+  await expect(last).toHaveValue("ta");
+  await page.selectOption("#writingPage", { value: "1" });
+  await expect(first).toHaveValue("ok");
 });

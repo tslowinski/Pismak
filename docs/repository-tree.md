@@ -144,6 +144,7 @@ Pismak/
 │   │   ├── base.js
 │   │   ├── draw.js
 │   │   ├── library.js
+│   │   ├── line-history.js
 │   │   ├── main.js                # Template setup and uploads / konfiguracja szablonu i przesyłanie plików
 │   │   ├── pairs.js
 │   │   ├── project.js

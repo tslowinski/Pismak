@@ -10,6 +10,7 @@
 - Start a missing accented letter from a reviewed base, with variant matching and undo.
 - Website kit with WOFF2, WOFF fallback, CSS and an editable example generated from the exported characters.
 - Continuous handwriting import preserves page positions and supports partial recovery from corrupt photos, invalid PDFs and password-protected documents.
+- Undo and redo line corrections, restore automatic letter cuts and keep separate transcript drafts when switching pages. Splitting at the start of the row now respects the cursor.
 
 ## 0.19.0 · 2026-12-26
 

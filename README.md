@@ -32,6 +32,8 @@ Open an empty **ą** after drawing **a**, then select **Use as a base**. Draw th
 
 For your website select **ZIP · web kit**. Host the two font files next to `font.css` and include it on your page. The `.pismak-hand` class applies the font. Serve `index.html` over HTTP to try it. The example uses exported characters. The fonts include the metadata you provided, so check it before publishing.
 
+In continuous handwriting review, **Undo correction** and **Redo correction** cover text edits, pasted pages, cuts, splits and joins. History spans pages and stores up to 25 actions in memory while the dialog is open. Use **Reset letter cuts** to restore automatic cuts for one row. The transcript box keeps a separate draft for each page until you close the review.
+
 ## Several projects on one device
 
 Choose **Project → My projects**, enter a name and select **Save a copy in this browser**. Each save creates a separate version. Open it in the editor, download it or remove just that copy. Opening a copy replaces your current work after confirmation. Save the current version first if you need both. The project ID stays the same so printed sheets still match.

@@ -32,6 +32,8 @@ Po narysowaniu **a** otwórz puste **ą** i wybierz **Użyj jako bazy**. Dorysuj
 
 Na własną stronę wybierz **ZIP · na stronę WWW**. Umieść oba pliki fontu obok `font.css` i dołącz ten arkusz do strony. Klasą `.pismak-hand` oznaczysz własny tekst. Otwórz `index.html` przez HTTP, aby wypróbować font. Przykład korzysta z eksportowanych znaków. Fonty zawierają wpisane metadane, więc sprawdź je przed publikacją.
 
+Przy sprawdzaniu tekstu ciągłego przyciski **Cofnij korektę** i **Ponów korektę** obejmują zmianę tekstu, wklejenie strony, zmianę granic liter, podział i łączenie wierszy. Historia działa między stronami i przechowuje do 25 operacji w pamięci otwartego okna. Przycisk **Przywróć podział liter** ponownie wyznacza granice dla jednego wiersza. Pole transkrypcji pamięta oddzielny szkic dla każdej strony do zamknięcia okna.
+
 ## Kilka projektów na jednym urządzeniu
 
 Wybierz **Projekt → Moje projekty**, wpisz nazwę i kliknij **Zachowaj kopię w przeglądarce**. Każdy zapis tworzy oddzielną wersję. Możesz otworzyć kopię w edytorze, pobrać plik lub usunąć samą kopię. Otwarcie wymaga potwierdzenia, ponieważ zastępuje bieżącą pracę. Jeśli chcesz zachować obie wersje, przed przełączeniem zapisz także bieżącą. Identyfikator projektu pozostaje ten sam, dzięki czemu nadal pasują wydrukowane arkusze.
