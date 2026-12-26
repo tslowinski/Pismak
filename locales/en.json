@@ -277,5 +277,11 @@
   "paleInk": "Faint ink",
   "pan": "Pan",
   "padZoom": "Glyph view zoom",
-  "panHelp": "Drag or use arrow keys to pan. Choose the pen or eraser to resume editing."
+  "panHelp": "Drag or use arrow keys to pan. Choose the pen or eraser to resume editing.",
+  "textReport": "Missing characters in this text",
+  "drawText": "Draw missing characters in order",
+  "outsideSet": "Outside the selection",
+  "textHint": "Adding these characters also restores any excluded ones listed here. The sample text will not be saved.",
+  "extendSet": "Add characters outside the selection",
+  "textOverflow": "The custom field is limited to 800 characters. Shorten the sample or adjust the template selection."
 }

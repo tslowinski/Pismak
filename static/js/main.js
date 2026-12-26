@@ -30,6 +30,7 @@ import {
   recoveryKeys,
   recovery,
   validate,
+  valid,
   settings,
   fromSheet,
 } from "./project";
@@ -1200,6 +1201,47 @@ function generate(format, glyphs) {
     worker.postMessage({ format, glyphs, options: p.options });
   });
 }
+// A ligature is also mapped to its Unicode presentation form in build.py.
+// A typed sequence still requires the separate letters in the cmap.
+const presentation = { fi: "ﬁ", fl: "ﬂ", ff: "ﬀ", ffi: "ﬃ", ffl: "ﬄ" };
+let available = new Set();
+function checkText() {
+  const requested = new Set(
+    [...$("test").value.normalize("NFC")].filter(valid),
+  );
+  const missing = [...requested].filter((char) => !available.has(char));
+  $("textCheck").hidden = !missing.length;
+  $("textReport").textContent = t("textReport") + " " + missing.length;
+  const selected = new Map();
+  for (const item of items)
+    if (!selected.has(item[0])) selected.set(item[0], item);
+  const blanks = missing.filter((char) => selected.has(char));
+  const outside = missing.filter((char) => !selected.has(char)).sort();
+  $("textGaps").hidden = $("drawText").hidden = !blanks.length;
+  $("textGaps").textContent = blanks.join(" ");
+  $("outsideSet").hidden = !outside.length;
+  $("outsideChars").textContent = t("outsideSet") + " " + outside.join(" ");
+  const known = new Set(allChars);
+  const extra = outside.filter((char) => !known.has(char)).join("");
+  const overflow =
+    p.options.custom.length + extra.length > $("custom").maxLength;
+  $("extendSet").disabled = overflow;
+  $("textHint").textContent = t(overflow ? "textOverflow" : "textHint");
+  $("drawText").onclick = () => {
+    const sequence = blanks.map((char) => selected.get(char));
+    step(2);
+    editSequence(sequence, 0);
+  };
+  $("extendSet").onclick = () => {
+    snapshot();
+    const restore = new Set(outside);
+    p.excluded = p.excluded.filter((char) => !restore.has(char));
+    p.options.custom += extra;
+    sync();
+    step(2);
+  };
+}
+$("test").oninput = checkText;
 let face;
 async function preview() {
   const entries = ready();
@@ -1211,6 +1253,8 @@ async function preview() {
   previewVersion = version;
   if (!$("test").value)
     $("test").value = [...new Set(entries.map(([ch]) => ch))].join(" ");
+  available = new Set(entries.map(([char]) => presentation[char] ?? char));
+  checkText();
   $("result").textContent =
     t("readyLabel") +
     " " +

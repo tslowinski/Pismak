@@ -1714,3 +1714,27 @@ footer button {
     padding: 8px 0;
   }
 }
+#textCheck {
+  padding: 14px;
+  margin: 0 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+#textCheck p {
+  max-height: 105px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  margin: 6px 0;
+  color: inherit;
+  font-size: 16px;
+}
+#textCheck small {
+  display: block;
+  line-height: 1.55;
+  color: var(--muted);
+}
+#textCheck button {
+  min-height: 44px;
+  text-align: left;
+}

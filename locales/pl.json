@@ -277,5 +277,11 @@
   "paleInk": "Blada kreska",
   "pan": "Przesuń",
   "padZoom": "Powiększenie widoku litery",
-  "panHelp": "Przeciągnij lub użyj strzałek, aby przesunąć widok. Wybierz pióro lub gumkę, aby wrócić do edycji."
+  "panHelp": "Przeciągnij lub użyj strzałek, aby przesunąć widok. Wybierz pióro lub gumkę, aby wrócić do edycji.",
+  "textReport": "Brakujące znaki w tekście",
+  "drawText": "Rysuj brakujące po kolei",
+  "outsideSet": "Poza zestawem",
+  "textHint": "Dodanie tych znaków przywróci również wymienione tu znaki wykluczone. Treść próbki nie zostanie zapisana.",
+  "extendSet": "Dodaj znaki spoza zestawu",
+  "textOverflow": "Limit znaków własnych wynosi 800. Skróć próbkę lub zmień zestaw w szablonie."
 }

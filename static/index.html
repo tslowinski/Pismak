@@ -338,6 +338,16 @@
             rows="3"
           ></textarea>
         </label>
+        <div id="textCheck" hidden>
+          <strong id="textReport" role="status"></strong>
+          <p id="textGaps" dir="auto"></p>
+          <button id="drawText" class="link">{{drawText}}</button>
+          <div id="outsideSet">
+            <p id="outsideChars" dir="auto"></p>
+            <small id="textHint">{{textHint}}</small>
+            <button id="extendSet" class="link">{{extendSet}}</button>
+          </div>
+        </div>
         <label
           >{{size}}
           <input id="zoomText" type="range" min="14" max="100" value="44"

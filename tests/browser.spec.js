@@ -1843,3 +1843,37 @@ test("uppercase ogoneks and below-base marks retain their descenders", () => {
     expect(bottom(char)).toBeLessThan(0);
   for (const char of ["A", "a", "É", "Ż", "o"]) expect(bottom(char)).toBe(0);
 });
+test("preview distinguishes unselected characters from empty cells and keeps the sample private", async ({
+  page,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  await page.click("#make");
+  await expect(page.locator("#test")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("#textCheck")).toBeHidden();
+  const original = await record(page);
+  await page.fill("#test", "a\u0328 P ć! ć! ć");
+  await expect(page.locator("#textReport")).toContainText("2");
+  await expect(page.locator("#outsideChars")).toHaveText("Poza zestawem ! ć");
+  await expect(page.locator("#drawText")).toBeHidden();
+  expect(await record(page)).toEqual(original);
+  await page.click("#extendSet");
+  await expect(page.locator("#report")).toContainText("11 / 13");
+  await expect
+    .poll(async () => (await record(page)).options.custom)
+    .toBe(original.options.custom + "!ć");
+  await page.click("#make");
+  await expect(page.locator("#outsideSet")).toBeHidden();
+  await expect(page.locator("#textGaps")).toHaveText("ć !");
+  await page.click("#drawText");
+  await expect(page.locator("#editing")).toHaveText("ć · 1");
+  await page.locator("#pad").press("Space");
+  await page.click("#saveNext");
+  await expect(page.locator("#editing")).toHaveText("! · 1");
+  await page.locator("#pad").press("Space");
+  await page.click("#apply");
+  await page.click("#make");
+  await expect(page.locator("#test")).toBeVisible();
+  await expect(page.locator("#textCheck")).toBeHidden();
+  expect(JSON.stringify(await record(page))).not.toContain("ć! ć!");
+});
