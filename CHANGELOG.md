@@ -14,6 +14,7 @@
 - Fixed default handwriting variant for preview and font export. Retains stylistic alternates and ligatures and handles missing variant numbers.
 - Replace one uncertain OCR word without changing the rest of the line. Keep review hints on the other words.
 - Start the app, change themes and download a project backup even when browser storage is blocked.
+- The A4 calibration sheet now previews a selection of characters from the current project before download.
 
 ## 0.19.0 · 2026-12-26
 

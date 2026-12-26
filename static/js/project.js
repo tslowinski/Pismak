@@ -296,6 +296,41 @@ export function list(p) {
     pages: paginate(sections, p.count),
   };
 }
+// A calibration scan should only contain slots from the selected project.
+// Arkusz próbny nie może dopisywać znaków spoza wybranego zestawu.
+export function calibration(items, count) {
+  const limit = Math.min(count, 6);
+  const chosen = new Set();
+  const letters = new Set();
+  const pick = (test) => {
+    if (chosen.size >= limit) return;
+    const slot = items.find(([ch]) => !letters.has(ch) && test(ch));
+    if (slot) {
+      chosen.add(slot);
+      letters.add(slot[0]);
+    }
+  };
+  const marked = (ch) =>
+    /\p{M}/u.test(ch.normalize("NFD")) || /[łŁøØđĐ]/u.test(ch);
+  pick((ch) => /^\p{Lu}$/u.test(ch) && !marked(ch));
+  pick((ch) => /^\p{Ll}$/u.test(ch) && !marked(ch));
+  pick((ch) => /^\p{Lu}$/u.test(ch) && marked(ch));
+  pick((ch) => /^\p{Ll}$/u.test(ch) && marked(ch));
+  pick((ch) => /^[ijіјżŻİ!?;:]$/u.test(ch));
+  pick((ch) => /^[gjpqyуфрцщдβγζημξρφχψ]$/u.test(ch));
+  for (const item of items) {
+    if (chosen.size >= limit) break;
+    if (!letters.has(item[0])) {
+      chosen.add(item);
+      letters.add(item[0]);
+    }
+  }
+  for (const item of items) {
+    if (chosen.size >= limit) break;
+    chosen.add(item);
+  }
+  return [...chosen];
+}
 export function paginate(parts, count) {
   if (!Number.isInteger(count) || count < MIN_CELLS || count > MAX_CELLS)
     throw Error("badfile");

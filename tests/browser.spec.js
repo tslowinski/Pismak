@@ -2934,3 +2934,39 @@ test("blocked browser storage still allows drawing, changing theme and downloadi
   expect(await download(page, "#emergencyBackup")).toEqual(backup);
   expect(errors).toEqual([]);
 });
+test("A4 calibration uses selected letters, preserves variants and excludes unrelated scripts", async ({
+  page,
+}) => {
+  await start(page);
+  await page.locator("summary").nth(1).click();
+  await expect(page.locator("#calibrationSet")).toHaveText("A a Ą ą i g");
+  for (const input of (await page.locator("#types input").all()).slice(0, 3))
+    await input.uncheck();
+  await expect(page.locator("#calibrate")).toBeDisabled();
+  await page.locator("summary").first().click();
+  await page.fill("#custom", "ЖжЇїіу");
+  await page.selectOption("#variants", "2");
+  await expect(page.locator("#calibrationSet")).toHaveText("Ж ж Ї ї і у");
+  await page.locator("#density button").filter({ hasText: /^4$/ }).click();
+  await expect(page.locator("#calibrationSet")).toHaveText("Ж ж Ї ї");
+  await page.fill("#custom", "Жж");
+  await expect(page.locator("#calibrationSet")).toHaveText("Ж ж Ж ж");
+  const buffer = await download(page, "#calibrate");
+  expectA4(buffer);
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "probe.pdf",
+    mimeType: "application/pdf",
+    buffer,
+  });
+  await page.click("#read");
+  await expect(page.locator("#scanGrid button")).toHaveCount(4, {
+    timeout: 16000,
+  });
+  expect(
+    await page
+      .locator("#scanGrid button")
+      .evaluateAll((cells) => cells.map((c) => c.title)),
+  ).toEqual(["Ж · 1", "ж · 1", "Ж · 2", "ж · 2"]);
+  expect((await record(page)).ink).toEqual({});
+});

@@ -50,7 +50,7 @@ In **Pages to print or download**, enter e.g. `1, 3–5` to select pages 1, 3, 4
 
 **Fit to paper** compares portrait and landscape. It keeps an explicit cell size and can change preset counts. The margin of 7–20 mm sets a minimum clearance. Some edges have more space to preserve marker proportions.
 
-Under **Print settings**, download a calibration sheet with 4–6 cells in the selected layout. Print at 100%. The reference line should measure 50 mm. If it differs, disable printer scaling. Use version 0.14.2 or later to read new sheets with PS6 codes.
+Under **Print settings**, the **Calibration sheet** button lists up to six characters from your selection. It respects exclusions and looks for capitals, lowercase forms and accents. For a smaller selection it includes additional selected variants. Layout and cell dimensions match the final PDF. Print at 100%. The reference line should measure 50 mm. If it differs, disable printer scaling. Use version 0.14.2 or later to read new sheets with PS6 codes.
 
 ## Make a font from a handwritten page
 

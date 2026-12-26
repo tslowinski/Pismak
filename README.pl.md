@@ -50,7 +50,7 @@ W polu **Strony do wydruku lub pobrania** wpisz np. `1, 3–5`, aby wybrać stro
 
 **Dopasuj do papieru** porównuje pion i poziom. Przy własnym wymiarze zachowuje bok pola. Dla gotowych układów może zmienić liczbę pól. Margines 7–20 mm określa minimalny odstęp od krawędzi. Na niektórych bokach będzie większy, aby zachować proporcje znaczników.
 
-W **Ustawieniach wydruku** pobierz arkusz próbny z 4–6 polami w wybranym układzie. Drukuj w skali 100%. Odcinek kontrolny powinien mierzyć 50 mm. Przy innym wyniku wyłącz skalowanie w opcjach drukarki. Do odczytu nowych arkuszy z kodem PS6 użyj wersji 0.14.2 lub nowszej.
+W **Ustawieniach wydruku** przycisk **Arkusz próbny** pokazuje do sześciu znaków z bieżącego zestawu. Pismak uwzględnia wykluczenia, wielkie i małe litery oraz akcenty. Przy mniejszym wyborze dobierze gotowe do druku warianty. Układ i rozmiar pól są takie same jak w docelowym PDF. Drukuj w skali 100%. Odcinek kontrolny powinien mierzyć 50 mm. Przy innym wyniku wyłącz skalowanie w opcjach drukarki. Do odczytu nowych arkuszy z kodem PS6 użyj wersji 0.14.2 lub nowszej.
 
 ## Font ze zwykłej kartki
 

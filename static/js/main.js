@@ -23,6 +23,7 @@ import { paint, prepare, editor, showCrop } from "./draw";
 import {
   langs,
   categories,
+  calibration,
   defaults,
   key,
   list,
@@ -427,7 +428,10 @@ function options() {
 function render() {
   $("prev").disabled = !page;
   $("next").disabled = page >= pages.length - 1;
-  $("one").disabled = !items.length;
+  $("one").disabled = $("calibrate").disabled = !items.length;
+  $("calibrationSet").textContent = calibration(items, p.count)
+    .map(([ch]) => ch)
+    .join(" ");
   $("page").selectedIndex = pages.length ? page : -1;
   const c = draw(options(), pages[page] || [], page, pages.length, 5);
   $("paper").style.aspectRatio = c.width + "/" + c.height;
@@ -539,9 +543,7 @@ $("print").onclick = run(() =>
 );
 $("download").onclick = run(() => pdf(pages, selectedPages()));
 $("one").onclick = run(() => pdf(pages, [page]));
-$("calibrate").onclick = run(() =>
-  pdf([[..."AaĄąig"].slice(0, p.count).map((c) => [c, 0])]),
-);
+$("calibrate").onclick = run(() => pdf([calibration(items, p.count)]));
 $("missing").onclick = run(() =>
   pdf(paginate([items.filter((c) => !p.ink[key(c)])], p.count)),
 );
