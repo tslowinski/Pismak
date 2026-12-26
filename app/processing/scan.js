@@ -8,7 +8,8 @@ import {
   sizes,
   validPaper,
 } from "../templates/sheet";
-import { markHint, trace, project } from "./vector";
+import { readInk } from "./ink";
+import { markHint, project } from "./vector";
 
 const legacy = [
   "1010001011011001010111100",
@@ -293,91 +294,25 @@ export function scan({ width: w, height: h, data }) {
   const glyphs = items.map(([char, v], i) => {
     const [x, y, a, b] = cell(i),
       n = 240,
-      c = new OffscreenCanvas(n, n),
-      ctx = c.getContext("2d");
-    const image = ctx.createImageData(n, n),
       luma = new Uint8Array(n * n);
-    // EN: Keep a small grayscale crop only in memory for visual comparison.
-    // PL: Zachowaj mały wycinek w skali szarości tylko w pamięci do porównania.
-    const crop = new Uint8Array(120 * 120);
-    for (let row = 0; row < 120; row++)
-      for (let col = 0; col < 120; col++)
-        crop[row * 120 + col] = sample(
-          x + (col * a) / 120,
-          y + (row * b) / 120,
-        );
+    // Retain full detail for A4 grids, limit memory for legacy dense pages.
+    // Pełna rozdzielczość dla A4, mniejsze wycinki dla starych arkuszy.
+    const crop = items.length <= 16 ? luma : new Uint8Array(120 * 120);
     let sum = 0,
       amount = 0;
-    for (let j = 51; j < 231; j++)
-      for (let k = 9; k < 231; k++) {
+    for (let j = 0; j < n; j++)
+      for (let k = 0; k < n; k++) {
         const val = sample(x + (k * a) / n, y + (j * b) / n);
         luma[j * n + k] = val;
-        sum += val;
-        amount++;
+        if (crop !== luma && !(j % 2) && !(k % 2))
+          crop[(j / 2) * 120 + k / 2] = val;
+        if (j >= 51 && j < 231 && k >= 9 && k < 231) {
+          sum += val;
+          amount++;
+        }
       }
     const threshold = Math.min(172, (sum / amount) * 0.7);
-    let edge = false,
-      ink = 0,
-      inkSum = 0;
-    for (let j = 52; j < 230; j++)
-      for (let k = 10; k < 230; k++) {
-        const q = j * n + k;
-        if (luma[q] >= threshold) continue;
-        let dark = 0;
-        for (let r = -1; r <= 1; r++)
-          for (let t = -1; t <= 1; t++)
-            if (luma[q + r * n + t] < threshold) dark++;
-        if (dark >= 4) {
-          image.data[4 * q + 3] = 255;
-          ink++;
-          inkSum += luma[q];
-          if (j < 55 || j > 226 || k < 14 || k > 226) edge = true;
-        }
-      }
-    // A single JPEG sample may span several crop pixels. Only bridge a
-    // near-threshold gap bracketed by ink on both sides along the same axis.
-    // W jasnym piśmie uzupełnij ubytki otoczone tuszem na jednej osi.
-    const pale = ink > 0 && inkSum / ink > threshold * 0.86;
-    if (pale) {
-      function bridge(q, step) {
-        let left = 1,
-          right = 1;
-        while (left <= 4 && luma[q - left * step] >= threshold) left++;
-        while (right <= 4 && luma[q + right * step] >= threshold) right++;
-        return (
-          left + right <= 5 &&
-          luma[q - (left + 1) * step] < threshold &&
-          luma[q + (right + 1) * step] < threshold
-        );
-      }
-      // Defer writes so that the result does not depend on scan order.
-      // Two passes also cover small L-shaped compression artefacts.
-      for (let pass = 0; pass < 2; pass++) {
-        const gaps = [];
-        for (let j = 56; j < 226; j++) {
-          for (let k = 14; k < 226; k++) {
-            const q = j * n + k;
-            if (luma[q] < threshold || luma[q] > threshold + 12) continue;
-            if (bridge(q, 1) || bridge(q, n)) gaps.push(q);
-          }
-        }
-        if (!gaps.length) break;
-        for (const q of gaps) {
-          luma[q] = 0;
-          image.data[4 * q + 3] = 255;
-        }
-      }
-    }
-    ctx.putImageData(image, 0, 0);
-    // Ignore detached fragments of printed descenders along the label boundary.
-    // Keep marks above the writing line, including central dots and accents.
-    const paths = trace(c).filter(
-      (path) =>
-        !(
-          path.some(([, y]) => y === 52) &&
-          path.every(([x, y]) => y <= 56 && (x < 65 || x > 175))
-        ),
-    );
+    const { edge, pale, paths } = readInk(luma, threshold);
     const reasons = [];
     if (edge) reasons.push("touchingInk");
     if (paths.length > 12) reasons.push("manyContours");

@@ -609,9 +609,10 @@
     </div>
     <div id="adjust" hidden>
       <label
-        >{{threshold}}
+        >{{threshold}} <output id="thresholdValue" for="threshold"></output>
         <input id="threshold" type="range" min="60" max="220" value="160"
       /></label>
+      <button id="splitInk" hidden>{{splitInk}}</button>
       <button id="restore" class="link">{{restore}}</button>
     </div>
     <div class="drawingTools">

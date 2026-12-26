@@ -220,6 +220,7 @@
   "cutKeys": "Letter boundaries. Up and down select a boundary, left and right move it.",
   "weakInk": "Too little ink",
   "touchingInk": "Stroke at edge",
+  "splitInk": "Try separating strokes",
   "checkMarks": "Check for merged strokes or dots",
   "checkDot": "Check dot",
   "weakRead": "Uncertain text",

@@ -26,6 +26,8 @@ Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Sav
 8. If tabs conflict, download the extra copy under **Project**. Reopen the downloaded copy in a freshly loaded tab. For unsupported data, download the original record. You can confirm archiving it under **Project** to resume saving.
 9. Save a **.pismak** backup before switching devices. Use **Project** for child handwriting, family, calligraphy and symbol presets. Use **Scans → Try demo** to explore a synthetic example.
 
+For grid scans, **Try separating strokes** appears if another sensitivity gives the expected number of parts and retains at least 75% of the ink. Compare the result before saving. Undo or restore the original to try again.
+
 ## Several projects on one device
 
 Choose **Project → My projects**, enter a name and select **Save a copy in this browser**. Each save creates a separate version. Open it in the editor, download it or remove just that copy. Opening a copy replaces your current work after confirmation. Save the current version first if you need both. The project ID stays the same so printed sheets still match.

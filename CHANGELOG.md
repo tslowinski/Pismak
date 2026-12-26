@@ -6,6 +6,7 @@
 
 - Keep named project copies in a local library with dates and variant counts. Open, download and delete copies independently of the active project.
 - Stay in the current view if a language switch encounters a conflicting tab or storage error.
+- Full-resolution A4 sensitivity adjustments and reversible suggestions for merged punctuation and dots.
 
 ## 0.19.0 · 2026-12-26
 

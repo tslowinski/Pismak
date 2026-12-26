@@ -37,6 +37,7 @@ Pismak/
 │   │   ├── build.py
 │   │   └── worker.js
 │   ├── processing/                # Scan recognition / rozpoznawanie skanów
+│   │   ├── ink.js
 │   │   ├── input.js
 │   │   ├── scan.js
 │   │   ├── vector.js

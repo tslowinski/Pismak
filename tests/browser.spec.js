@@ -1726,6 +1726,67 @@ test("skipped files still count against the scan limit", async ({ page }) => {
   await expect(page.locator("#partialScan")).toBeHidden();
   await expect(page.locator("#list button")).toHaveCount(2);
 });
+test("merged strokes can be separated, undone and restored from the grid", async ({
+  page,
+}) => {
+  await start(page);
+  for (const box of (await page.locator("#types input").all()).slice(0, 3))
+    await box.uncheck();
+  await page.locator("summary").first().click();
+  await page.fill("#custom", "„iab");
+  await page.locator("#density button").filter({ hasText: /^4$/ }).click();
+  await expect(page.locator("#stats")).toContainText("Znaki 4");
+  const source = await page.locator("#paper canvas").evaluate((canvas) => {
+    const d = canvas.getContext("2d");
+    d.resetTransform();
+    d.fillStyle = "#101010";
+    d.fillRect(277, 552, 21, 78);
+    d.fillRect(315, 552, 21, 78);
+    d.fillRect(738, 552, 21, 130);
+    d.fillStyle = "#888";
+    d.fillRect(298, 580, 17, 18);
+    return canvas.toDataURL().split(",")[1];
+  });
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", {
+    name: "letter.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(source, "base64"),
+  });
+  await page.click("#read");
+  await expect(page.locator("#report")).toContainText("2 / 4", {
+    timeout: 15000,
+  });
+  const slot = '["„",0]';
+  const before = (await record(page)).ink[slot];
+  expect(before.paths).toHaveLength(1);
+  expect(before.reasons).toContain("checkMarks");
+  await page.locator("#scanGrid button").first().click();
+  const pad = () =>
+    page.locator("#pad").evaluate((canvas) => canvas.toDataURL());
+  const initial = await pad();
+  const threshold = await page.inputValue("#threshold");
+  await page.click("#splitInk");
+  const split = await pad();
+  expect(split === initial).toBe(false);
+  await expect(page.locator("#thresholdValue")).toHaveText(
+    await page.inputValue("#threshold"),
+  );
+  await page.click("#undo");
+  expect((await pad()) === initial).toBe(true);
+  await expect(page.locator("#thresholdValue")).toHaveText(threshold);
+  await page.click("#redo");
+  expect((await pad()) === split).toBe(true);
+  await page.click("#restore");
+  expect((await pad()) === initial).toBe(true);
+  await page.click("#undo");
+  await page.click("#apply");
+  const after = (await record(page)).ink[slot];
+  expect(after.paths).toHaveLength(2);
+  expect(Object.keys(after)).toEqual(["paths"]);
+  await page.locator("#scanGrid button").nth(1).click();
+  await expect(page.locator("#splitInk")).toBeHidden();
+});
 test("faint grid ink and dot checks survive reload without changing contours", async ({
   page,
 }) => {

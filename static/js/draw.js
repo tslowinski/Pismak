@@ -1,3 +1,4 @@
+import { readInk, splitSuggestion } from "../../app/processing/ink";
 import { metricLimits, storedGlyph } from "./project";
 import { canvas } from "../../app/templates/sheet";
 import { trace, svg, vector } from "../../app/processing/vector";
@@ -60,12 +61,18 @@ export function prepare(entries, opts, includeSvg = false) {
 }
 export function showCrop(c, crop) {
   const ctx = c.getContext("2d");
-  const img = ctx.createImageData(120, 120);
+  const n = Math.sqrt(crop.length);
+  const img = ctx.createImageData(n, n);
   for (let i = 0; i < crop.length; i++) {
     img.data.fill(crop[i], 4 * i, 4 * i + 3);
     img.data[4 * i + 3] = 255;
   }
-  ctx.putImageData(img, 0, 0);
+  if (n === c.width) ctx.putImageData(img, 0, 0);
+  else {
+    const full = canvas(n);
+    full.getContext("2d").putImageData(img, 0, 0);
+    ctx.drawImage(full, 0, 0, c.width, c.height);
+  }
 }
 // Render the adjusted outline three times without starting the font worker.
 // Podgląd odstępów działa bez uruchamiania generatora fontów.
@@ -107,7 +114,13 @@ export function editor($, t, commit) {
   const pad = $("pad"),
     ctx = pad.getContext("2d", { willReadFrequently: true });
   const dialog = $("editor");
-  let thresholdBefore = 160;
+  let thresholdBefore = 160,
+    adjusting = false;
+  function setThreshold(value) {
+    $("threshold").value = value;
+    $("thresholdValue").value = thresholdBefore = +$("threshold").value;
+  }
+
   let metrics = {},
     options,
     frame,
@@ -189,6 +202,7 @@ export function editor($, t, commit) {
   const copy = () => ctx.getImageData(0, 0, 240, 240);
   function refresh() {
     revision++;
+    adjusting = false;
     adjustingMetric = null;
     redraw();
     $("drawError").hidden = true;
@@ -214,7 +228,7 @@ export function editor($, t, commit) {
     cleared = previous.cleared;
     metrics = previous.metrics;
     showMetrics();
-    $("threshold").value = thresholdBefore = previous.threshold;
+    setThreshold(previous.threshold);
     reset();
     refresh();
   }
@@ -498,33 +512,47 @@ export function editor($, t, commit) {
       $("editedLabel").hidden =
         !original;
     $("comparison").classList.toggle("compare", !!original);
-    $("threshold").value = thresholdBefore = original?.threshold ?? 160;
+    const startValue = original?.threshold ?? 160;
+    adjusting = false;
+    setThreshold(startValue);
+    $("splitInk").hidden = true;
     if (original) {
       showCrop($("raw"), original.crop);
+      function reprocess(value) {
+        setThreshold(value);
+        ctx.clearRect(0, 0, 240, 240);
+        let paths;
+        if (value === startValue) paths = original.paths;
+        else if (original.crop.length === 240 * 240)
+          paths = readInk(original.crop, value).paths;
+        else {
+          ctx.drawImage($("raw"), 0, 0, 240, 240);
+          ctx.clearRect(0, 0, 240, 51);
+          ctx.clearRect(0, 230, 240, 10);
+          ctx.clearRect(0, 0, 10, 240);
+          ctx.clearRect(230, 0, 10, 240);
+          paths = trace(pad, value);
+          ctx.clearRect(0, 0, 240, 240);
+        }
+        ctx.drawImage(paint({ paths }), 0, 0);
+        redraw();
+      }
       $("restore").onclick = () => {
         save();
-        ctx.clearRect(0, 0, 240, 240);
-        ctx.drawImage(paint(original), 0, 0);
-        $("threshold").value = thresholdBefore = original?.threshold ?? 160;
+        reprocess(startValue);
       };
-
-      let adjusting = false;
-      $("threshold").oninput = () => {
-        if (!adjusting) {
+      const alternative = splitSuggestion(item[0], original);
+      if (alternative) {
+        $("splitInk").hidden = false;
+        $("splitInk").onclick = () => {
           save();
-        }
+          reprocess(alternative);
+        };
+      }
+      $("threshold").oninput = () => {
+        if (!adjusting) save();
         adjusting = true;
-        thresholdBefore = $("threshold").value;
-        redraw();
-        ctx.clearRect(0, 0, 240, 240);
-        ctx.drawImage($("raw"), 0, 0, 240, 240);
-        ctx.clearRect(0, 0, 240, 51);
-        ctx.clearRect(0, 230, 240, 10);
-        ctx.clearRect(0, 0, 10, 240);
-        ctx.clearRect(230, 0, 10, 240);
-        const paths = trace(pad, +$("threshold").value);
-        ctx.clearRect(0, 0, 240, 240);
-        ctx.drawImage(paint({ paths }), 0, 0);
+        reprocess(+$("threshold").value);
       };
       $("threshold").onchange = () => (adjusting = false);
     }
@@ -534,7 +562,7 @@ export function editor($, t, commit) {
       undo = [];
       redo = [];
       $("threshold").onchange = null;
-      $("restore").onclick = null;
+      $("restore").onclick = $("splitInk").onclick = null;
       $("threshold").oninput = null;
       $("raw").width = 120;
     };

@@ -26,6 +26,8 @@ Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A
 8. W razie konfliktu kart pobierz dodatkowy zapis w menu **Projekt**. Aby do niego wrócić, otwórz pobraną kopię w świeżo wczytanej karcie. Przy nieobsługiwanej wersji zapisu pobierz oryginał. Po potwierdzeniu możesz go zachować w menu **Projekt** i wznowić zapis.
 9. Przed zmianą urządzenia zapisz kopię **.pismak**. W menu **Projekt** znajdziesz profile pisma dziecka, rodzinnego, kaligrafii i symboli. Wybierz **Skany → Wypróbuj demo**, aby przetestować sztuczny przykład.
 
+Po skanie tabeli przycisk **Spróbuj rozdzielić kreski** pojawia się, gdy zmiana czułości daje oczekiwaną liczbę części znaku i zachowuje co najmniej 75% tuszu. Porównaj wynik przed zapisem. Możesz cofnąć zmianę lub przywrócić pierwotny odczyt.
+
 ## Kilka projektów na jednym urządzeniu
 
 Wybierz **Projekt → Moje projekty**, wpisz nazwę i kliknij **Zachowaj kopię w przeglądarce**. Każdy zapis tworzy oddzielną wersję. Możesz otworzyć kopię w edytorze, pobrać plik lub usunąć samą kopię. Otwarcie wymaga potwierdzenia, ponieważ zastępuje bieżącą pracę. Jeśli chcesz zachować obie wersje, przed przełączeniem zapisz także bieżącą. Identyfikator projektu pozostaje ten sam, dzięki czemu nadal pasują wydrukowane arkusze.
