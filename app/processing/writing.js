@@ -521,7 +521,7 @@ function combine(line, other) {
   const original = line.words;
   const [first, second] =
     !original.length ||
-    (quality(original) < 65 && quality(other) > quality(original) + 10)
+    (quality(original) < 80 && quality(other) > quality(original) + 10)
       ? [other, original]
       : [original, other];
   const best = first.map((word) => {
@@ -533,9 +533,9 @@ function combine(line, other) {
     const candidate = matches[0];
     if (
       matches.length !== 1 ||
-      word.confidence >= 70 ||
-      candidate.confidence < 90 ||
-      candidate.confidence <= word.confidence + 22
+      word.confidence >= 80 ||
+      candidate.confidence < 88 ||
+      candidate.confidence <= word.confidence + 15
     )
       return word;
     return candidate;
