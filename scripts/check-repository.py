@@ -21,6 +21,7 @@ NOTES = {
     "app/templates/": "Printable sheets / arkusze do druku",
     "assets/": "Fonts, licenses and icons / fonty, licencje i ikony",
     "data/": "Character catalogues / katalogi znaków",
+    "examples/Start-A4.pdf": "Two-page A4 starter / dwustronicowy arkusz startowy A4",
     "examples/": "Synthetic handwriting / sztuczne próbki pisma",
     "locales/": "Interface translations / tłumaczenia interfejsu",
     "scripts/build.py": "Offline build / budowanie aplikacji offline",

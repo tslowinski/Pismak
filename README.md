@@ -14,6 +14,8 @@ With Python 3.12 installed, obtain `Pismak-0.20.0.pyz` from the release package.
 
 Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Save a project backup before switching devices, browsers, domains or ports. Browser storage is separate for each origin. On a shared computer, clear site data and remove downloaded copies after use.
 
+**First print.** Download the [short Polish A4 starter](examples/Start-A4.pdf). Fill in the 16 cells on the first page. The second page has an optional continuous writing exercise. Print at 100% and include all four corner markers and the QR code in the scan. Use sheet mode to import it. Review the glyphs, type “Zażółć gęślą jaźń!” in the preview and download your font.
+
 ## Create a font
 
 1. Combine character sets from 32 languages, select individual characters, add custom Unicode text or include symbols and ligatures. Shared letters appear once. You can request up to five forms of each character.

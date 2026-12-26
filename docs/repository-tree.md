@@ -120,6 +120,7 @@ Pismak/
 │   ├── third-party-licenses.md
 │   └── third-party-licenses.pl.md
 ├── examples/                      # Synthetic handwriting / sztuczne próbki pisma
+│   ├── Start-A4.pdf               # Two-page A4 starter / dwustronicowy arkusz startowy A4
 │   └── demo.json
 ├── locales/                       # Interface translations / tłumaczenia interfejsu
 │   ├── en.json

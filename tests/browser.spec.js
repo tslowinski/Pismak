@@ -2970,3 +2970,28 @@ test("A4 calibration uses selected letters, preserves variants and excludes unre
   ).toEqual(["Ж · 1", "ж · 1", "Ж · 2", "ж · 2"]);
   expect((await record(page)).ink).toEqual({});
 });
+test("the two-page Polish starter restores the intended slots from QR without ghost ink", async ({
+  page,
+}) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", "examples/Start-A4.pdf");
+  await page.click("#read");
+  const cells = page.locator("#scanGrid button");
+  await expect(cells).toHaveCount(16, { timeout: 30000 });
+  expect(
+    await cells.evaluateAll((nodes) =>
+      nodes.map((n) => n.title.split(" ·")[0]).join(""),
+    ),
+  ).toBe("Zażółćgęśląjźń!?");
+  const data = await record(page);
+  expect(data.ink).toEqual({});
+  expect(data.options).toMatchObject({
+    size: "A4",
+    marks: "drops",
+    squares: true,
+    shadows: true,
+    appendCopy: true,
+  });
+  await expect(page.locator("#report")).toContainText("0 / 16");
+});
