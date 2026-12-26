@@ -579,10 +579,22 @@ const theme = () =>
         ? "dark"
         : "light"
       : $("theme").value);
-$("theme").value = localStorage.theme || "auto";
+// Blocked site storage must not prevent drawing or exporting a project.
+// Blokada pamięci witryny nie może uniemożliwić rysowania ani eksportu.
+try {
+  const preferred = localStorage.getItem("theme");
+  if (["auto", "light", "dark"].includes(preferred))
+    $("theme").value = preferred;
+} catch {
+  $("theme").value = "auto";
+}
 $("theme").onchange = () => {
-  localStorage.theme = $("theme").value;
   theme();
+  try {
+    localStorage.setItem("theme", $("theme").value);
+  } catch {
+    // The chosen theme remains active in this tab.
+  }
 };
 matchMedia("(prefers-color-scheme: dark)").onchange = theme;
 theme();
@@ -628,7 +640,7 @@ $("undoProject").onclick = () => {
   }
 };
 $("reset").onclick = () => replace(fresh($("preset").value));
-$("backup").onclick = () =>
+$("emergencyBackup").onclick = $("backup").onclick = () =>
   download(JSON.stringify(p), p.id + ".pismak", "application/json");
 $("open").onchange = async (e) => {
   const f = e.target.files[0];

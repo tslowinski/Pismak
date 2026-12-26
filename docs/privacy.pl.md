@@ -9,3 +9,5 @@ IndexedDB przechowuje bieżący projekt z konturami i metadanymi autora. Osobne 
 Rozpoznawanie tekstu ciągłego działa lokalnie. Pismak nie zapisuje transkrypcji w projekcie. Po zatwierdzeniu w pamięci karty pozostają wycinki wybranych znaków do porównania w edytorze.
 
 Opcja **Projekt → Moje projekty** zapisuje na tym urządzeniu osobne kopie na wyraźne żądanie. Każda zawiera projekt, nazwę kopii, datę i liczbę wariantów. Utworzenie nowego projektu pozostawia te kopie w bibliotece. Możesz je usunąć pojedynczo lub wyczyścić dane całej witryny.
+
+Jeśli przeglądarka blokuje zapis, nadal możesz rysować i eksportować font. Przed zamknięciem karty pobierz plik przyciskiem **Zapisz projekt .pismak** w komunikacie ostrzegawczym. Zmiana motywu działa w otwartej karcie.

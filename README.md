@@ -26,23 +26,13 @@ Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Sav
 8. If tabs conflict, download the extra copy under **Project**. Reopen the downloaded copy in a freshly loaded tab. For unsupported data, download the original record. You can confirm archiving it under **Project** to resume saving.
 9. Save a **.pismak** backup before switching devices. Use **Project** for child handwriting, family, calligraphy and symbol presets. Use **Scans → Try demo** to explore a synthetic example.
 
-For grid scans, **Try separating strokes** appears if another sensitivity gives the expected number of parts and retains at least 75% of the ink. Compare the result before saving. Undo or restore the original to try again.
-
-Open an empty **ą** after drawing **a**, then select **Use as a base**. Draw the ogonek and save. This copies only the drawing. The original stays unchanged. If a matching variant is unavailable, the editor offers another reviewed variant from the selected characters.
-
-For your website select **ZIP · web kit**. Host the two font files next to `font.css` and include it on your page. The `.pismak-hand` class applies the font. Serve `index.html` over HTTP to try it. The example uses exported characters. The fonts include the metadata you provided, so check it before publishing.
-
-In continuous handwriting review, **Undo correction** and **Redo correction** cover text edits, pasted pages, cuts, splits and joins. History spans pages and stores up to 25 actions in memory while the dialog is open. Use **Reset letter cuts** to restore automatic cuts for one row. The transcript box keeps a separate draft for each page until you close the review.
-
-Under **Typography and metadata**, choose **Default letter variant**. **Alternate automatically** uses OpenType `calt`. A fixed number selects that sheet slot for each character or falls back to the first ready form. Other drawings remain available through `salt` in compatible programs. Refresh the preview to see your choice.
-
-Expand **Replace a single word** when the OCR readings disagree and their word boxes match. Select a replacement and compare it with the original. Other words and spaces stay intact. If the word count changes, edit the line manually.
-
 ## Several projects on one device
 
 Choose **Project → My projects**, enter a name and select **Save a copy in this browser**. Each save creates a separate version. Open it in the editor, download it or remove just that copy. Opening a copy replaces your current work after confirmation. Save the current version first if you need both. The project ID stays the same so printed sheets still match.
 
 Copies belong to this site, port and browser profile. Download important projects as `.pismak` files before clearing site data. After a tab conflict, save the older tab’s work in the library and reopen the copy after reloading.
+
+If browser storage is blocked, you can still draw and export fonts. Use **Save project .pismak** in the warning before closing the tab. Theme changes apply in the current tab.
 
 ## Sheet layout
 
@@ -77,6 +67,10 @@ Where strokes overlap, Pismak looks for a path between letters. Moving a boundar
 
 In the editor, expand the missing characters list. For a letter with three variants, two missing variants count as one character and two slots. Download the missing cells PDF to fill just those gaps.
 
+In continuous handwriting review, **Undo correction** and **Redo correction** cover text edits, pasted pages, cuts, splits and joins. History spans pages and stores up to 25 actions in memory while the dialog is open. Use **Reset letter cuts** to restore automatic cuts for one row. The transcript box keeps a separate draft for each page until you close the review.
+
+Expand **Replace a single word** when the OCR readings disagree and their word boxes match. Select a replacement and compare it with the original. Other words and spaces stay intact. If the word count changes, edit the line manually.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.
@@ -84,6 +78,10 @@ In the editor, expand the missing characters list. For a letter with three varia
 **Touch-up.** Filter for glyphs needing review to find faint strokes or potentially missing dots. Review hints persist after closing the tab. Saving a checked glyph without editing clears the warning and preserves its outline. Zoom between 100% and 300%. Above 100%, select **Pan** and drag the view or use the arrow keys. Select the pen or eraser to resume editing. Zoom affects only the view.
 
 **Sample text.** Type a sentence in the font preview. **Draw missing characters in order** opens the first empty slot of each missing character in the selection. **Add characters outside the selection** adds new characters and restores listed exclusions. Only that button changes the selection. Sample text is not stored in the project. This check uses NFC, ignores whitespace and does not assess glyph shapes.
+
+For grid scans, **Try separating strokes** appears if another sensitivity gives the expected number of parts and retains at least 75% of the ink. Compare the result before saving. Undo or restore the original to try again.
+
+Open an empty **ą** after drawing **a**, then select **Use as a base**. Draw the ogonek and save. This copies only the drawing. The original stays unchanged. If a matching variant is unavailable, the editor offers another reviewed variant from the selected characters.
 
 ## Adjust letters and pairs
 
@@ -94,6 +92,12 @@ In the editor, expand the missing characters list. For a letter with three varia
 The `.pismak` file stores up to 256 pairs and individual adjustments. Save a copy before opening it in an older version that might discard those settings. SVGs contain outlines in drawing coordinates. The exported font includes baseline and spacing adjustments.
 
 Use **Cancel font generation** or Esc to stop the generator and retry with your edits intact. PDF samples support up to 20 A4 pages and wrap long words without compressing letters.
+
+## Handwriting variants and web export
+
+Under **Typography and metadata**, choose **Default letter variant**. **Alternate automatically** uses OpenType `calt`. A fixed number selects that sheet slot for each character or falls back to the first ready form. Other drawings remain available through `salt` in compatible programs. Refresh the preview to see your choice.
+
+For your website select **ZIP · web kit**. Host the two font files next to `font.css` and include it on your page. The `.pismak-hand` class applies the font. Serve `index.html` over HTTP to try it. The example uses exported characters. The fonts include the metadata you provided, so check it before publishing.
 
 ## Run locally
 

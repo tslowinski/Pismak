@@ -9,3 +9,5 @@ IndexedDB stores the current project, including outlines and author metadata. Se
 Free handwriting recognition runs locally. The project does not store transcripts. After confirmation, selected character crops stay in tab memory for comparison in the editor.
 
 **Project → My projects** stores a separate copy on this device when you request it. Each entry contains the project, a label, a date and a variant count. Starting another project leaves the copies in the library. You can delete individual copies or clear all site data.
+
+If browser storage is blocked, you can still draw and export fonts. Use **Save project .pismak** in the warning before closing the tab. Theme changes apply in the current tab.

@@ -316,14 +316,17 @@ export function paginate(parts, count) {
   }
   return pages;
 }
-const db = new Promise((resolve, reject) => {
-  const req = indexedDB.open("pismak", 1);
-  req.onupgradeneeded = () => req.result.createObjectStore("projects");
-  req.onsuccess = () => resolve(req.result);
-  req.onerror = () => reject(req.error);
-});
+let db;
+function databaseConnection() {
+  return (db ??= new Promise((resolve, reject) => {
+    const req = indexedDB.open("pismak", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("projects");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
 async function transaction(mode, action) {
-  const database = await db;
+  const database = await databaseConnection();
   return new Promise((resolve, reject) => {
     const tx = database.transaction("projects", mode);
     const result = action(tx.objectStore("projects"));

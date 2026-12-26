@@ -26,23 +26,13 @@ Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A
 8. W razie konfliktu kart pobierz dodatkowy zapis w menu **Projekt**. Aby do niego wrócić, otwórz pobraną kopię w świeżo wczytanej karcie. Przy nieobsługiwanej wersji zapisu pobierz oryginał. Po potwierdzeniu możesz go zachować w menu **Projekt** i wznowić zapis.
 9. Przed zmianą urządzenia zapisz kopię **.pismak**. W menu **Projekt** znajdziesz profile pisma dziecka, rodzinnego, kaligrafii i symboli. Wybierz **Skany → Wypróbuj demo**, aby przetestować sztuczny przykład.
 
-Po skanie tabeli przycisk **Spróbuj rozdzielić kreski** pojawia się, gdy zmiana czułości daje oczekiwaną liczbę części znaku i zachowuje co najmniej 75% tuszu. Porównaj wynik przed zapisem. Możesz cofnąć zmianę lub przywrócić pierwotny odczyt.
-
-Po narysowaniu **a** otwórz puste **ą** i wybierz **Użyj jako bazy**. Dorysuj ogonek i zapisz literę. Kopiowany jest tylko rysunek. Oryginał pozostaje bez zmian. Gdy brakuje tego samego wariantu, edytor proponuje inny sprawdzony wariant spośród wybranych znaków.
-
-Na własną stronę wybierz **ZIP · na stronę WWW**. Umieść oba pliki fontu obok `font.css` i dołącz ten arkusz do strony. Klasą `.pismak-hand` oznaczysz własny tekst. Otwórz `index.html` przez HTTP, aby wypróbować font. Przykład korzysta z eksportowanych znaków. Fonty zawierają wpisane metadane, więc sprawdź je przed publikacją.
-
-Przy sprawdzaniu tekstu ciągłego przyciski **Cofnij korektę** i **Ponów korektę** obejmują zmianę tekstu, wklejenie strony, zmianę granic liter, podział i łączenie wierszy. Historia działa między stronami i przechowuje do 25 operacji w pamięci otwartego okna. Przycisk **Przywróć podział liter** ponownie wyznacza granice dla jednego wiersza. Pole transkrypcji pamięta oddzielny szkic dla każdej strony do zamknięcia okna.
-
-W ustawieniach typografii wybierz **Domyślny wariant litery**. Opcja **Stosuj naprzemiennie** wykorzystuje funkcję OpenType `calt`. Numer wskazuje wariant z arkusza. Jeśli go brakuje, font użyje pierwszej gotowej formy danego znaku. Pozostałe rysunki nadal są dostępne przez `salt` w programach obsługujących tę funkcję. Odśwież podgląd, aby zobaczyć zmianę.
-
-Rozwiń **Zmień pojedyncze słowo**, gdy odczyty OCR różnią się, a położenie słów pozwala na ich jednoznaczne dopasowanie. Wybierz propozycję i porównaj ją z oryginałem. Pozostałe słowa i odstępy zostaną zachowane. Gdy liczba słów się zmieni, popraw wiersz ręcznie.
-
 ## Kilka projektów na jednym urządzeniu
 
 Wybierz **Projekt → Moje projekty**, wpisz nazwę i kliknij **Zachowaj kopię w przeglądarce**. Każdy zapis tworzy oddzielną wersję. Możesz otworzyć kopię w edytorze, pobrać plik lub usunąć samą kopię. Otwarcie wymaga potwierdzenia, ponieważ zastępuje bieżącą pracę. Jeśli chcesz zachować obie wersje, przed przełączeniem zapisz także bieżącą. Identyfikator projektu pozostaje ten sam, dzięki czemu nadal pasują wydrukowane arkusze.
 
 Kopie są lokalne dla adresu strony, portu i profilu przeglądarki. Przed wyczyszczeniem danych witryny pobierz ważne projekty w formacie `.pismak`. W przypadku konfliktu kart zapisz wersję z nieaktywnej karty w bibliotece i otwórz ją po odświeżeniu.
+
+Jeśli przeglądarka blokuje zapis, nadal możesz rysować i eksportować font. Przed zamknięciem karty pobierz plik przyciskiem **Zapisz projekt .pismak** w komunikacie ostrzegawczym. Zmiana motywu działa w otwartej karcie.
 
 ## Dopasowanie arkusza
 
@@ -77,6 +67,10 @@ Przy nachodzących kreskach Pismak szuka granicy biegnącej między literami. Pr
 
 W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków. Dla trzech wariantów litery dwa brakujące warianty liczą się jako jeden znak i dwa pola. **PDF brakujących** zawiera tylko pola do uzupełnienia.
 
+Przy sprawdzaniu tekstu ciągłego przyciski **Cofnij korektę** i **Ponów korektę** obejmują zmianę tekstu, wklejenie strony, zmianę granic liter, podział i łączenie wierszy. Historia działa między stronami i przechowuje do 25 operacji w pamięci otwartego okna. Przycisk **Przywróć podział liter** ponownie wyznacza granice dla jednego wiersza. Pole transkrypcji pamięta oddzielny szkic dla każdej strony do zamknięcia okna.
+
+Rozwiń **Zmień pojedyncze słowo**, gdy odczyty OCR różnią się, a położenie słów pozwala na ich jednoznaczne dopasowanie. Wybierz propozycję i porównaj ją z oryginałem. Pozostałe słowa i odstępy zostaną zachowane. Gdy liczba słów się zmieni, popraw wiersz ręcznie.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.
@@ -84,6 +78,10 @@ W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków
 **Retusz liter.** Wybierz **Do sprawdzenia**, żeby znaleźć np. bladą kreskę lub możliwy brak kropki. Wskazówki pozostają w projekcie po zamknięciu karty. Zapisanie sprawdzonej litery bez edycji usuwa ostrzeżenie i zachowuje kontur. Wybierz powiększenie od 100% do 300%. Powyżej 100% użyj **Przesuń** i przeciągnij widok lub użyj strzałek. Wróć do pióra albo gumki, żeby poprawić znak. Powiększenie dotyczy tylko podglądu.
 
 **Tekst próbny.** W podglądzie fontu wpisz zdanie. Jeśli brakuje liter, **Rysuj brakujące po kolei** otwiera pierwsze puste pole każdego brakującego znaku z zestawu. **Dodaj znaki spoza zestawu** dopisuje nowe znaki i przywraca wskazane na liście znaki wykluczone. Dopiero ten przycisk zmienia wybór. Sam tekst próbny nie jest zapisywany w projekcie. Kontrola dotyczy znaków po normalizacji NFC, pomija białe znaki i nie ocenia jakości kształtów.
+
+Po skanie tabeli przycisk **Spróbuj rozdzielić kreski** pojawia się, gdy zmiana czułości daje oczekiwaną liczbę części znaku i zachowuje co najmniej 75% tuszu. Porównaj wynik przed zapisem. Możesz cofnąć zmianę lub przywrócić pierwotny odczyt.
+
+Po narysowaniu **a** otwórz puste **ą** i wybierz **Użyj jako bazy**. Dorysuj ogonek i zapisz literę. Kopiowany jest tylko rysunek. Oryginał pozostaje bez zmian. Gdy brakuje tego samego wariantu, edytor proponuje inny sprawdzony wariant spośród wybranych znaków.
 
 ## Dopasowanie liter i par
 
@@ -94,6 +92,12 @@ W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków
 Projekt `.pismak` przechowuje do 256 par oraz korekty wariantów. Zachowaj kopię przed otwarciem w starszej wersji, która może pominąć nowe ustawienia. Pliki SVG zawierają obrysy z pola rysowania. Ustawienia odstępów i linii bazowej trafiają do fontu.
 
 Przycisk **Przerwij tworzenie fontu** lub Esc zatrzymuje pracę generatora. Możesz ponowić próbę, zachowując poprawki. Próbka PDF ma do 20 stron A4. Długie wyrazy przechodzą do kolejnego wiersza bez zwężania liter.
+
+## Warianty pisma i eksport na stronę
+
+W ustawieniach typografii wybierz **Domyślny wariant litery**. Opcja **Stosuj naprzemiennie** wykorzystuje funkcję OpenType `calt`. Numer wskazuje wariant z arkusza. Jeśli go brakuje, font użyje pierwszej gotowej formy danego znaku. Pozostałe rysunki nadal są dostępne przez `salt` w programach obsługujących tę funkcję. Odśwież podgląd, aby zobaczyć zmianę.
+
+Na własną stronę wybierz **ZIP · na stronę WWW**. Umieść oba pliki fontu obok `font.css` i dołącz ten arkusz do strony. Klasą `.pismak-hand` oznaczysz własny tekst. Otwórz `index.html` przez HTTP, aby wypróbować font. Przykład korzysta z eksportowanych znaków. Fonty zawierają wpisane metadane, więc sprawdź je przed publikacją.
 
 ## Uruchomienie lokalne
 

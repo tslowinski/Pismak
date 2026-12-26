@@ -13,6 +13,7 @@
 - Undo and redo line corrections, restore automatic letter cuts and keep separate transcript drafts when switching pages. Splitting at the start of the row now respects the cursor.
 - Fixed default handwriting variant for preview and font export. Retains stylistic alternates and ligatures and handles missing variant numbers.
 - Replace one uncertain OCR word without changing the rest of the line. Keep review hints on the other words.
+- Start the app, change themes and download a project backup even when browser storage is blocked.
 
 ## 0.19.0 · 2026-12-26
 

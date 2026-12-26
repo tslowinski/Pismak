@@ -2901,3 +2901,36 @@ test("an OCR correction keeps unrelated words, low confidence flags and undo", a
   await buttons.click();
   await expect(page.locator("#lines input")).toHaveValue("kąt  lis  sad");
 });
+test("blocked browser storage still allows drawing, changing theme and downloading a project", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    for (const key of ["indexedDB", "localStorage"])
+      Object.defineProperty(window, key, {
+        configurable: true,
+        get() {
+          throw new DOMException("Site data disabled", "SecurityError");
+        },
+      });
+  });
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await expect(page.locator("#storageNotice")).toBeVisible();
+  await page.selectOption("#theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.click('nav [data-step="2"]');
+  await page.locator("#glyphs button").first().click();
+  await page.locator("#pad").press("Space");
+  await page.click("#apply");
+  const backup = await download(page, "#emergencyBackup");
+  expect(Object.values(JSON.parse(backup).ink)[0].paths).toHaveLength(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await page.selectOption("#ui", "en");
+  await expect(page.locator("#ui")).toHaveValue("pl");
+  expect(await download(page, "#emergencyBackup")).toEqual(backup);
+  expect(errors).toEqual([]);
+});
