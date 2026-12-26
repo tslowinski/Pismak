@@ -38,9 +38,15 @@ async function main() {
       : ["high", "photo", "low", "faint"];
     const total = languageCount * 13 * 2;
     const cases = full ? total : stress ? Math.min(total, 144) : languageCount;
+    const shard =
+      process.argv.find((arg) => arg.startsWith("--shard=")) ?? "--shard=1/1";
+    if (!/^--shard=\d+\/\d+$/.test(shard)) throw Error("Expected --shard=1/2");
+    const [part, parts] = shard.slice(8).split("/").map(Number);
+    if (part < 1 || part > parts || parts > cases)
+      throw Error("Invalid shard range");
     const totals = {};
     let failed = 0;
-    for (let i = 0; i < cases; i++) {
+    for (let i = part - 1; i < cases; i += parts) {
       // The stride cycles through both orientations and every density even in a short run.
       const n = (i * 173) % total;
       for (const mode of modes) {

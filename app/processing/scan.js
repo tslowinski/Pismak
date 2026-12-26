@@ -78,10 +78,10 @@ function corners(gray, w, h) {
   });
 }
 
-// A second sampling grid can recover narrow QR modules on small phone photos.
+// An alternate sampling grid can recover narrow QR modules on small phone photos.
 // Only retry a crop with plausible dark module coverage.
 function readCode(sample, w, h) {
-  for (const n of [400, 240, 200]) {
+  for (const n of [400, 240, 200, 260, 340]) {
     const data = new Uint8ClampedArray(n * n * 4);
     let dark = 0;
     for (let y = 0; y < n; y++) {
@@ -334,6 +334,27 @@ export function scan({ width: w, height: h, data }) {
           if (j < 55 || j > 226 || k < 14 || k > 226) edge = true;
         }
       }
+    // A JPEG sample in a tiny field may cover several pixels of the enlarged
+    // crop. Repair near-threshold gaps only inside existing ink, never on paper.
+    if (ink && inkSum / ink > threshold * 0.86) {
+      for (let j = 56; j < 226; j++) {
+        for (let k = 14; k < 226; k++) {
+          const q = j * n + k;
+          if (luma[q] < threshold || luma[q] > threshold + 12) continue;
+          for (let radius = 1; radius <= 5; radius++) {
+            if (
+              luma[q - radius] < threshold &&
+              luma[q + radius] < threshold &&
+              luma[q - radius * n] < threshold &&
+              luma[q + radius * n] < threshold
+            ) {
+              image.data[4 * q + 3] = 255;
+              break;
+            }
+          }
+        }
+      }
+    }
     ctx.putImageData(image, 0, 0);
     // Ignore detached fragments of printed descenders along the label boundary.
     // Keep marks above the writing line, including central dots and accents.
