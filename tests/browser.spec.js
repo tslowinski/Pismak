@@ -2766,6 +2766,24 @@ test("line history restores text, cuts, splits, drafts and joins across notebook
   await expect(last).toHaveValue("ta");
   await page.selectOption("#writingPage", { value: "1" });
   await expect(first).toHaveValue("ok");
+  await page.getByRole("link", { name: /Pokaż w tekście znak m ·/ }).click();
+  await expect(page.locator("#writingPage")).toHaveValue("0");
+  await expect(first).toBeFocused();
+  await first.fill("m z\u0307");
+  await expect(view).toHaveAttribute("aria-valuenow", String(x + 1));
+  await page.getByRole("link", { name: /Pokaż w tekście znak ż ·/ }).click();
+  await expect(first).toBeFocused();
+  expect(
+    await first.evaluate((e) =>
+      e.value.slice(e.selectionStart, e.selectionEnd),
+    ),
+  ).toBe("z\u0307");
+  await first.fill("maz");
+  await expect(
+    page.getByRole("button", { name: "Przywróć podział liter" }),
+  ).toHaveCount(0);
+  await undo.click();
+  await expect(view).toHaveAttribute("aria-valuenow", String(x + 1));
 });
 test("fixed export variant uses the sheet number, with a fallback for gaps", async ({
   page,

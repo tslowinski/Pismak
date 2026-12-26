@@ -176,6 +176,7 @@
   "lineText": "Transcribe line",
   "sampleTable": "Character table",
   "sampleHint": "This table combines all pages. Click the main sample to cycle through occurrences. When using multiple variants, click smaller samples to exclude or restore them. Filtering changes only the view. All checked samples go to the editor.",
+  "sampleOrigin": "Show in transcript",
   "nextSample": "Next sample",
   "toEditor": "Confirm and edit",
   "noLines": "No lines found. Crop the photo to the text and increase contrast.",

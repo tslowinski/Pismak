@@ -1389,6 +1389,16 @@ nav button {
   line-height: 1.75;
   word-spacing: 0.35em;
 }
+#sampleGrid a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
 #sampleGrid small {
   display: block;
   font-size: 12px;

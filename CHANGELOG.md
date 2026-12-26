@@ -6,6 +6,7 @@
 
 - For separated handwritten letters, match gaps on both the original and the deskewed line before estimating character widths.
 - Added offline digit transcription with per-digit alternatives, a reproducible training script and CC BY 4.0 model attribution.
+- Linked each candidate to its position in the transcript. Kept manual cuts during same-length corrections, including composed accents.
 
 ## 0.20.0 · 2026-12-26
 

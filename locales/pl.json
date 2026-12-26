@@ -176,6 +176,7 @@
   "lineText": "Wpisz treść wiersza",
   "sampleTable": "Tabela znaków",
   "sampleHint": "Tabela obejmuje wszystkie strony. Kliknij główną próbkę, aby ją zmienić. Przy kilku wariantach kliknij małe próbki, aby je wyłączyć lub przywrócić. Filtr zmienia tylko widok. Wszystkie zaznaczone próbki przejdą do edytora.",
+  "sampleOrigin": "Pokaż w tekście znak",
   "nextSample": "Następna próbka",
   "toEditor": "Zatwierdź i popraw w edytorze",
   "noLines": "Nie znaleziono wierszy. Przytnij zdjęcie do tekstu i zwiększ kontrast.",

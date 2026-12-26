@@ -79,6 +79,8 @@ If you know what the page says, type the transcript or paste the text one line a
 
 **Digits only (beta).** On an unruled page, leave clear gaps between digits. Select the digit mode under free handwriting. Check even high-scoring predictions and type missing digits before accepting. A score ranks readings and does not indicate a probability. Joined strokes, separators and letters can be misread. The [digit model](docs/licenses/pen-digits.txt) runs locally. To rebuild it with NumPy and gzip, download the original UCI ZIP from the linked source and run `OPENBLAS_NUM_THREADS=1 python scripts/train-digits.py pen.zip model.json`.
 
+Use the page and line link below a sample to select its source in the transcript. Replacing a letter preserves manual cuts if the number of characters stays the same. Inserting or removing a letter recalculates the row.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.

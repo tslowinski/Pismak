@@ -88,7 +88,8 @@ export function reviewWriting(
         include = document.createElement("input"),
         counter = document.createElement("span"),
         note = document.createElement("small"),
-        source = document.createElement("small");
+        source = document.createElement("a");
+      source.href = "#lines";
       include.type = "checkbox";
       include.checked = !skip.has(char);
       include.onchange = () => {
@@ -113,6 +114,20 @@ export function reviewWriting(
           t("rowNumber") +
           " " +
           lineNumbers.get(l);
+        source.setAttribute(
+          "aria-label",
+          t("sampleOrigin") + " " + char + " · " + source.textContent,
+        );
+        source.onclick = (event) => {
+          event.preventDefault();
+          if (l.chars[j] !== char) return render();
+          if (Number($("writingPage").value) !== l.page) {
+            $("writingPage").value = l.page;
+            showPage();
+          }
+          const target = editors.get(l);
+          if (target) target(j);
+        };
         counter.textContent =
           i + 1 + " / " + items.length + (items.length > 1 ? " ↻" : "");
       }
@@ -207,7 +222,9 @@ export function reviewWriting(
       list.children[index]?.scrollIntoView({ block: "nearest" });
     },
   );
+  const editors = new Map();
   function showPage() {
+    editors.clear();
     list.replaceChildren();
     if (activePage !== undefined) drafts.set(activePage, $("transcript").value);
     activePage = $("writingPage").value;
@@ -377,18 +394,20 @@ export function reviewWriting(
             value: l.value,
             corrected: l.corrected,
             reviewed: l.reviewed,
-            cuts: l.cuts,
+            cuts: l.cuts.slice(),
+            vertical: l.vertical,
             fixed: l.fixed,
           };
           saved.set(l.words, previous);
           l.words = next;
           const restored = saved.get(next);
           input.value = restored?.value ?? next.map((w) => w.text).join(" ");
-          update();
+          update(undefined, false);
           l.corrected = restored?.corrected ?? false;
           l.reviewed = restored?.reviewed;
           if (restored) {
-            l.cuts = restored.cuts;
+            l.cuts = restored.cuts.slice();
+            l.vertical = restored.vertical;
             l.fixed = restored.fixed;
             refineCuts(l);
             draw();
@@ -479,7 +498,7 @@ export function reviewWriting(
         }
         draw();
       };
-      function update(reviewed) {
+      function update(reviewed, keepCuts = true) {
         // Editing one OCR word does not approve every other word in the row.
         // Korekta jednego słowa nie potwierdza pozostałych odczytów.
         if (!bulk && !reviewed && l.words.length) {
@@ -496,8 +515,15 @@ export function reviewWriting(
         l.corrected = true;
         confidence();
         excluded.delete(l);
-        l.fixed = new Set();
-        Object.assign(l, segment(l, input.value));
+        // Preserve the crop geometry when only labels change.
+        // Sama zmiana opisów nie przesuwa ręcznie rozdzielonych próbek.
+        const next = segment(l, input.value);
+        if (keepCuts && l.fixed?.size && l.chars.length === next.chars.length) {
+          l.chars = next.chars;
+        } else {
+          l.fixed = new Set();
+          Object.assign(l, next);
+        }
         refineCuts(l);
         draw();
       }
@@ -551,6 +577,29 @@ export function reviewWriting(
       area.className = "strip";
       view.style.minWidth = Math.round((36 * view.width) / view.height) + "px";
       area.append(view);
+      editors.set(l, (j) => {
+        // Map normalized code points back to UTF-16 offsets in the original input.
+        // Zaznacz cały znak razem z jego akcentami w oryginalnym tekście.
+        const requested = j;
+        let start, end;
+        for (const m of input.value.matchAll(/[^\s\p{C}]\p{M}*/gu)) {
+          const count = [...m[0].normalize("NFC")].length;
+          if (j < count) {
+            start = m.index;
+            end = m.index + m[0].length;
+            break;
+          }
+          j -= count;
+        }
+        input.focus({ preventScroll: true });
+        if (start !== undefined) input.setSelectionRange(start, end);
+        wrap.scrollIntoView({ block: "center" });
+        const mid = (l.cuts[requested] + l.cuts[requested + 1]) / 2;
+        area.scrollLeft =
+          (mid * view.clientWidth) / view.width - area.clientWidth / 2;
+        boundary = requested + 1;
+        draw();
+      });
       wrap.append(area, input, tools, suggestions);
       list.append(wrap);
     }
