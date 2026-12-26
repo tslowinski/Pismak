@@ -549,7 +549,9 @@ function combine(line, other) {
       (!i || text(words) !== text(original)),
   );
 }
-async function recognize(page, lang, lines) {
+async function recognize(page, lang, lines, signal) {
+  signal?.throwIfAborted();
+  let cancel;
   let worker,
     timer,
     expired = false;
@@ -592,22 +594,26 @@ async function recognize(page, lang, lines) {
     return await Promise.race([
       task(),
       new Promise((_, reject) => {
+        cancel = () => reject(signal.reason);
+        signal?.addEventListener("abort", cancel, { once: true });
         timer = setTimeout(() => reject(Error("timeout")), 60000);
       }),
     ]);
   } finally {
+    signal?.removeEventListener("abort", cancel);
     expired = true;
     clearTimeout(timer);
     await worker?.terminate();
   }
 }
-export async function inspect(page, lang, clean) {
+export async function inspect(page, lang, clean, signal) {
   rectify(page);
   const lines = detect(page, clean);
   if (lang !== "off") {
     try {
-      await recognize(page, lang, lines);
+      await recognize(page, lang, lines, signal);
     } catch (e) {
+      signal?.throwIfAborted();
       console.warn("OCR", e);
     }
   }

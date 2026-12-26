@@ -1583,3 +1583,118 @@ test("case-sensitive glyph search, safe image replacement and redo deletion", as
   await expect(page.locator("#report")).toContainText("10 / 11");
   await expect(page.locator("#glyphs canvas")).toHaveCount(0);
 });
+
+test("partial sheet import lists rejected pages and waits for approval", async ({
+  page,
+}) => {
+  await start(page);
+  await page.setViewportSize({ width: 320, height: 645 });
+  const image = await page.locator("#paper canvas").evaluate((canvas) => {
+    const c = document.createElement("canvas");
+    c.width = canvas.width;
+    c.height = canvas.height;
+    const g = c.getContext("2d");
+    g.drawImage(canvas, 0, 0);
+    g.fillRect(167, 407, 12, 31);
+    return c.toDataURL().split(",")[1];
+  });
+  const { jsPDF } = require("jspdf");
+  const blank = new jsPDF();
+  blank.text("Blank page", 20, 20);
+  const files = [
+    {
+      name: "strona.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(image, "base64"),
+    },
+    {
+      name: "<obraz>.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from("broken"),
+    },
+    {
+      name: "pusty.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(blank.output("arraybuffer")),
+    },
+  ];
+  await page.click('nav [data-step="1"]');
+  await page.setInputFiles("#files", files);
+  const before = await record(page);
+  await page.click("#read");
+  const dialog = page.locator("#partialScan");
+  await expect(dialog).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("#readCount")).toContainText("1 / 3");
+  await expect(page.locator("#skipList li")).toHaveCount(2);
+  await expect(page.locator("#skipList")).toContainText("<obraz>.jpg");
+  await expect(page.locator("#skipList")).toContainText("pusty.pdf · Strona 1");
+  expect(await dialog.evaluate((el) => el.clientWidth >= el.scrollWidth)).toBe(
+    true,
+  );
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  expect(await record(page)).toEqual(before);
+  await expect(page.locator("#list button")).toHaveCount(3);
+  await page.locator("#list button").last().click();
+  await page.click("#read");
+  await page.click('#partialScan [value="ok"]');
+  await expect(page.locator("#report")).toContainText("1 / 80");
+  await expect(page.locator("#list button")).toHaveCount(0);
+  await expect(page.locator("#skipList li")).toHaveCount(0);
+});
+test("stopping an active scan terminates work without replacing the project", async ({
+  page,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  const original = await record(page);
+  await page.click('nav [data-step="1"]');
+  await page.evaluate(() => {
+    const WorkerBase = window.Worker;
+    window.Worker = class extends WorkerBase {
+      constructor(url, options) {
+        super(url, options);
+        this.scanner = String(url).endsWith("/scan.js");
+      }
+      postMessage(...args) {
+        if (!this.scanner) return super.postMessage(...args);
+        window.pendingScan = true;
+        // Hold the recognition response until the user stops reading.
+      }
+      terminate() {
+        if (this.scanner) window.stoppedScan = true;
+        super.terminate();
+      }
+    };
+  });
+  await page.setInputFiles("#files", "tests/legacy-30.pdf");
+  await page.click("#read");
+  await page.waitForFunction(() => window.pendingScan);
+  await page.click("#cancelScan");
+  await expect(page.locator("#scanStopped")).toBeVisible();
+  expect(await page.evaluate(() => window.stoppedScan)).toBe(true);
+  await expect(page.locator("#read")).toBeEnabled();
+  expect(await record(page)).toEqual(original);
+  await page.click("#clearFiles");
+  await expect(page.locator("#read")).toBeDisabled();
+  await expect(page.locator("#fileStats")).toBeHidden();
+});
+test("skipped files still count against the scan limit", async ({ page }) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  const { jsPDF } = require("jspdf");
+  const pdf = new jsPDF();
+  for (let i = 1; i < 20; i++) pdf.addPage();
+  await page.setInputFiles("#files", [
+    { name: "bad.jpg", mimeType: "image/jpeg", buffer: Buffer.from("broken") },
+    {
+      name: "twenty.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(pdf.output("arraybuffer")),
+    },
+  ]);
+  await page.click("#read");
+  await expect(page.locator("#alert")).toContainText("limit");
+  await expect(page.locator("#partialScan")).toBeHidden();
+  await expect(page.locator("#list button")).toHaveCount(2);
+});

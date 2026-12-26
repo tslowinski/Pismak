@@ -234,7 +234,12 @@
               accept="image/jpeg,image/png" /></label
           ><button id="demo" class="link">{{try_demo}}</button>
         </div>
+        <div class="fileSummary">
+          <span id="fileStats" role="status" hidden></span>
+          <button id="clearFiles" class="link" hidden>{{clearFiles}}</button>
+        </div>
         <div id="list"></div>
+        <p id="scanStopped" role="status" hidden>{{scanStopped}}</p>
         <button class="primary" id="read" disabled>{{read_scans}}</button>
         <button class="secondary" data-step="2">
           {{draw_by_hand}} <span data-icon="right"></span>
@@ -626,7 +631,20 @@
     <div id="sampleGrid"></div>
     <button class="primary" id="acceptSamples">{{toEditor}}</button>
   </dialog>
-  <dialog id="busy"><span id="operation"></span><progress></progress></dialog>
+  <dialog id="partialScan" aria-labelledby="partialTitle">
+    <h2 id="partialTitle">{{partialTitle}}</h2>
+    <p id="readCount"></p>
+    <ul id="skipList"></ul>
+    <form method="dialog">
+      <button value="back" class="secondary" autofocus>{{backToFiles}}</button>
+      <button value="ok" class="primary">{{useReadable}}</button>
+    </form>
+  </dialog>
+  <dialog id="busy" aria-labelledby="operation">
+    <span id="operation" role="status"></span>
+    <progress aria-labelledby="operation"></progress>
+    <button id="cancelScan" hidden>{{cancelScan}}</button>
+  </dialog>
   <div id="alert" role="alert" hidden></div>
   <script type="module" src="/main.js"></script>
 </html>

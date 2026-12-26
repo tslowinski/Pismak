@@ -264,5 +264,13 @@
   "geometry": "Położenie i rozmiar",
   "saveNext": "Zapisz i dalej",
   "discardGlyph": "Odrzucić niezapisane zmiany tego znaku?",
-  "showScan": "Pokaż skan"
+  "showScan": "Pokaż skan",
+  "fileCount": "Pliki",
+  "clearFiles": "Wyczyść listę",
+  "scanStopped": "Odczyt zatrzymany. Pliki pozostały na liście, a projekt jest bez zmian.",
+  "partialTitle": "Nie udało się odczytać części arkuszy",
+  "readCount": "Odczytane strony",
+  "backToFiles": "Wróć do plików",
+  "useReadable": "Użyj odczytanych stron",
+  "cancelScan": "Przerwij odczyt"
 }

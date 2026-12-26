@@ -1,6 +1,7 @@
 import { canvas } from "../templates/sheet";
 export function size(bytes) {
   const d = new DataView(bytes);
+  if (bytes.byteLength < 24) throw Error("badfile");
   if (d.getUint32(0) === 0x89504e47 && d.getUint32(4) === 0x0d0a1a0a)
     return [d.getUint32(16), d.getUint32(20)];
   if (d.getUint16(0) === 0xffd8)
@@ -12,13 +13,15 @@ export function size(bytes) {
     }
   throw Error("badfile");
 }
-async function recognise(c) {
+async function recognise(c, signal) {
   const image = c.getContext("2d").getImageData(0, 0, c.width, c.height);
   c.width = 0;
   const worker = new Worker("/scan.js", { type: "module" });
-  let timer;
+  let timer, abort;
   try {
     return await new Promise((resolve, reject) => {
+      abort = () => reject(signal.reason);
+      signal?.addEventListener("abort", abort, { once: true });
       timer = setTimeout(() => reject(Error("timeout")), 25000);
       worker.onmessage = ({ data }) =>
         data.error ? reject(Error(data.error)) : resolve(data);
@@ -26,11 +29,40 @@ async function recognise(c) {
       worker.postMessage(image, [image.data.buffer]);
     });
   } finally {
+    signal?.removeEventListener("abort", abort);
     clearTimeout(timer);
     worker.terminate();
   }
 }
-export async function readFiles(files, progress, processPage = recognise) {
+async function decodePhoto(bytes, file, resolution, signal) {
+  const [w, h] = size(bytes);
+  if (!w || !h || w * h > 32000000) throw Error("limit");
+  const im = await createImageBitmap(file).catch(() => {
+    throw Error("badfile");
+  });
+  try {
+    signal?.throwIfAborted();
+    const r = Math.min(1, resolution / Math.max(im.width, im.height));
+    const c = canvas(
+      Math.max(1, Math.round(im.width * r)),
+      Math.max(1, Math.round(im.height * r)),
+    );
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(im, 0, 0, c.width, c.height);
+    return c;
+  } finally {
+    im.close();
+  }
+}
+// Keep failed pages in the quota even when the user can skip them.
+export async function readFiles(
+  files,
+  progress,
+  processPage = recognise,
+  { signal, onSkip } = {},
+) {
   const continuous = processPage !== recognise;
   const resolution = continuous && files.length > 1 ? 2000 : 3000;
   if (
@@ -39,11 +71,21 @@ export async function readFiles(files, progress, processPage = recognise) {
   )
     throw Error("limit");
   const pages = [];
+  let attempted = 0;
+  const skip = (file, page, reason) => {
+    signal?.throwIfAborted();
+    if (continuous || !onSkip || !["markers", "badfile"].includes(reason))
+      throw Error(reason);
+    onSkip({ name: file.name, page, reason });
+  };
   for (const file of files) {
+    signal?.throwIfAborted();
     const bytes = await file.arrayBuffer();
+    signal?.throwIfAborted();
     if (new TextDecoder().decode(bytes.slice(0, 5)) === "%PDF-") {
       const pdf = await import("/runtime/pdf.min.mjs");
       pdf.GlobalWorkerOptions.workerSrc = "/runtime/pdf.worker.min.mjs";
+      signal?.throwIfAborted();
       const task = pdf.getDocument({
         data: new Uint8Array(bytes),
         isEvalSupported: false,
@@ -53,13 +95,17 @@ export async function readFiles(files, progress, processPage = recognise) {
         wasmUrl: location.origin + "/runtime/wasm/",
         useSystemFonts: true,
       });
-      const timeout = setTimeout(() => task.destroy(), 90000);
+      let destroying;
+      const destroy = () => (destroying ??= task.destroy());
+      signal?.addEventListener("abort", destroy, { once: true });
+      const timeout = setTimeout(destroy, 90000);
       try {
         const doc = await task.promise;
         clearTimeout(timeout);
-        if (doc.numPages + pages.length > 20) throw Error("limit");
+        if (doc.numPages + attempted > 20) throw Error("limit");
         for (let i = 1; i <= doc.numPages; i++) {
-          const deadline = setTimeout(() => task.destroy(), 90000);
+          signal?.throwIfAborted();
+          const deadline = setTimeout(destroy, 90000);
           try {
             const page = await doc.getPage(i),
               v = page.getViewport({ scale: 1 });
@@ -67,6 +113,7 @@ export async function readFiles(files, progress, processPage = recognise) {
               ? [doc.numPages > 1 ? 2000 : resolution]
               : [resolution, 3600, 4200];
             for (const pixels of scales) {
+              signal?.throwIfAborted();
               const viewport = page.getViewport({
                 scale: pixels / Math.max(v.width, v.height),
               });
@@ -79,40 +126,46 @@ export async function readFiles(files, progress, processPage = recognise) {
                   canvasContext: c.getContext("2d"),
                   viewport,
                 }).promise;
-                pages.push(await processPage(c));
+                signal?.throwIfAborted();
+                pages.push(await processPage(c, signal));
                 break;
               } catch (e) {
-                if (e.message !== "markers" || pixels === scales.at(-1))
-                  throw e;
+                if (e.message !== "markers") throw e;
+                if (pixels === scales.at(-1)) skip(file, i, e.message);
               } finally {
                 c.width = 0;
               }
             }
             page.cleanup();
-            await progress(pages.length);
+            await progress(
+              ++attempted,
+              files.length === 1 ? doc.numPages : undefined,
+            );
           } finally {
             clearTimeout(deadline);
           }
         }
       } finally {
         clearTimeout(timeout);
-        await task.destroy();
+        signal?.removeEventListener("abort", destroy);
+        await destroy();
       }
     } else {
-      const [w, h] = size(bytes);
-      if (!w || !h || w * h > 32000000 || pages.length >= 20)
-        throw Error("limit");
-      const im = await createImageBitmap(file),
-        r = Math.min(1, resolution / Math.max(im.width, im.height));
-      const c = canvas(Math.round(im.width * r), Math.round(im.height * r)),
-        ctx = c.getContext("2d");
-      ctx.fillStyle = "white";
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(im, 0, 0, c.width, c.height);
-      im.close();
-      pages.push(await processPage(c));
-      await progress(pages.length);
+      if (++attempted > 20) throw Error("limit");
+      try {
+        const c = await decodePhoto(bytes, file, resolution, signal);
+        try {
+          pages.push(await processPage(c, signal));
+        } finally {
+          c.width = 0;
+        }
+      } catch (e) {
+        if (!["markers", "badfile"].includes(e.message)) throw e;
+        skip(file, null, e.message);
+      }
+      await progress(attempted);
     }
   }
+  signal?.throwIfAborted();
   return pages;
 }

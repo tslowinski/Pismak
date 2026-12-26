@@ -1561,3 +1561,53 @@ footer button {
     min-height: 44px;
   }
 }
+.fileSummary,
+#list > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+#list > div {
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  word-break: normal;
+  flex-wrap: nowrap;
+}
+#list button {
+  order: 1;
+  flex: none;
+}
+#list button,
+#clearFiles,
+#cancelScan {
+  min-height: 44px;
+}
+#cancelScan {
+  display: block;
+  margin: 16px auto 0;
+  border: 1px solid var(--line);
+  padding: 0 16px;
+  border-radius: 12px;
+}
+#skipList {
+  max-height: 40dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding-left: 20px;
+}
+#skipList li {
+  margin-bottom: 14px;
+  line-height: 1.55;
+}
+#partialScan form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#partialScan .secondary {
+  margin: 0;
+  color: inherit;
+}

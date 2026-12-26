@@ -620,6 +620,7 @@ $("open").onchange = async (e) => {
   }
 };
 function fileList() {
+  $("scanStopped").hidden = true;
   $("list").replaceChildren();
   files.forEach((f, i) => {
     const row = document.createElement("div");
@@ -633,7 +634,23 @@ function fileList() {
     $("list").append(row);
   });
   $("read").disabled = !files.length;
+  $("fileStats").hidden = !files.length;
+  $("fileStats").textContent =
+    t("fileCount") +
+    " " +
+    files.length +
+    " · " +
+    (
+      files.reduce((total, file) => total + file.size, 0) /
+      1024 ** 2
+    ).toLocaleString(ui, { maximumFractionDigits: 2 }) +
+    " / 48 MB";
+  $("clearFiles").hidden = !files.length;
 }
+$("clearFiles").onclick = () => {
+  files = [];
+  fileList();
+};
 for (const id of ["files", "camera"])
   $(id).onchange = (e) => {
     files.push(...e.target.files);
@@ -658,12 +675,60 @@ function setMode(on) {
 }
 $("sheets").onclick = () => setMode(false);
 $("writing").onclick = () => setMode(true);
+async function scanFiles(processPage, onSkip) {
+  const operation = new AbortController();
+  const cancel = $("cancelScan");
+  cancel.hidden = false;
+  cancel.onclick = () => operation.abort();
+  try {
+    return await readFiles(files, progress, processPage, {
+      signal: operation.signal,
+      onSkip,
+    });
+  } catch (e) {
+    if (!operation.signal.aborted) throw e;
+    $("scanStopped").hidden = false;
+    return null;
+  } finally {
+    cancel.hidden = true;
+    cancel.onclick = null;
+  }
+}
+async function acceptPartial(skipped, count) {
+  const dialog = $("partialScan");
+  $("readCount").textContent =
+    t("readCount") + " " + count + " / " + (count + skipped.length);
+  const list = $("skipList");
+  list.replaceChildren(
+    ...skipped.map(({ name, page, reason }) => {
+      const row = document.createElement("li");
+      const title = document.createElement("strong");
+      title.textContent = name + (page ? " · " + t("page") + " " + page : "");
+      row.append(title, document.createElement("br"), t(reason));
+      return row;
+    }),
+  );
+  $("busy").close();
+  dialog.returnValue = "";
+  dialog.showModal();
+  await new Promise((resolve) =>
+    dialog.addEventListener("close", resolve, { once: true }),
+  );
+  list.replaceChildren();
+  return dialog.returnValue === "ok";
+}
 $("read").onclick = run(async () => {
+  $("scanStopped").hidden = true;
   if (continuous) {
     let pixels = 0;
-    const batch = await readFiles(files, progress, async (c) => {
+    const batch = await scanFiles(async (c, signal) => {
       try {
-        const rows = await inspect(c, $("ocr").value, $("rules").checked);
+        const rows = await inspect(
+          c,
+          $("ocr").value,
+          $("rules").checked,
+          signal,
+        );
         for (const row of rows) pixels += row.strip.width * row.strip.height;
         if (pixels > 44000000) throw Error("limit");
         return rows;
@@ -674,6 +739,7 @@ $("read").onclick = run(async () => {
         c.width = 0;
       }
     });
+    if (!batch) return;
     const lines = batch.flatMap((rows, page) =>
       rows.map((l) => Object.assign(l, { page })),
     );
@@ -695,15 +761,17 @@ $("read").onclick = run(async () => {
     });
     return;
   }
-  let batch;
-  try {
-    batch = await readFiles(files, progress);
-  } catch (e) {
-    if (e.message !== "markers" || !confirm(t("tryWriting"))) throw e;
+  const skipped = [];
+  const batch = await scanFiles(undefined, (failure) => skipped.push(failure));
+  if (!batch) return;
+  if (!batch.length) {
+    if (skipped.some((row) => row.reason === "badfile")) throw Error("badfile");
+    if (!confirm(t("tryWriting"))) throw Error("markers");
     setMode(true);
     $("busy").close();
     return $("read").onclick();
   }
+  if (skipped.length && !(await acceptPartial(skipped, batch.length))) return;
   const grids = batch.filter((s) => !s.copyPage);
   const exercises = batch
     .filter((s) => s.copyPage)
