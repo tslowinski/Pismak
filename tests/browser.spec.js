@@ -272,6 +272,22 @@ test("keyboard and alternative views", async ({ page }) => {
     expect.soft(result.violations.map((v) => v.id)).toEqual([]);
   }
 });
+async function checkScanComparison(page) {
+  const size = page.viewportSize();
+  const raw = page.locator("#raw");
+  const toggle = page.locator("#showScan");
+  if (!(await toggle.isVisible())) await expect(raw).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(raw).toBeHidden();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(raw).toBeVisible();
+  await toggle.click();
+  await expect(raw).toBeHidden();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.setViewportSize(size);
+}
 test("rotated photograph and a diacritic", async ({ page }) => {
   await start(page);
   await page.locator("#density button").filter({ hasText: /^16$/ }).click();
@@ -313,7 +329,7 @@ test("rotated photograph and a diacritic", async ({ page }) => {
   expect(project.ink[Object.keys(project.ink)[0]]).not.toHaveProperty("crop");
   await page.click("#manage .close");
   await page.locator("#scanGrid button").first().click();
-  await expect(page.locator("#raw")).toBeVisible();
+  await checkScanComparison(page);
   const padImage = () =>
     page.locator("#pad").evaluate((pad) => pad.toDataURL());
   const firstRead = await padImage();
@@ -417,7 +433,7 @@ test("free handwriting offline OCR, correction, samples and TrueType", async ({
   await page.click("#acceptSamples");
   await expect(page.locator("#scanGrid button")).toHaveCount(10);
   await page.locator("#scanGrid button").first().click();
-  await expect(page.locator("#raw")).toBeVisible();
+  await checkScanComparison(page);
   await page.click("#apply");
   await page.click("#project");
   const project = JSON.parse((await download(page, "#backup")).toString());
