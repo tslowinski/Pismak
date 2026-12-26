@@ -11,3 +11,5 @@ Rozpoznawanie tekstu ciągłego działa lokalnie. Pismak nie zapisuje transkrypc
 Opcja **Projekt → Moje projekty** zapisuje na tym urządzeniu osobne kopie na wyraźne żądanie. Każda zawiera projekt, nazwę kopii, datę i liczbę wariantów. Utworzenie nowego projektu pozostawia te kopie w bibliotece. Możesz je usunąć pojedynczo lub wyczyścić dane całej witryny.
 
 Jeśli przeglądarka blokuje zapis, nadal możesz rysować i eksportować font. Przed zamknięciem karty pobierz plik przyciskiem **Zapisz projekt .pismak** w komunikacie ostrzegawczym. Zmiana motywu działa w otwartej karcie.
+
+Test zgodności w Pomocy używa cyfr rysowanych przez aplikację. Raport TXT zawiera wersję, dostępność funkcji przeglądarki, wynik próby i stan trybu offline. Możesz go obejrzeć i pobrać lokalnie. Pismak nie wysyła raportu. Link do zgłoszenia otwiera zewnętrzny serwis GitHub, gdzie zgłoszenia są publiczne.

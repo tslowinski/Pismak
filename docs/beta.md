@@ -1,0 +1,22 @@
+# Pismak 0.21.0 · beta tests
+
+**English** · [Polski](beta.pl.md) · [Getting started](../README.md) · [Privacy](privacy.md)
+
+Pick one task. Use a separate browser profile or back up your project as a .pismak file first. The beta can split letters incorrectly. Work on a copy. Non-commercial use is free. Commercial use requires a paid [license](licensing.md) in advance.
+
+## Without a printer
+
+1. Open Help and run the beta compatibility check. Reading 017 should show OK. A browser may expose storage features while blocking writes. Test saving separately.
+2. Load the demo in Scans. Edit a stroke and undo the change. Inspect the text preview and download a TTF.
+3. Save your project to a file and reopen it in Pismak. Compare the strokes and spacing. Once offline mode is ready, disconnect from the network and reload the same address.
+
+## With paper
+
+- **A4 sheet.** Print the [starter sheet](../examples/Start-A4.pdf) at 100%. Fill all 16 cells with a dark pen. Photograph the whole first page with the QR code and four markers. Import it in sheet mode. Compare dots, accents and tails against the paper. Preview “Zażółć gęślą jaźń!”.
+- **Free handwriting.** Write two lines on plain paper, “The red boat sails” and “A letter to my friend”. Choose free handwriting and English. Count incorrect lines before making changes. Correct the text and follow a sample’s page link. It should select the corresponding letter. Adjust cuts manually for connected letters.
+- **Digits.** Write 017 and 9856243 on separate lines. Leave gaps between digits. Choose **Digits only 0–9**. Check both sequences and the leading zero. Avoid real identifiers. Unclear lines may require manual transcription.
+- **Phone.** Repeat a task in portrait and landscape. With the keyboard open, check that you can scroll to a line, edit and confirm it.
+
+## Feedback
+
+[Open a public GitHub issue](https://github.com/tslowinski/Pismak/issues/new?template=bug.md). Describe one problem, the steps, expected result and actual result. Include the version, browser, OS and mode. For recognition problems include line and error counts. Optionally paste the reviewed report from Help. Keep scans, signatures, QR codes, project files and personal information private. Follow the [security policy](../SECURITY.md) for security issues.

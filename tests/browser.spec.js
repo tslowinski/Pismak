@@ -3126,3 +3126,51 @@ test("offline handwriting digit mode keeps zeroes and supports correction", asyn
   await page.click("#acceptSamples");
   await expect(page.locator("#scanGrid button")).toHaveCount(3);
 });
+
+test("beta report shows only fixed capabilities and synthetic digit results offline", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await expect(page.locator("#offline")).toHaveText("Gotowe do pracy offline", {
+    timeout: 20000,
+  });
+  await context.setOffline(true);
+  await page.evaluate(() => {
+    document.querySelector("#author").value = "PRYWATNE";
+    document.querySelector("#name").value = "PRYWATNE";
+    history.replaceState(null, "", "/?secret=PRYWATNE");
+  });
+  const external = [];
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url())) external.push(r.url());
+  });
+  await page.click("#help");
+  await page.click("#betaChecks summary");
+  await expect(page.locator("#saveChecks")).toBeHidden();
+  await page.click("#runChecks");
+  const report = page.locator("#checkReport");
+  await expect(report).toContainText("Odczyt 017 · OK");
+  await expect(report).toContainText("Offline · Gotowe do pracy offline");
+  const txt = (await download(page, "#saveChecks")).toString();
+  expect(txt).toBe(await report.textContent());
+  expect(txt).not.toContain("PRYWATNE");
+  expect(txt.split("\n")).toHaveLength(7);
+  expect(
+    await page
+      .locator("#guide")
+      .evaluate((e) => e.scrollWidth <= e.clientWidth),
+  ).toBe(true);
+  expect(external).toEqual([]);
+  await page.evaluate(() =>
+    Object.defineProperty(window, "indexedDB", {
+      get() {
+        throw Error("PRYWATNE");
+      },
+    }),
+  );
+  await page.click("#runChecks");
+  await expect(report).toContainText("IndexedDB · Sprawdź");
+  await expect(report).not.toContainText("PRYWATNE");
+});

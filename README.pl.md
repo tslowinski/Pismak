@@ -8,6 +8,8 @@
 
 **Korzystanie z Pismaka do celów niekomercyjnych jest bezpłatne. Użycie komercyjne wymaga wcześniejszego uzyskania odrębnej płatnej licencji.**
 
+[Instrukcja testów beta](docs/beta.pl.md) · W **Pomocy** sprawdź odczyt sztucznie narysowanych cyfr. Przed zgłoszeniem błędu możesz obejrzeć i pobrać wyniki.
+
 ## Wypróbuj wersję beta
 
 Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.21.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.21.0.pyz` (Windows: `py Pismak-0.21.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.

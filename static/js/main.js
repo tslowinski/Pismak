@@ -1,3 +1,4 @@
+import { diagnostics } from "./diagnostics";
 import { webExample } from "./web";
 import { baseGlyph } from "./base";
 import { projectLibrary } from "./library";
@@ -1504,7 +1505,10 @@ await Promise.all([
 sync();
 starting = false;
 step(0);
+let offlineState = "preparing";
+diagnostics($, t, download, () => offlineState);
 function offlineStatus(key) {
+  offlineState = key;
   $("offline").textContent = t(key);
   $("retryOffline").hidden = key !== "offlineFailed";
 }

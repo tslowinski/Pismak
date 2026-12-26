@@ -8,6 +8,8 @@
 
 **Noncommercial use of Pismak is free. Commercial use requires a separate paid license in advance.**
 
+[Beta testing guide](docs/beta.md) · Start with a synthetic digit check in **Help**. You can review and download the results before reporting a problem.
+
 ## Try the beta
 
 With Python 3.12 installed, obtain `Pismak-0.21.0.pyz` from the release package. Run `python3 Pismak-0.21.0.pyz --en` in its folder (Windows: `py Pismak-0.21.0.pyz --en`). Only the standard library is needed. The launcher opens [local Pismak](http://127.0.0.1:8765/en.html). Use Ctrl+C to stop the server. Omit `--en` for Polish or add `--no-browser` to prevent automatic opening.

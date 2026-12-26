@@ -1928,3 +1928,14 @@ footer button {
   color: var(--muted);
   font-size: 14px;
 }
+
+#checkReport {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  line-height: 1.6;
+}
+#betaChecks button,
+#betaChecks summary {
+  min-height: 44px;
+}

@@ -1,4 +1,13 @@
 {
+  "checkTitle": "Beta compatibility check",
+  "checkDetails": "Check browser features and recognition of computer-drawn digits. This does not test saving projects. Download a backup before closing the tab.",
+  "runChecks": "Run check",
+  "saveChecks": "Download TXT report",
+  "checkDigits": "Reading 017",
+  "checkYes": "OK",
+  "checkNo": "Check",
+  "reportHelp": "The report contains only the results shown above. Nothing is sent automatically. GitHub issues are public. Keep scans, signatures and projects private.",
+  "reportBug": "Report a bug on GitHub (new tab)",
   "create_your_font": "Create your font",
   "template": "Template",
   "scans": "Scans",

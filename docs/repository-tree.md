@@ -112,6 +112,8 @@ Pismak/
 │       ├── greek.json
 │       └── latin.json
 ├── docs/                          # Documentation / dokumentacja
+│   ├── beta.md
+│   ├── beta.pl.md
 │   ├── licenses/
 │   │   ├── mpl-2.0.txt
 │   │   ├── pen-digits.txt
@@ -148,6 +150,7 @@ Pismak/
 │   ├── index.html                 # Page layout / układ strony
 │   ├── js/
 │   │   ├── base.js
+│   │   ├── diagnostics.js
 │   │   ├── draw.js
 │   │   ├── library.js
 │   │   ├── line-history.js

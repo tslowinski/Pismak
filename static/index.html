@@ -523,6 +523,15 @@
     <p>
       {{4_preview_your_work_missing_characters_use_a_system_font_export_your_font_and_save_your_project_for_later}}
     </p>
+    <details id="betaChecks">
+      <summary>{{checkTitle}}</summary>
+      <p>{{checkDetails}}</p>
+      <button id="runChecks">{{runChecks}}</button>
+      <pre id="checkReport" role="status"></pre>
+      <button id="saveChecks" hidden>{{saveChecks}}</button>
+      <p>{{reportHelp}}</p>
+      <a href="https://github.com/tslowinski/Pismak/issues/new?template=bug.md" target="_blank" rel="noopener noreferrer">{{reportBug}}</a>
+    </details>
   </dialog>
   <dialog id="data" aria-labelledby="privacyTitle">
     <button class="close">×</button>

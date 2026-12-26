@@ -1,4 +1,13 @@
 {
+  "checkTitle": "Test zgodności wersji beta",
+  "checkDetails": "Sprawdź dostępność funkcji przeglądarki i odczyt narysowanych przez aplikację cyfr. Test nie sprawdza zapisu projektu. Przed zamknięciem karty pobierz kopię.",
+  "runChecks": "Uruchom test",
+  "saveChecks": "Pobierz raport TXT",
+  "checkDigits": "Odczyt 017",
+  "checkYes": "OK",
+  "checkNo": "Sprawdź",
+  "reportHelp": "Raport zawiera tylko wyniki widoczne powyżej. Nic nie jest wysyłane automatycznie. Zgłoszenie na GitHubie będzie publiczne. Nie dołączaj skanów, podpisów ani projektów.",
+  "reportBug": "Zgłoś błąd na GitHubie (nowa karta)",
   "create_your_font": "Stwórz swój font",
   "template": "Szablon",
   "scans": "Skany",

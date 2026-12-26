@@ -11,3 +11,5 @@ Free handwriting recognition runs locally. The project does not store transcript
 **Project → My projects** stores a separate copy on this device when you request it. Each entry contains the project, a label, a date and a variant count. Starting another project leaves the copies in the library. You can delete individual copies or clear all site data.
 
 If browser storage is blocked, you can still draw and export fonts. Use **Save project .pismak** in the warning before closing the tab. Theme changes apply in the current tab.
+
+The Help compatibility check uses digits drawn by the app. Its TXT report contains the version, browser feature availability, test outcome and offline status. You can preview and download it locally. Pismak does not transmit the report. The issue link opens GitHub, an external site where issues are public.
