@@ -7,3 +7,5 @@ Pismak przetwarza skany, rysunki i dane fontów w przeglądarce. Serwer dostarcz
 IndexedDB przechowuje bieżący projekt z konturami i metadanymi autora. Osobne kopie po konflikcie kart lub odzyskiwaniu pozostają dostępne do pobrania i usunięcia w menu Projekt także po utworzeniu nowego projektu. Przeglądarka zachowuje zasoby do pracy offline i preferencję motywu. Pismak nie archiwizuje oryginalnych skanów. Nowy projekt zastępuje aktywny. Na współdzielonym urządzeniu wyczyść dane witryny i osobno usuń pobrane pliki. Wcześniej wykonaj kopię swojej pracy. Pliki projektu nie są szyfrowane. Uzyskaj zgodę przed użyciem cudzego pisma.
 
 Rozpoznawanie tekstu ciągłego działa lokalnie. Pismak nie zapisuje transkrypcji w projekcie. Po zatwierdzeniu w pamięci karty pozostają wycinki wybranych znaków do porównania w edytorze.
+
+Opcja **Projekt → Moje projekty** zapisuje na tym urządzeniu osobne kopie na wyraźne żądanie. Każda zawiera projekt, nazwę kopii, datę i liczbę wariantów. Utworzenie nowego projektu pozostawia te kopie w bibliotece. Możesz je usunąć pojedynczo lub wyczyścić dane całej witryny.

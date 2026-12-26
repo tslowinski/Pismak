@@ -535,9 +535,9 @@
       <button class="link" value="cancel">{{close}}</button>
     </form>
   </dialog>
-  <dialog id="manage">
+  <dialog id="manage" aria-labelledby="manageTitle">
     <button class="close">×</button>
-    <h2>{{project}} <span id="pid"></span></h2>
+    <h2 id="manageTitle">{{project}} <span id="pid"></span></h2>
     <label
       >{{new_project_preset}}<select id="preset">
         <option value="default">{{standard}}</option>
@@ -548,6 +548,14 @@
       </select></label
     >
     <button id="reset" class="secondary">{{new_project}}</button>
+    <details id="library">
+      <summary>{{library}} <span id="savedCount"></span></summary>
+      <p>{{libraryNote}}</p>
+      <label>{{copyTitleLocal}}<input id="copyName" type="text" maxlength="64" autocomplete="off" /></label>
+      <button id="keepProject" class="secondary">{{keepProject}}</button>
+      <p id="libraryStatus" role="status"></p>
+      <ul id="savedList"></ul>
+    </details>
     <div id="copies"></div>
     <button id="backup" class="primary">{{save_project}} .pismak</button>
     <label class="drop"

@@ -373,6 +373,42 @@ export async function recovery(id, remove = false) {
   if (remove) return transaction("readwrite", (store) => store.delete(id));
   return load(id);
 }
+// Keep lightweight index records separate so opening the project dialog
+// never deserializes every outline. Both records commit or roll back together.
+export function savedProjects() {
+  return transaction("readonly", (store) =>
+    store.getAll(IDBKeyRange.bound("shelf-", "shelf-~")),
+  );
+}
+export function keepProject(name, p) {
+  const created = Date.now();
+  const id =
+    created +
+    "-" +
+    Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+  const entry = {
+    id,
+    created,
+    name: name.trim().slice(0, 64) || p.options.name.trim() || "Pismak",
+    glyphs: Object.keys(p.ink).length,
+  };
+  const data = structuredClone(p);
+  return transaction("readwrite", (store) => {
+    store.add(data, "saved-" + id);
+    return store.add(entry, "shelf-" + id);
+  });
+}
+export async function savedProject(id, remove = false) {
+  if (!/^\d+(?:-\d+){4}$/.test(id)) throw Error("badfile");
+  if (remove)
+    return transaction("readwrite", (store) => {
+      store.delete("saved-" + id);
+      return store.delete("shelf-" + id);
+    });
+  const saved = await load("saved-" + id);
+  if (!saved) throw Error("missingCopy");
+  return saved;
+}
 // Keep the original five flag positions for earlier QR codes.
 const sheetFlags = [
   "order",

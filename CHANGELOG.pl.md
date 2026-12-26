@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.20.0 · 2026-12-26
+
+- Biblioteka lokalnych kopii z nazwami, datą i liczbą zapisanych wariantów. Możesz otwierać, pobierać i usuwać kopie niezależnie od bieżącego projektu.
+- Zmiana języka po konflikcie kart lub błędzie zapisu zachowuje pracę w bieżącym widoku.
+
 ## 0.19.0 · 2026-12-26
 
 - Po odczycie arkusza lub tekstu ciągłego edytor oznacza do kontroli znaki interpunkcyjne z możliwym brakiem kropki lub połączonymi kreskami.

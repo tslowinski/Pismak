@@ -1866,3 +1866,48 @@ footer button {
 #proofGrid button {
   overflow-wrap: anywhere;
 }
+#library input {
+  width: 100%;
+  min-width: 0;
+}
+#library label,
+#savedList strong,
+#savedList small {
+  display: block;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+#library summary,
+#library button {
+  min-height: 44px;
+}
+#library summary {
+  padding: 12px 0;
+}
+#savedCount {
+  float: right;
+}
+#savedList {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  max-height: 40dvh;
+  overflow: auto;
+}
+#savedList li {
+  padding: 14px 5px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#savedList button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+#libraryStatus {
+  color: var(--muted);
+  font-size: 14px;
+}

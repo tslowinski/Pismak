@@ -10,7 +10,7 @@
 
 ## Try the beta
 
-With Python 3.12 installed, obtain `Pismak-0.19.0.pyz` from the release package. Run `python3 Pismak-0.19.0.pyz --en` in its folder (Windows: `py Pismak-0.19.0.pyz --en`). Only the standard library is needed. The launcher opens [local Pismak](http://127.0.0.1:8765/en.html). Use Ctrl+C to stop the server. Omit `--en` for Polish or add `--no-browser` to prevent automatic opening.
+With Python 3.12 installed, obtain `Pismak-0.20.0.pyz` from the release package. Run `python3 Pismak-0.20.0.pyz --en` in its folder (Windows: `py Pismak-0.20.0.pyz --en`). Only the standard library is needed. The launcher opens [local Pismak](http://127.0.0.1:8765/en.html). Use Ctrl+C to stop the server. Omit `--en` for Polish or add `--no-browser` to prevent automatic opening.
 
 Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Save a project backup before switching devices, browsers, domains or ports. Browser storage is separate for each origin. On a shared computer, clear site data and remove downloaded copies after use.
 
@@ -25,6 +25,12 @@ Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Sav
 7. Repeated sheet scans fill gaps by default. Compare samples to replace a glyph or add a variant. Blank cells preserve saved outlines.
 8. If tabs conflict, download the extra copy under **Project**. Reopen the downloaded copy in a freshly loaded tab. For unsupported data, download the original record. You can confirm archiving it under **Project** to resume saving.
 9. Save a **.pismak** backup before switching devices. Use **Project** for child handwriting, family, calligraphy and symbol presets. Use **Scans → Try demo** to explore a synthetic example.
+
+## Several projects on one device
+
+Choose **Project → My projects**, enter a name and select **Save a copy in this browser**. Each save creates a separate version. Open it in the editor, download it or remove just that copy. Opening a copy replaces your current work after confirmation. Save the current version first if you need both. The project ID stays the same so printed sheets still match.
+
+Copies belong to this site, port and browser profile. Download important projects as `.pismak` files before clearing site data. After a tab conflict, save the older tab’s work in the library and reopen the copy after reloading.
 
 ## Sheet layout
 
@@ -79,7 +85,7 @@ Use **Cancel font generation** or Esc to stop the generator and retry with your 
 
 ## Run locally
 
-Version 0.19.0 is a beta release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.20.0 is a beta release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv
@@ -94,9 +100,9 @@ Open [English](http://localhost:3000/en.html) or [Polish](http://localhost:3000/
 
 ## Preparing a release
 
-After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.19.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source.
+After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.20.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source.
 
-Extract `Pismak-0.19.0-web.zip` to the root of a dedicated HTTPS origin. Use a host that supports `_headers` or configure [equivalent headers](static/headers.json). Serve `.mjs` as JavaScript, `.wasm` as `application/wasm` and `.traineddata.gz` as gzip files without transparent decoding. Keep original paths, the license and third-party notices. Do not rewrite missing resources to index.html.
+Extract `Pismak-0.20.0-web.zip` to the root of a dedicated HTTPS origin. Use a host that supports `_headers` or configure [equivalent headers](static/headers.json). Serve `.mjs` as JavaScript, `.wasm` as `application/wasm` and `.traineddata.gz` as gzip files without transparent decoding. Keep original paths, the license and third-party notices. Do not rewrite missing resources to index.html.
 
 Before opening access, test both languages, offline reload, PDF import and TTF export on the target domain. Verify real scans with permission, a private security reporting channel and a public commercial license contact. Separately review Git history and distribution rights before making the repository public.
 

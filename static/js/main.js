@@ -1,3 +1,4 @@
+import { projectLibrary } from "./library";
 import { pairEditor } from "./pairs";
 import { inspect, inspectExercise } from "../../app/processing/writing";
 import { reviewWriting } from "./samples";
@@ -121,7 +122,7 @@ function persist() {
       const current = await saveProject(state);
       if (!current) storageMessage("conflict");
       else $("storageNotice").hidden = true;
-      return true;
+      return current;
     })
     .catch(() => {
       storageMessage("quota");
@@ -542,6 +543,7 @@ $("calibrate").onclick = run(() =>
 $("missing").onclick = run(() =>
   pdf(paginate([items.filter((c) => !p.ink[key(c)])], p.count)),
 );
+const refreshLibrary = projectLibrary($, t, ui, () => p, replace, download);
 for (const [id, target] of Object.entries({
   help: "guide",
   project: "manage",
@@ -549,7 +551,11 @@ for (const [id, target] of Object.entries({
   licenses: "terms",
 }))
   $(id).onclick = () => {
-    if (id === "project") copies();
+    if (id === "project") {
+      copies();
+      refreshLibrary();
+      $("undoProject").disabled = !previous;
+    }
     $(target).showModal();
   };
 all(".close").forEach((b) => {
@@ -558,7 +564,10 @@ all(".close").forEach((b) => {
 });
 $("ui").value = ui;
 $("ui").onchange = async () => {
-  if (!(await persist())) return;
+  if (!(await persist())) {
+    $("ui").value = ui;
+    return;
+  }
   location.href = $("ui").value === "en" ? "/en.html" : "/";
 };
 const theme = () =>
@@ -586,8 +595,9 @@ function clearScans() {
   $("raw").width = 120;
   $("scanView").hidden = true;
 }
-function replace(next) {
-  if (Object.keys(p.ink).length && !confirm(t("replace"))) return false;
+function replace(next, ask = false) {
+  if ((ask || Object.keys(p.ink).length) && !confirm(t("replace")))
+    return false;
   previous = null;
   clearScans();
   p = next;

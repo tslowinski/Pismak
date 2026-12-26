@@ -2,6 +2,11 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.20.0 · 2026-12-26
+
+- Keep named project copies in a local library with dates and variant counts. Open, download and delete copies independently of the active project.
+- Stay in the current view if a language switch encounters a conflicting tab or storage error.
+
 ## 0.19.0 · 2026-12-26
 
 - Grid and handwriting imports flag punctuation with potentially merged strokes or missing dots for manual review.

@@ -7,3 +7,5 @@ Pismak processes scans, drawings and font data in the browser. The server delive
 IndexedDB stores the current project, including outlines and author metadata. Separate copies from tab conflicts or recovery remain available to download and delete under Project even after starting a new project. The browser caches the app for offline use and stores the theme preference. Original scans are not archived by Pismak. A new project replaces the active one. To erase local data on a shared device, clear site data and remove downloaded files separately. Back up your work before clearing storage. Project files are unencrypted. Obtain consent before using someone else’s handwriting.
 
 Free handwriting recognition runs locally. The project does not store transcripts. After confirmation, selected character crops stay in tab memory for comparison in the editor.
+
+**Project → My projects** stores a separate copy on this device when you request it. Each entry contains the project, a label, a date and a variant count. Starting another project leaves the copies in the library. You can delete individual copies or clear all site data.

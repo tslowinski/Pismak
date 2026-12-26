@@ -2348,3 +2348,101 @@ test("punctuation review distinguishes ink islands from holes", () => {
   expect(markHint("8", [outer, hole])).toBeUndefined();
   expect(markHint("?", [])).toBeUndefined();
 });
+
+test("named local copies stay independent across reload, export, restore and deletion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await loadDemo(page);
+  const base = await record(page);
+  await page.click("#project");
+  await page.click("#library summary");
+  await expect(page.locator("#libraryStatus")).toContainText("Brak");
+  const name = "Moja Żółć <svg> / wersja 1";
+  await page.fill("#copyName", name);
+  await page.locator("#copyName").press("Enter");
+  await expect(page.locator("#savedList strong")).toHaveText(name);
+  await expect(page.locator("#savedList svg")).toHaveCount(0);
+  expect(
+    await page
+      .locator("#manage")
+      .evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBe(0);
+  await page.click("#manage .close");
+  await page.locator("#glyphs button").first().click();
+  await page.click("#clear");
+  await page.click("#apply");
+  await expect
+    .poll(async () => Object.keys((await record(page)).ink).length)
+    .toBe(10);
+  await page.click("#project");
+  await page.fill("#copyName", "Druga");
+  await page.click("#keepProject");
+  await expect(page.locator("#savedList li")).toHaveCount(2);
+  await page.reload();
+  await page.click("#project");
+  await page.click("#library summary");
+  await expect(page.locator("#savedList strong")).toHaveText(["Druga", name]);
+  const first = page.locator("#savedList li").last();
+  const copy = JSON.parse(
+    await download(page, "#savedList li:last-child button:nth-of-type(2)"),
+  );
+  expect(copy.ink).toEqual(base.ink);
+  expect(copy.id).toBe(base.id);
+  expect(copy).not.toHaveProperty("revision");
+  expect(JSON.stringify(copy)).not.toContain(name);
+  page.once("dialog", (d) => d.dismiss());
+  await first.locator("button").first().click();
+  await expect(page.locator("#manage")).toBeVisible();
+  expect(Object.keys((await record(page)).ink)).toHaveLength(10);
+  page.once("dialog", (d) => d.accept());
+  await first.locator("button").first().click();
+  await expect(page.locator("#manage")).toBeHidden();
+  await expect.poll(async () => (await record(page)).ink).toEqual(base.ink);
+  await page.click("#project");
+  page.once("dialog", (d) => d.accept());
+  await first.locator("button").last().click();
+  await expect(page.locator("#savedList li")).toHaveCount(1);
+  expect((await record(page)).ink).toEqual(base.ink);
+  await page.reload();
+  await page.click("#project");
+  await page.click("#library summary");
+  await expect(page.locator("#savedList strong")).toHaveText("Druga");
+});
+
+test("language switch in a stale tab preserves work and offers a local copy", async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  const other = await context.newPage();
+  await start(other);
+  await loadDemo(page);
+  await other.selectOption("#margin", "12");
+  await expect(other.locator("#storageNotice")).toBeVisible();
+  await other.selectOption("#ui", "en");
+  await expect(other.locator("#ui")).toHaveValue("pl");
+  await expect(other.locator("#margin")).toHaveValue("12");
+  await other.click("#project");
+  await other.click("#library summary");
+  await other.fill("#copyName", "Z drugiej karty");
+  await other.click("#keepProject");
+  await expect(other.locator("#savedList strong")).toHaveText(
+    "Z drugiej karty",
+  );
+  await page.click("#project");
+  await page.click("#library summary");
+  await expect(page.locator("#savedList li")).toHaveCount(1);
+  const copy = JSON.parse(
+    await download(page, "#savedList li button:nth-of-type(2)"),
+  );
+  expect(copy.options.margin).toBe("12");
+  expect(Object.keys((await record(page)).ink)).toHaveLength(11);
+  page.once("dialog", (d) => d.accept());
+  await page.locator("#savedList li button").last().click();
+  await expect(page.locator("#savedList li")).toHaveCount(0);
+  await other.locator("#savedList li button").first().click();
+  await expect(other.locator("#libraryStatus")).toContainText("nie jest");
+  await expect(other.locator("#savedList li")).toHaveCount(0);
+});
