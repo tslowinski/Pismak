@@ -44,6 +44,17 @@ class Handler(BaseHTTPRequestHandler):
 
     do_HEAD = do_GET
 
+    def reject_write(self):
+        # The portable server only serves bundled assets. Never read a request body.
+        if self.headers.get("Host") != address:
+            return self.send_error(403)
+        self.send_response(405)
+        self.send_header("Allow", "GET, HEAD")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    do_POST = do_PUT = do_PATCH = do_DELETE = reject_write
+
     def log_message(self, *args):
         pass
 

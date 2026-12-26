@@ -1449,7 +1449,13 @@ test("release serves local resources, both languages and licensing offline", asy
   }
   expect((await request.get("/package.json")).status()).toBe(404);
   expect((await request.get("/__main__.py")).status()).toBe(404);
-  expect((await request.post("/", { data: "test" })).ok()).toBe(false);
+  for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+    const response = await request.fetch("/", { method, data: "test" });
+    expect(response.status()).toBe(405);
+    const allowed = response.headers().allow.split(/,\s*/);
+    expect(allowed).toEqual(expect.arrayContaining(["GET", "HEAD"]));
+    expect(allowed).not.toContain(method);
+  }
   await expect(page.locator("#offline")).toHaveText("Gotowe do pracy offline", {
     timeout: 20000,
   });

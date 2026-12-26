@@ -12,6 +12,7 @@
 - Szybszy zapis dużych tabel kerningu i archiwum ZIP dzięki ponownemu użyciu TTF. Można przerwać tworzenie fontu i ponowić próbę.
 - Próbka A4 zachowuje proporcje długich słów i rezerwuje miejsce na akcenty i ogonki. Limit wynosi 20 stron.
 - Powtarzalny test eksportu TTF, OTF, WOFF i WOFF2 w Chromium.
+- Serwer przenośny odpowiada na próby zapisu kodem HTTP 405 i wymienia dozwolone metody GET oraz HEAD.
 
 ## 0.18.0 · 2026-12-26
 

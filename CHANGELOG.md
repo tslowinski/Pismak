@@ -12,6 +12,7 @@
 - Build large kerning tables more efficiently and reuse the TTF preview in ZIP exports. Stop font generation and retry.
 - Wrap long words in A4 samples, reserving room for accents and descenders. Limit samples to 20 pages.
 - Repeatable Chromium matrix for TTF, OTF, WOFF and WOFF2 export.
+- The portable server rejects write methods with HTTP 405 and lists GET and HEAD in its Allow header.
 
 ## 0.18.0 · 2026-12-26
 
