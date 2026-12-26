@@ -3,6 +3,7 @@
 import io
 import re
 import unicodedata as ud
+from binascii import crc32
 from collections import defaultdict
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -10,6 +11,16 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+
+
+def postscript_name(family):
+    """Keep PostScript names ASCII and distinguish families after transliteration."""
+    base = re.sub("[^a-zA-Z0-9]", "", ud.normalize("NFKD", family)) or "Pismak"
+    suffix = "-Regular"
+    if base != family or len(base + suffix) > 63:
+        # A short, stable discriminator for names such as Łukasz and ukasz.
+        suffix = f"-{crc32(family.encode('utf-8')):08X}{suffix}"
+    return base[: 63 - len(suffix)] + suffix
 
 
 def midpoint(a, b):
@@ -110,8 +121,10 @@ def build(payload, fmt="ttf"):
         coordinates = [pt for line in lines for pt in line]
         low, high = min(p[0] for p in coordinates), max(p[0] for p in coordinates)
         pad = int(options.get("spacing", 55))
+        bearing = pad
         if options.get("join") and key.islower() and high - low >= 80:
             pad = 22
+            bearing = -6  # Each connector extends beyond the advance by six units.
             # EN: Extend the lower strokes to a common joining point.
             # PL: Łącz dolne kreski na wspólnej wysokości.
             lines = list(lines)
@@ -123,7 +136,7 @@ def build(payload, fmt="ttf"):
                 end = edge + sign * (pad + 6)
                 connector = [(x, y - 14), (x, y + 14), (end, 94), (end, 66)]
                 lines.append(connector if sign > 0 else connector[::-1])
-        metrics[name] = (max(80, high - low + 2 * pad), pad)
+        metrics[name] = (max(80, high - low + 2 * pad), bearing)
         paths[name] = [[(x - low + pad, y) for x, y in line] for line in lines]
         rows = defaultdict(list)
         # Sample long segments as well as vertices / Uwzględnij też długie odcinki.
@@ -140,9 +153,7 @@ def build(payload, fmt="ttf"):
     fb.setupCharacterMap(cmap)
     pens = {n: outline(p, cff, metrics[n][0]) for n, p in paths.items()}
     family = options.get("name", "").strip()[:48] or "Pismak"
-    ps = (
-        re.sub("[^a-zA-Z0-9]", "", ud.normalize("NFKD", family)) or "Pismak"
-    ) + "-Regular"
+    ps = postscript_name(family)
     if cff:
         fb.setupCFF(
             ps, {"FullName": family.encode("ascii", "ignore").decode() or ps}, pens, {}

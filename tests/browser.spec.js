@@ -1805,3 +1805,41 @@ test.describe("magnified editing", () => {
     await expect(page.locator("#undo")).toBeDisabled();
   });
 });
+test("uppercase ogoneks and below-base marks retain their descenders", () => {
+  const bundle = require("esbuild").buildSync({
+    entryPoints: ["app/processing/vector.js"],
+    write: false,
+    bundle: true,
+    platform: "node",
+  });
+  const mod = { exports: {} };
+  new Function("module", "require", bundle.outputFiles[0].text)(mod, require);
+  const coords = [
+    [
+      [35, 70],
+      [120, 70],
+      [95, 185],
+      [88, 208],
+    ],
+  ];
+  const bottom = (char) =>
+    mod.exports
+      .vector(char, coords, { normalize: true, slant: 0 })[0]
+      .at(-1)[1];
+  for (const char of [
+    "Ą",
+    "Ę",
+    "ą",
+    "ę",
+    "Ç",
+    "Ş",
+    "Ț",
+    "Ģ",
+    "Į",
+    "a\u0328",
+    "ĝ",
+    "y",
+  ])
+    expect(bottom(char)).toBeLessThan(0);
+  for (const char of ["A", "a", "É", "Ż", "o"]) expect(bottom(char)).toBe(0);
+});

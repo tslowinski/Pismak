@@ -75,10 +75,13 @@ export function vector(char, paths, opt) {
     bottom = Math.max(...ys);
   let base = 240 * 0.77,
     scale = 1450 / 240;
-  const root = char.normalize("NFD")[0];
+  const decomposed = char.normalize("NFD");
+  const root = decomposed[0];
   if (opt.normalize && /^\p{L}$/u.test(root) && bottom - top > 35) {
     if (
-      !/[gjpqyçşţąęųįQJфруцщдβγζημξρφχψ]/u.test(char) &&
+      // Preserve descenders and below-base marks such as ogoneks and cedillas.
+      !/[gjpqyQJфруцщдβγζημξρφχψ]/u.test(decomposed) &&
+      !/[\u0316-\u0319\u031c-\u0333]/u.test(decomposed) &&
       Math.abs(bottom - base) < 36
     )
       base = bottom;

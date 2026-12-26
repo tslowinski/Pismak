@@ -71,3 +71,36 @@ class Fonts(unittest.TestCase):
             data = build({"options": {"kern": kern}, "glyphs": glyphs})
             font = TTFont(io.BytesIO(data))
             self.assertEqual("GPOS" in font, kern)
+
+    def test_postscript_names_are_distinct_and_portable(self):
+        names = ["Pismak", "Мій шрифт", "Власне письмо", "Łukasz", "ukasz", "ﬃ" * 48]
+        expected = {}
+        for fmt in ("ttf", "otf", "woff"):
+            for name in names:
+                glyph = {"char": "Ą", "paths": [[[0, 0], [0, 500], [200, 500]]]}
+                data = build({"options": {"name": name}, "glyphs": [glyph]}, fmt)
+                with TTFont(io.BytesIO(data)) as font:
+                    ps = font["name"].getDebugName(6)
+                    self.assertRegex(ps, r"^[A-Za-z0-9-]{1,63}$")
+                    self.assertEqual(ps, expected.setdefault(name, ps))
+                    self.assertEqual(font["name"].getDebugName(1), name)
+                    if fmt == "otf":
+                        self.assertEqual(font["CFF "].cff.fontNames[0], ps)
+        self.assertEqual(expected["Pismak"], "Pismak-Regular")
+        self.assertEqual(len(set(expected.values())), len(names))
+
+    def test_join_metrics_match_the_outline(self):
+        for fmt in ("ttf", "otf", "woff"):
+            for join in (True, False):
+                data = build({
+                    "options": {"join": join},
+                    "glyphs": [
+                        {"char": "a", "paths": [[[20, 0], [20, 550], [390, 550], [390, 0]]]}
+                    ],
+                }, fmt)
+                with TTFont(io.BytesIO(data)) as font:
+                    glyph = font.getBestCmap()[ord("a")]
+                    advance, bearing = font["hmtx"][glyph]
+                    self.assertEqual(bearing, font["head"].xMin)
+                    self.assertEqual(advance - font["head"].xMax, bearing)
+                    self.assertEqual(bearing, -6 if join else 55)
