@@ -1228,6 +1228,13 @@ nav button {
   cursor: col-resize;
   touch-action: none;
 }
+.ocrWords button {
+  max-width: 100%;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  margin: 4px 6px 0 0;
+}
 #lines input {
   display: block;
   width: 100%;

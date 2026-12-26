@@ -12,6 +12,7 @@
 - Import tekstu ciągłego zachowuje kolejność i pozwala użyć poprawnych stron po odrzuceniu uszkodzonych zdjęć i nieczytelnych lub chronionych hasłem plików PDF.
 - Cofanie i ponawianie korekty wierszy, przywracanie automatycznego podziału liter i oddzielne szkice transkrypcji na każdej stronie. Podział na początku wiersza uwzględnia pozycję kursora.
 - Wybór domyślnego wariantu pisma w podglądzie i eksporcie fontu. Pozostałe formy stylistyczne oraz ligatury zostają w foncie. Obsługa niepełnych kompletów wariantów.
+- Zamiana niepewnego słowa z OCR bez zmiany reszty wiersza. Pozostałe niepewne słowa zachowują oznaczenia do sprawdzenia.
 
 ## 0.19.0 · 2026-12-26
 

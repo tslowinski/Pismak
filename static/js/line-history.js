@@ -20,6 +20,7 @@ export function lineHistory(lines, excluded, $, refresh) {
       data: {
         value: row.value,
         corrected: row.corrected,
+        reviewed: row.reviewed,
         confirmed: row.confirmed,
         words: row.words,
         alternatives: row.alternatives?.slice(),

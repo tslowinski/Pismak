@@ -517,6 +517,52 @@ function quality(words) {
 }
 // Compare overlapping words only. Never slide labels along the rest of the line.
 // Łącz tylko pokrywające się słowa, bez przesuwania dalszych etykiet.
+function overlaps(word, other) {
+  return (
+    Math.min(word.x + word.w, other.x + other.w) - Math.max(word.x, other.x) >
+    0.65 * Math.max(word.w, other.w)
+  );
+}
+
+// Offer an individual replacement only if the boxes match in both directions.
+// Wymagaj jednoznacznego dopasowania słów w obu odczytach.
+export function wordSuggestions(line) {
+  const tokens = [...line.value.matchAll(/\S+/gu)];
+  if (tokens.length !== line.words.length || !line.alternatives?.length)
+    return [];
+  const options = [];
+  for (const [index, word] of line.words.entries()) {
+    const token = tokens[index];
+    if (word.confidence >= 86 || token[0] !== word.text) continue;
+    const seen = new Set([word.text]);
+    for (const reading of line.alternatives) {
+      const matches = reading.filter((other) => overlaps(word, other));
+      if (matches.length !== 1) continue;
+      const [candidate] = matches;
+      if (
+        seen.has(candidate.text) ||
+        /[\s\p{C}]/u.test(candidate.text) ||
+        line.words.some((other) => other !== word && overlaps(other, candidate))
+      )
+        continue;
+      seen.add(candidate.text);
+      const start = token.index,
+        end = start + token[0].length;
+      const replacement =
+        line.value.slice(0, start) + candidate.text + line.value.slice(end);
+      if (replacement.length <= 180)
+        options.push({
+          index,
+          start,
+          word: word.text,
+          alternative: candidate.text,
+          replacement,
+        });
+    }
+  }
+  return options;
+}
+
 function combine(line, other) {
   const original = line.words;
   const [first, second] =
@@ -525,11 +571,7 @@ function combine(line, other) {
       ? [other, original]
       : [original, other];
   const best = first.map((word) => {
-    const matches = second.filter(
-      (b) =>
-        Math.min(word.x + word.w, b.x + b.w) - Math.max(word.x, b.x) >
-        0.65 * Math.max(word.w, b.w),
-    );
+    const matches = second.filter((b) => overlaps(word, b));
     const candidate = matches[0];
     if (
       matches.length !== 1 ||
@@ -854,7 +896,10 @@ export function assess(line, i) {
   const mid = (line.cuts[i] + line.cuts[i + 1]) / 2;
   const word = line.words.find((a) => a.x <= mid && mid <= a.x + a.w);
   const confidence =
-    line.corrected || line.confirmed ? 100 : (word?.confidence ?? 0);
+    line.confirmed ||
+    (line.corrected && (!line.reviewed || line.reviewed.has(word)))
+      ? 100
+      : (word?.confidence ?? 0);
   const dot = /^[ijżŻİ]$/u.test(char);
   const reasons = [];
   if (ink < 4) reasons.push("weakInk");

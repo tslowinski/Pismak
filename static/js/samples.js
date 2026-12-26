@@ -1,5 +1,6 @@
 import { lineHistory } from "./line-history";
 import {
+  wordSuggestions,
   segment,
   assess,
   refineCuts,
@@ -224,7 +225,42 @@ export function reviewWriting(
       const tools = document.createElement("div");
       tools.className = "rowTools";
       const badge = document.createElement("small");
+      const suggestions = document.createElement("details");
+      suggestions.className = "ocrWords";
       function confidence() {
+        const pending = l.words.filter(
+          (word) => !l.corrected || (l.reviewed && !l.reviewed.has(word)),
+        );
+        const options = wordSuggestions(l);
+        suggestions.hidden = !options.length;
+        suggestions.replaceChildren();
+        if (options.length) {
+          const summary = document.createElement("summary");
+          summary.textContent = t("wordSuggestions") + " · " + options.length;
+          suggestions.append(summary);
+          for (const {
+            index,
+            start,
+            word,
+            alternative,
+            replacement,
+          } of options) {
+            const use = document.createElement("button");
+            use.textContent = index + 1 + ". " + word + " → " + alternative;
+            use.onclick = () => {
+              remember([l]);
+              const reviewed = new Set(l.reviewed);
+              reviewed.add(l.words[index]);
+              input.value = replacement;
+              update(reviewed);
+              render();
+              input.focus();
+              input.setSelectionRange(start, start + alternative.length);
+            };
+            suggestions.append(use);
+          }
+        }
+
         badge.textContent =
           l.rule !== undefined && !l.corrected
             ? t("rowNumber") +
@@ -240,11 +276,11 @@ export function reviewWriting(
               )
             : l.value.length > 180
               ? t("tooLong")
-              : l.corrected || !l.words.length
+              : !pending.length
                 ? ""
                 : t("confidence") +
                   " " +
-                  Math.round(Math.min(...l.words.map((a) => a.confidence))) +
+                  Math.round(Math.min(...pending.map((a) => a.confidence))) +
                   "%";
       }
       confidence();
@@ -332,6 +368,7 @@ export function reviewWriting(
           const previous = {
             value: l.value,
             corrected: l.corrected,
+            reviewed: l.reviewed,
             cuts: l.cuts,
             fixed: l.fixed,
           };
@@ -341,6 +378,7 @@ export function reviewWriting(
           input.value = restored?.value ?? next.map((w) => w.text).join(" ");
           update();
           l.corrected = restored?.corrected ?? false;
+          l.reviewed = restored?.reviewed;
           if (restored) {
             l.cuts = restored.cuts;
             l.fixed = restored.fixed;
@@ -433,7 +471,17 @@ export function reviewWriting(
         }
         draw();
       };
-      function update() {
+      function update(reviewed) {
+        // Editing one OCR word does not approve every other word in the row.
+        // Korekta jednego słowa nie potwierdza pozostałych odczytów.
+        if (!bulk && !reviewed && l.words.length) {
+          const words = input.value.trim().split(/\s+/u);
+          if (words.length === l.words.length)
+            reviewed = new Set(
+              l.words.filter((word, i) => word.text !== words[i]),
+            );
+        }
+        l.reviewed = reviewed;
         l.value = input.value;
         l.corrected = true;
         confidence();
@@ -493,7 +541,7 @@ export function reviewWriting(
       area.className = "strip";
       view.style.minWidth = Math.round((36 * view.width) / view.height) + "px";
       area.append(view);
-      wrap.append(area, input, tools);
+      wrap.append(area, input, tools, suggestions);
       list.append(wrap);
     }
     const inputs = [...list.querySelectorAll("input")];

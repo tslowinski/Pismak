@@ -311,6 +311,7 @@
   "fileCount": "Files",
   "clearFiles": "Clear list",
   "scanStopped": "Reading stopped. The files are still listed and your project is unchanged.",
+  "wordSuggestions": "Replace a single word",
   "undoLines": "Undo correction",
   "redoLines": "Redo correction",
   "resetCuts": "Reset letter cuts",

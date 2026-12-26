@@ -311,6 +311,7 @@
   "fileCount": "Pliki",
   "clearFiles": "Wyczyść listę",
   "scanStopped": "Odczyt zatrzymany. Pliki pozostały na liście, a projekt jest bez zmian.",
+  "wordSuggestions": "Zmień pojedyncze słowo",
   "undoLines": "Cofnij korektę",
   "redoLines": "Ponów korektę",
   "resetCuts": "Przywróć podział liter",

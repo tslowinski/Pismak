@@ -36,6 +36,8 @@ In continuous handwriting review, **Undo correction** and **Redo correction** co
 
 Under **Typography and metadata**, choose **Default letter variant**. **Alternate automatically** uses OpenType `calt`. A fixed number selects that sheet slot for each character or falls back to the first ready form. Other drawings remain available through `salt` in compatible programs. Refresh the preview to see your choice.
 
+Expand **Replace a single word** when the OCR readings disagree and their word boxes match. Select a replacement and compare it with the original. Other words and spaces stay intact. If the word count changes, edit the line manually.
+
 ## Several projects on one device
 
 Choose **Project → My projects**, enter a name and select **Save a copy in this browser**. Each save creates a separate version. Open it in the editor, download it or remove just that copy. Opening a copy replaces your current work after confirmation. Save the current version first if you need both. The project ID stays the same so printed sheets still match.

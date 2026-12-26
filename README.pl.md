@@ -36,6 +36,8 @@ Przy sprawdzaniu tekstu ciągłego przyciski **Cofnij korektę** i **Ponów kore
 
 W ustawieniach typografii wybierz **Domyślny wariant litery**. Opcja **Stosuj naprzemiennie** wykorzystuje funkcję OpenType `calt`. Numer wskazuje wariant z arkusza. Jeśli go brakuje, font użyje pierwszej gotowej formy danego znaku. Pozostałe rysunki nadal są dostępne przez `salt` w programach obsługujących tę funkcję. Odśwież podgląd, aby zobaczyć zmianę.
 
+Rozwiń **Zmień pojedyncze słowo**, gdy odczyty OCR różnią się, a położenie słów pozwala na ich jednoznaczne dopasowanie. Wybierz propozycję i porównaj ją z oryginałem. Pozostałe słowa i odstępy zostaną zachowane. Gdy liczba słów się zmieni, popraw wiersz ręcznie.
+
 ## Kilka projektów na jednym urządzeniu
 
 Wybierz **Projekt → Moje projekty**, wpisz nazwę i kliknij **Zachowaj kopię w przeglądarce**. Każdy zapis tworzy oddzielną wersję. Możesz otworzyć kopię w edytorze, pobrać plik lub usunąć samą kopię. Otwarcie wymaga potwierdzenia, ponieważ zastępuje bieżącą pracę. Jeśli chcesz zachować obie wersje, przed przełączeniem zapisz także bieżącą. Identyfikator projektu pozostaje ten sam, dzięki czemu nadal pasują wydrukowane arkusze.

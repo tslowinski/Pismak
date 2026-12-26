@@ -2816,3 +2816,88 @@ test("fixed export variant uses the sheet number, with a fallback for gaps", asy
     320,
   );
 });
+test("an OCR correction keeps unrelated words, low confidence flags and undo", async ({
+  page,
+}) => {
+  const bundle = require("esbuild").buildSync({
+    stdin: {
+      contents:
+        'export {reviewWriting} from "./static/js/samples"; export {wordSuggestions} from "./app/processing/writing";',
+      resolveDir: process.cwd(),
+    },
+    alias: {
+      "@pismak/catalog": require("node:path").resolve("dist/catalog.json"),
+    },
+    bundle: true,
+    format: "iife",
+    globalName: "wordTest",
+    write: false,
+  }).outputFiles[0].text;
+  await page.route("**/word-test.js", (r) =>
+    r.fulfill({ contentType: "application/javascript", body: bundle }),
+  );
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await page.addScriptTag({ url: "/word-test.js" });
+  const ambiguous = await page.evaluate(() => {
+    const strip = document.createElement("canvas");
+    strip.width = 300;
+    strip.height = 60;
+    const c = strip.getContext("2d");
+    c.fillStyle = "white";
+    c.fillRect(0, 0, 300, 60);
+    const pixels = new Uint16Array(300);
+    c.fillStyle = "black";
+    for (let i = 0; i < 9; i++) {
+      const x = Math.floor(i / 3) * 100 + 5 + (i % 3) * 26;
+      c.fillRect(x, 10, 14, 40);
+      pixels.fill(40, x, x + 14);
+    }
+    const words = ["kat", "las", "dom"].map((text, i) => ({
+      text,
+      x: i * 100,
+      w: 80,
+      confidence: [52, 68, 97][i],
+    }));
+    const other = words.map((w, i) => ({
+      ...w,
+      text: ["kąt", "lis", "dóm"][i],
+    }));
+    const line = {
+      strip,
+      pixels,
+      page: 0,
+      slant: 0,
+      words,
+      alternatives: [other],
+    };
+    wordTest.reviewWriting(
+      [line],
+      (id) => document.getElementById(id),
+      (k) => k,
+      async () => true,
+    );
+    return wordTest.wordSuggestions({
+      ...line,
+      alternatives: [[other[0], { ...other[0], text: "kot" }]],
+    });
+  });
+  expect(ambiguous).toHaveLength(0);
+  const buttons = page.locator(".ocrWords button");
+  await page.click(".ocrWords summary");
+  await expect(buttons).toHaveText(["1. kat → kąt", "2. las → lis"]);
+  await buttons.first().click();
+  await expect(page.locator("#lines input")).toHaveValue("kąt las dom");
+  await expect(page.locator("#lines .rowTools small")).toContainText("68%");
+  await expect(buttons).toHaveText(["2. las → lis"]);
+  await buttons.click();
+  await expect(page.locator("#lines input")).toHaveValue("kąt lis dom");
+  await expect(page.locator(".ocrWords")).toBeHidden();
+  await page.click("#undoLines");
+  await expect(page.locator("#lines input")).toHaveValue("kąt las dom");
+  await expect(page.locator("#lines .rowTools small")).toContainText("68%");
+  await page.fill("#lines input", "kąt  las  sad");
+  await page.click(".ocrWords summary");
+  await buttons.click();
+  await expect(page.locator("#lines input")).toHaveValue("kąt  lis  sad");
+});
