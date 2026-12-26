@@ -16,6 +16,7 @@
 - Uruchamianie, zmiana motywu i pobieranie kopii projektu działają przy zablokowanym dostępie do pamięci witryny.
 - Arkusz próbny A4 dobiera znaki z projektu i wyświetla zestaw przed pobraniem PDF.
 - Dwustronicowy [arkusz startowy A4](examples/Start-A4.pdf) z polskimi znakami, interpunkcją i ćwiczeniem pisma ciągłego.
+- Poprawiony podział tekstu ciągłego w WebKit. Wąska litera między szerszymi znakami zachowuje pełną kreskę.
 
 ## 0.19.0 · 2026-12-26
 

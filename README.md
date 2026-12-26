@@ -73,6 +73,8 @@ In continuous handwriting review, **Undo correction** and **Redo correction** co
 
 Expand **Replace a single word** when the OCR readings disagree and their word boxes match. Select a replacement and compare it with the original. Other words and spaces stay intact. If the word count changes, edit the line manually.
 
+Check narrow letters against the original, especially in slanted handwriting. Automatic segmentation uses the amount of ink in each row. Adjust the boundaries manually as needed.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.

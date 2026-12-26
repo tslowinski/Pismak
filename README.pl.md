@@ -73,6 +73,8 @@ Przy sprawdzaniu tekstu ciągłego przyciski **Cofnij korektę** i **Ponów kore
 
 Rozwiń **Zmień pojedyncze słowo**, gdy odczyty OCR różnią się, a położenie słów pozwala na ich jednoznaczne dopasowanie. Wybierz propozycję i porównaj ją z oryginałem. Pozostałe słowa i odstępy zostaną zachowane. Gdy liczba słów się zmieni, popraw wiersz ręcznie.
 
+Przy pochylonym piśmie porównaj zwłaszcza wąskie litery z oryginałem. Automatyczny podział uwzględnia ilość tuszu w wierszu. Granice możesz poprawić ręcznie.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.

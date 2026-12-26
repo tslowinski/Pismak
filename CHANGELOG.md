@@ -16,6 +16,7 @@
 - Start the app, change themes and download a project backup even when browser storage is blocked.
 - The A4 calibration sheet now previews a selection of characters from the current project before download.
 - Two-page [A4 starter sheet](examples/Start-A4.pdf) with Polish characters, punctuation and a continuous writing exercise.
+- Improved continuous writing segmentation in WebKit to retain a narrow stem between wider letters.
 
 ## 0.19.0 · 2026-12-26
 

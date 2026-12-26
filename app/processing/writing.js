@@ -740,7 +740,7 @@ export function segment(line, value) {
   // with the row, while allowing real punctuation to occupy much less ink.
   const minimumInk = Math.max(
     4,
-    Math.min(strip.height * 0.6, (prefix[w] / n) * 0.1),
+    Math.min(strip.height * 1.15, (prefix[w] / n) * 0.17),
   );
   let prev = [{ x: 0, cost: 0 }];
   for (let i = 1; i <= n; i++) {
