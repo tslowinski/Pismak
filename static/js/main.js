@@ -1,3 +1,4 @@
+import { webExample } from "./web";
 import { baseGlyph } from "./base";
 import { projectLibrary } from "./library";
 import { pairEditor } from "./pairs";
@@ -1434,7 +1435,8 @@ $("save").onclick = run(async () => {
     );
     return;
   }
-  const archive = fmt.endsWith("zip");
+  const web = fmt === "web zip";
+  const archive = fmt.endsWith("zip") && !web;
   let ttf = previewVersion === version ? previewBytes : null;
   const { glyphs, files } =
     archive || fmt === "otf" || !ttf
@@ -1446,7 +1448,20 @@ $("save").onclick = run(async () => {
     ttf ??= await generate("ttf", glyphs);
     return ext === "ttf" ? ttf : generate(ext, null, ttf);
   }
-  if (archive) {
+  if (web) {
+    const files = webExample(
+      ui,
+      t,
+      p.options.name,
+      ready().map(([ch]) => presentation[ch] ?? ch),
+    );
+    ttf ??= await generate("ttf", glyphs);
+    for (const [index, ext] of ["woff2", "woff"].entries()) {
+      await progress(index + 1, 2);
+      files["hand." + ext] = await encode(ext);
+    }
+    download(zipSync(files), name + "-web.zip", "application/zip");
+  } else if (archive) {
     if (fmt === "zip") {
       const formats = ["ttf", "otf", "woff", "woff2"];
       for (const [i, ext] of formats.entries()) {

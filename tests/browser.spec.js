@@ -2587,3 +2587,62 @@ test("accent bases respect script, case, review flags and partial accents", () =
   for (const ch of ["Ą", "а", "o", "fi", "a", "Ł́", "😀"])
     expect(find(ch)).toBeUndefined();
 });
+test("web kit hosts the generated fonts without preview text or executable metadata", async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#demo");
+  await page.click('nav [data-step="3"]');
+  await expect(page.locator("#save")).toBeVisible({ timeout: 30000 });
+  const name = "Żółć & <img src=x>";
+  await page.fill("#name", name);
+  await page.fill("#test", "Private preview 123");
+  await page.selectOption("#format", "WEB ZIP");
+  const kit = unzipSync(await download(page, "#save"));
+  expect(Object.keys(kit).sort()).toEqual([
+    "font.css",
+    "hand.woff",
+    "hand.woff2",
+    "index.html",
+  ]);
+  const html = Buffer.from(kit["index.html"]).toString();
+  expect(html).not.toContain("Private preview");
+  for (const fallback of [false, true]) {
+    const sample = await context.newPage();
+    await sample.setViewportSize({ width: 320, height: 640 });
+    const requests = [];
+    await sample.route("**/*", (route) => {
+      const req = route.request().url();
+      requests.push(req);
+      const file = req.split("/").pop();
+      if (!Object.hasOwn(kit, file) || (fallback && file === "hand.woff2"))
+        return route.abort();
+      return route.fulfill({
+        contentType: {
+          "index.html": "text/html; charset=utf-8",
+          "font.css": "text/css",
+          "hand.woff2": "font/woff2",
+          "hand.woff": "font/woff",
+        }[file],
+        body: Buffer.from(kit[file]),
+      });
+    });
+    await sample.goto("http://localhost/site/index.html");
+    await expect(sample.locator("h1")).toHaveText(name);
+    await expect(sample.locator("img,script")).toHaveCount(0);
+    expect(
+      await sample.evaluate(async () => {
+        const faces = await document.fonts.load('36px "PismakHand"', "P");
+        return [faces[0]?.status, document.documentElement.scrollWidth];
+      }),
+    ).toEqual(["loaded", 320]);
+    expect(
+      requests.every((url) => url.startsWith("http://localhost/site/")),
+    ).toBe(true);
+    expect(requests).toContain("http://localhost/site/hand.woff2");
+    expect(requests.includes("http://localhost/site/hand.woff")).toBe(fallback);
+    await sample.close();
+  }
+});

@@ -148,7 +148,8 @@ Pismak/
 │   │   ├── pairs.js
 │   │   ├── project.js
 │   │   ├── samples.js
-│   │   └── sw.js
+│   │   ├── sw.js
+│   │   └── web.js
 │   └── manifest.webmanifest
 └── tests/                         # Browser and font tests / testy przeglądarki i fontów
     ├── browser.spec.js

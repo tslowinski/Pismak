@@ -30,6 +30,8 @@ For grid scans, **Try separating strokes** appears if another sensitivity gives 
 
 Open an empty **ą** after drawing **a**, then select **Use as a base**. Draw the ogonek and save. This copies only the drawing. The original stays unchanged. If a matching variant is unavailable, the editor offers another reviewed variant from the selected characters.
 
+For your website select **ZIP · web kit**. Host the two font files next to `font.css` and include it on your page. The `.pismak-hand` class applies the font. Serve `index.html` over HTTP to try it. The example uses exported characters. The fonts include the metadata you provided, so check it before publishing.
+
 ## Several projects on one device
 
 Choose **Project → My projects**, enter a name and select **Save a copy in this browser**. Each save creates a separate version. Open it in the editor, download it or remove just that copy. Opening a copy replaces your current work after confirmation. Save the current version first if you need both. The project ID stays the same so printed sheets still match.

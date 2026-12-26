@@ -8,6 +8,7 @@
 - Stay in the current view if a language switch encounters a conflicting tab or storage error.
 - Full-resolution A4 sensitivity adjustments and reversible suggestions for merged punctuation and dots.
 - Start a missing accented letter from a reviewed base, with variant matching and undo.
+- Website kit with WOFF2, WOFF fallback, CSS and an editable example generated from the exported characters.
 
 ## 0.19.0 · 2026-12-26
 

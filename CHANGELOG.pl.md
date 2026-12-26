@@ -8,6 +8,7 @@
 - Zmiana języka po konflikcie kart lub błędzie zapisu zachowuje pracę w bieżącym widoku.
 - Korekta czułości na wycinkach A4 w pełnej rozdzielczości odczytu i odwracalne propozycje rozdzielenia zlepionych kresek lub kropek.
 - Brakującą literę ze znakiem diakrytycznym można zacząć od sprawdzonej litery bazowej. Edytor dobiera wariant i pozwala cofnąć wstawienie.
+- Paczka WWW z WOFF2, zapasowym WOFF, CSS i edytowalnym przykładem złożonym z eksportowanych znaków.
 
 ## 0.19.0 · 2026-12-26
 
