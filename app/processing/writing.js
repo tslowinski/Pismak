@@ -1,3 +1,4 @@
+import { readDigits } from "./digits";
 import { createWorker } from "tesseract.js";
 import { canvas, copyLayout } from "../templates/sheet";
 import { markHint, trace, project } from "./vector";
@@ -528,6 +529,29 @@ function overlaps(word, other) {
 // Offer an individual replacement only if the boxes match in both directions.
 // Wymagaj jednoznacznego dopasowania słów w obu odczytach.
 export function wordSuggestions(line) {
+  if (line.digits) {
+    if (
+      !/^[0-9]+$/u.test(line.value) ||
+      line.value.length !== line.words.length
+    )
+      return [];
+    return line.words.flatMap(({ text, runnerUp, confidence }, index) =>
+      confidence < 75 && runnerUp && line.value[index] === text
+        ? [
+            {
+              index,
+              start: index,
+              word: text,
+              alternative: runnerUp,
+              replacement:
+                line.value.slice(0, index) +
+                runnerUp +
+                line.value.slice(index + 1),
+            },
+          ]
+        : [],
+    );
+  }
   const tokens = [...line.value.matchAll(/\S+/gu)];
   if (tokens.length !== line.words.length || !line.alternatives?.length)
     return [];
@@ -652,7 +676,12 @@ async function recognize(page, lang, lines, signal) {
 export async function inspect(page, lang, clean, signal) {
   rectify(page);
   const lines = detect(page, clean);
-  if (lang !== "off") {
+  if (lang === "digits") {
+    for (const l of lines) {
+      l.digits = true;
+      l.words = readDigits(l);
+    }
+  } else if (lang !== "off") {
     try {
       await recognize(page, lang, lines, signal);
     } catch (e) {
@@ -963,7 +992,10 @@ export function assess(line, i) {
   const h = line.strip.height,
     char = line.chars[i];
   const mid = (line.cuts[i] + line.cuts[i + 1]) / 2;
-  const word = line.words.find((a) => a.x <= mid && mid <= a.x + a.w);
+  const word =
+    line.digits && line.chars.length === line.words.length
+      ? line.words[i]
+      : line.words.find((a) => a.x <= mid && mid <= a.x + a.w);
   const confidence =
     line.confirmed ||
     (line.corrected && (!line.reviewed || line.reviewed.has(word)))

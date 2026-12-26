@@ -37,6 +37,7 @@ Pismak/
 │   │   ├── build.py
 │   │   └── worker.js
 │   ├── processing/                # Scan recognition / rozpoznawanie skanów
+│   │   ├── digits.js
 │   │   ├── ink.js
 │   │   ├── input.js
 │   │   ├── scan.js
@@ -104,6 +105,8 @@ Pismak/
 │   │   ├── tr.json
 │   │   ├── uk.json
 │   │   └── vi.json
+│   ├── models/
+│   │   └── pen-digits.json
 │   └── scripts/
 │       ├── cyrillic.json
 │       ├── greek.json
@@ -111,6 +114,7 @@ Pismak/
 ├── docs/                          # Documentation / dokumentacja
 │   ├── licenses/
 │   │   ├── mpl-2.0.txt
+│   │   ├── pen-digits.txt
 │   │   └── python-3.14.2.txt
 │   ├── licensing.md
 │   ├── licensing.pl.md
@@ -135,7 +139,8 @@ Pismak/
 │   ├── font-matrix.cjs
 │   ├── portable.py
 │   ├── release.py
-│   └── scan-matrix.cjs
+│   ├── scan-matrix.cjs
+│   └── train-digits.py
 ├── static/                        # Browser interface / interfejs przeglądarkowy
 │   ├── css/
 │   │   └── style.css              # Page styles / style strony

@@ -3055,3 +3055,56 @@ test("visible gaps guide unequal handwritten letters, including a manual cut on 
     standalone: [0, 80, 95, 119, 180],
   });
 });
+
+test("offline handwriting digit mode keeps zeroes and supports correction", async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  await expect(page.locator("#offline")).toHaveText("Gotowe do pracy offline", {
+    timeout: 20000,
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "digits");
+  await expect(page.locator("#digitHint")).toBeVisible();
+  const image = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 600;
+    c.height = 450;
+    const d = c.getContext("2d");
+    d.fillStyle = "white";
+    d.fillRect(0, 0, 600, 450);
+    d.lineWidth = 7;
+    d.lineCap = "round";
+    d.beginPath();
+    d.ellipse(145, 150, 28, 40, 0, 0, 2 * Math.PI);
+    d.stroke();
+    d.beginPath();
+    d.moveTo(220, 108);
+    d.lineTo(220, 190);
+    d.stroke();
+    d.beginPath();
+    d.moveTo(270, 110);
+    d.lineTo(327, 110);
+    d.lineTo(284, 190);
+    d.stroke();
+    return c.toDataURL().split(",")[1];
+  });
+  await page.setInputFiles("#files", {
+    name: "digits.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(image, "base64"),
+  });
+  await page.click("#read");
+  const input = page.locator("#lines input");
+  await expect(input).toHaveValue("017", { timeout: 12000 });
+  await input.fill("097");
+  await page.click("#undoLines");
+  await expect(input).toHaveValue("017");
+  await expect(page.locator("#sampleCount")).toHaveText("3 / 3");
+  await page.click("#acceptSamples");
+  await expect(page.locator("#scanGrid button")).toHaveCount(3);
+});

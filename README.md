@@ -77,6 +77,8 @@ Check narrow letters against the original, especially in slanted handwriting. Au
 
 If you know what the page says, type the transcript or paste the text one line at a time. For letters and digits, Pismak checks whether clear gaps match the number of characters. If they do, the editor follows those gaps even with uneven handwriting. Check connected strokes and drag any misplaced boundary.
 
+**Digits only (beta).** On an unruled page, leave clear gaps between digits. Select the digit mode under free handwriting. Check even high-scoring predictions and type missing digits before accepting. A score ranks readings and does not indicate a probability. Joined strokes, separators and letters can be misread. The [digit model](docs/licenses/pen-digits.txt) runs locally. To rebuild it with NumPy and gzip, download the original UCI ZIP from the linked source and run `OPENBLAS_NUM_THREADS=1 python scripts/train-digits.py pen.zip model.json`.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.

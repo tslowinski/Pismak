@@ -700,6 +700,9 @@ $("drop").ondrop = (e) => {
   fileList();
 };
 let continuous = false;
+$("ocr").onchange = () => {
+  $("digitHint").hidden = $("ocr").value !== "digits";
+};
 $("ocr").value = ui === "pl" ? "pol" : "eng";
 function setMode(on) {
   continuous = on;

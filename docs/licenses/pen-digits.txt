@@ -1,0 +1,16 @@
+Pismak · pen-digits.json · CC BY 4.0
+E. Alpaydin, F. Alimoglu (1996). Pen-Based Recognition of Handwritten Digits.
+UCI Machine Learning Repository. https://doi.org/10.24432/C5MG6K
+https://archive.ics.uci.edu/dataset/81/pen+based+recognition+of+handwritten+digits
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+EN · The Pismak contributors rasterized and augmented trajectories from
+pendigits-orig.tra.Z, trained a neural network and quantized its weights.
+The resulting model data/models/pen-digits.json is distributed under CC BY 4.0.
+No raw examples are included. The separate app license governs Pismak code.
+
+PL · Twórcy Pismaka przekształcili trajektorie z pendigits-orig.tra.Z
+w obrazy o różnych grubościach kreski, wytrenowali sieć i skwantowali wagi.
+Model data/models/pen-digits.json jest dostępny na licencji CC BY 4.0.
+Nie zawiera surowych próbek. Kod Pismaka ma odrębną licencję.

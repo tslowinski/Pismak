@@ -77,6 +77,8 @@ Przy pochylonym piśmie porównaj zwłaszcza wąskie litery z oryginałem. Autom
 
 Jeśli znasz treść strony, wpisz ją lub wklej z zachowaniem podziału na wiersze. Dla liter i cyfr Pismak sprawdza, czy odstępy na skanie pasują do liczby znaków. Jeśli tak, prowadzi granice wzdłuż przerw nawet przy nierównym piśmie. Sprawdź połączone kreski i przesuń ręcznie błędne granice.
 
+**Tylko cyfry (beta).** Na gładkiej kartce zostaw wyraźne odstępy między cyframi. W trybie pisma ciągłego wybierz odczyt cyfr. Sprawdź również wysoko ocenione cyfry i dopisz brakujące. Punktacja pomaga porównać propozycje, nie określa prawdopodobieństwa. Łączenia, przecinki i litery mogą powodować błędy. [Model cyfr](docs/licenses/pen-digits.txt) działa lokalnie. Aby go odtworzyć, przygotuj NumPy i gzip, pobierz oryginalny ZIP z UCI i uruchom `OPENBLAS_NUM_THREADS=1 python scripts/train-digits.py pen.zip model.json`.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.

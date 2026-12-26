@@ -42,7 +42,9 @@ export function reviewWriting(
   $("sampleVariants").value = "1";
   $("sampleVariants").onchange = render;
   for (const l of lines) {
-    l.value = l.short ? "" : (l.model ?? l.words.map((a) => a.text).join(" "));
+    l.value = l.short
+      ? ""
+      : (l.model ?? l.words.map((a) => a.text).join(l.digits ? "" : " "));
     Object.assign(l, segment(l, l.value));
     refineCuts(l);
   }
@@ -186,6 +188,9 @@ export function reviewWriting(
     }
     count();
   }
+  $("ocrWarning").textContent = t(
+    lines.some((l) => l.digits) ? "digitsEmpty" : "noOcr",
+  );
   $("ocrWarning").hidden =
     exercise || $("ocr").value === "off" || lines.some((l) => l.words.length);
   const list = $("lines");
@@ -236,7 +241,10 @@ export function reviewWriting(
         suggestions.replaceChildren();
         if (options.length) {
           const summary = document.createElement("summary");
-          summary.textContent = t("wordSuggestions") + " · " + options.length;
+          summary.textContent =
+            t(l.digits ? "digitSuggestions" : "wordSuggestions") +
+            " · " +
+            options.length;
           suggestions.append(summary);
           for (const {
             index,
@@ -278,10 +286,10 @@ export function reviewWriting(
               ? t("tooLong")
               : !pending.length
                 ? ""
-                : t("confidence") +
+                : t(l.digits ? "digitConfidence" : "confidence") +
                   " " +
                   Math.round(Math.min(...pending.map((a) => a.confidence))) +
-                  "%";
+                  (l.digits ? "/100" : "%");
       }
       confidence();
       const cut = document.createElement("select");
@@ -475,7 +483,9 @@ export function reviewWriting(
         // Editing one OCR word does not approve every other word in the row.
         // Korekta jednego słowa nie potwierdza pozostałych odczytów.
         if (!bulk && !reviewed && l.words.length) {
-          const words = input.value.trim().split(/\s+/u);
+          const words = l.digits
+            ? [...input.value.trim()]
+            : input.value.trim().split(/\s+/u);
           if (words.length === l.words.length)
             reviewed = new Set(
               l.words.filter((word, i) => word.text !== words[i]),

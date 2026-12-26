@@ -5,6 +5,7 @@
 ## 0.21.0 · 2026-12-26
 
 - Przy rozdzielnych literach Pismak sprawdza przerwy w oryginalnym i wyprostowanym wierszu, zanim zacznie szacować szerokości znaków.
+- Dodano lokalny odczyt cyfr z alternatywnymi propozycjami, skrypt treningowy i informacje o licencji modelu CC BY 4.0.
 
 ## 0.20.0 · 2026-12-26
 

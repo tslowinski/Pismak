@@ -6,6 +6,7 @@
 
 | Component / Komponent | License / Licencja |
 | --- | --- |
+| [UCI Pen Digits · pen-digits.json](licenses/pen-digits.txt) | CC BY 4.0 |
 | [Flask](https://github.com/pallets/flask) | BSD-3-Clause |
 | [FontTools](https://github.com/fonttools/fonttools) | MIT |
 | [Pyodide](https://github.com/pyodide/pyodide/tree/314.0.8) | [MPL-2.0](licenses/mpl-2.0.txt) |
