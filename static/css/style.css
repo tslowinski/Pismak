@@ -670,7 +670,7 @@ details {
   .grid label {
     font-size: 13px;
   }
-  small {
+  #types small {
     display: none;
   }
 }
@@ -787,6 +787,7 @@ summary {
   margin: 0;
 }
 #picks,
+#proofGrid,
 #glyphs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
@@ -797,11 +798,13 @@ summary {
   padding: 4px;
 }
 #picks button,
+#proofGrid button,
 #glyphs button {
   border: 1px solid var(--line);
   border-radius: 8px;
   min-height: 44px;
 }
+#proofGrid button,
 #glyphs button {
   display: flex;
   flex-direction: column;
@@ -810,6 +813,7 @@ summary {
   gap: 0;
   min-height: 86px;
 }
+#proofGrid canvas,
 #glyphs canvas {
   width: 100%;
   background: white;
@@ -1638,9 +1642,11 @@ footer button {
 }
 #list button,
 #clearFiles,
+#cancelFont,
 #cancelScan {
   min-height: 44px;
 }
+#cancelFont,
 #cancelScan {
   display: block;
   margin: 16px auto 0;
@@ -1741,6 +1747,7 @@ footer button {
   color: inherit;
   font-size: 16px;
 }
+#proof small,
 #textCheck small {
   display: block;
   line-height: 1.55;
@@ -1749,4 +1756,113 @@ footer button {
 #textCheck button {
   min-height: 44px;
   text-align: left;
+}
+
+#metricPreview {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f7f8ff;
+}
+#metricNote {
+  display: block;
+  margin: 8px 0 12px;
+  color: var(--muted);
+}
+#metrics .fields {
+  align-items: center;
+}
+#metrics input {
+  width: 100%;
+}
+#metrics output {
+  float: right;
+}
+#resetMetrics {
+  min-height: 44px;
+  white-space: normal;
+}
+#pairControls .fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#pairProof {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font:
+    58px/1.65 sample,
+    Manrope;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  background: linear-gradient(
+    transparent 65%,
+    var(--line) 65% 66%,
+    transparent 66%
+  );
+}
+#pairControls > label {
+  display: block;
+  margin-top: 16px;
+}
+#pairDelta {
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+#pairValue,
+#pairCount {
+  float: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+#pairHint {
+  display: block;
+  margin: 0 0 10px;
+}
+#pairList {
+  list-style: none;
+  padding: 0;
+  max-height: 240px;
+  overflow: auto;
+}
+#pairList li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+#pairList button {
+  min-height: 44px;
+}
+#pairList button:first-child {
+  flex: 1;
+  white-space: normal;
+}
+#test {
+  font-kerning: normal;
+}
+
+#proofPages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+#proofPages button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#proofGrid:empty {
+  margin: 0;
+}
+#proofGrid button {
+  overflow-wrap: anywhere;
 }

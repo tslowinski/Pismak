@@ -2,6 +2,17 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.19.0 · 2026-12-26
+
+- Grid and handwriting imports flag punctuation with potentially merged strokes or missing dots for manual review.
+- Edit variants directly from the sample and return to the same sentence.
+- Adjust baseline and left and right spacing per variant with preview and undo on desktop and mobile.
+- Store up to 256 manual kerning pairs, including accented characters, in each project.
+- Preserve the proportions of tall marks and repair small JPEG gaps in faint strokes.
+- Build large kerning tables more efficiently and reuse the TTF preview in ZIP exports. Stop font generation and retry.
+- Wrap long words in A4 samples, reserving room for accents and descenders. Limit samples to 20 pages.
+- Repeatable Chromium matrix for TTF, OTF, WOFF and WOFF2 export.
+
 ## 0.18.0 · 2026-12-26
 
 - The OCR comparison uses revised confidence thresholds for uncertain readings. Alternate readings and manual corrections remain available.

@@ -43,15 +43,23 @@ let ready;
 self.onmessage = async ({ data }) => {
   try {
     const py = await (ready ??= init());
-    py.globals.set("request_json", JSON.stringify(data));
-    const result = py.runPython(
-      "params=json.loads(request_json)\nbuild(params,params['format'])",
-    );
-    const bytes = result.toJs();
-    result.destroy();
-    py.runPython("del params, request_json");
-    const out = bytes;
-    self.postMessage({ out });
+    const key = data.source ? "source_ttf" : "request_json";
+    py.globals.set(key, data.source || JSON.stringify(data));
+    py.globals.set("output_format", data.format);
+    let result;
+    try {
+      result = py.runPython(
+        data.source
+          ? "webfont(bytes(source_ttf.to_py()), output_format)"
+          : "build(json.loads(request_json), output_format)",
+      );
+      const out = result.toJs();
+      self.postMessage({ out }, [out.buffer]);
+    } finally {
+      result?.destroy();
+      py.globals.delete(key);
+      py.globals.delete("output_format");
+    }
   } catch (e) {
     self.postMessage({ error: String(e) });
   }

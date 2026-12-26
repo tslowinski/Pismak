@@ -92,14 +92,33 @@ export const valid = (s) =>
 const reviewHints = [
   "touchingInk",
   "checkDot",
+  "checkMarks",
   "weakInk",
   "weakRead",
   "fromModel",
   "manyContours",
   "paleInk",
 ];
+export const MAX_PAIRS = 256;
+export const metricLimits = {
+  rise: [-200, 200],
+  lsb: [-80, 180],
+  rsb: [-80, 180],
+};
 export function storedGlyph(g) {
   const glyph = { paths: g.paths };
+  if (g.metrics !== undefined) {
+    const m = g.metrics;
+    if (!m || typeof m !== "object" || Array.isArray(m)) throw Error("badfile");
+    const metrics = {};
+    for (const [k, n] of Object.entries(m)) {
+      if (!Object.hasOwn(metricLimits, k)) throw Error("badfile");
+      const [min, max] = metricLimits[k];
+      if (!Number.isInteger(n) || n < min || n > max) throw Error("badfile");
+      if (n) metrics[k] = n;
+    }
+    if (Object.keys(metrics).length) glyph.metrics = metrics;
+  }
   if (typeof g.warn === "boolean") glyph.warn = g.warn;
   if (g.warn && Array.isArray(g.reasons)) {
     const reasons = reviewHints.filter((hint) => g.reasons.includes(hint));
@@ -121,6 +140,28 @@ export function validate(data) {
     throw Error("badfile");
   const p = fresh();
   Object.assign(p.options, defaults);
+  if (data.kerning !== undefined) {
+    const pairs = data.kerning;
+    if (
+      !pairs ||
+      typeof pairs !== "object" ||
+      Array.isArray(pairs) ||
+      Object.keys(pairs).length > MAX_PAIRS
+    )
+      throw Error("badfile");
+    for (const [pair, n] of Object.entries(pairs)) {
+      if (
+        [...pair].length !== 2 ||
+        ![...pair].every(valid) ||
+        !Number.isInteger(n) ||
+        n < -150 ||
+        n > 200
+      )
+        throw Error("badfile");
+      p.kerning ??= {};
+      p.kerning[pair] = n;
+    }
+  }
   p.id = data.id;
   p.count = +data.count;
   if (typeof data.profile === "string" && data.profile.length <= 16)
@@ -155,6 +196,7 @@ export function validate(data) {
   ]) {
     const n = Number(p.options[k]);
     if (!Number.isFinite(n) || n < min || n > max) throw Error("badfile");
+    if (k !== "line" && !/^-?\d+$/u.test(p.options[k])) throw Error("badfile");
   }
   if (
     !["none", "dots", "drops"].includes(p.options.marks) ||

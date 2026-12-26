@@ -262,6 +262,7 @@
               <option value="empty">{{missing}}</option>
               <option value="warn">{{review}}</option>
               <option value="ready">{{ready}}</option>
+              <option value="metrics">{{adjustedMetrics}}</option>
             </select></label
           >
           <label>{{findGlyph}}<input type="search" id="findGlyph" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
@@ -321,7 +322,7 @@
             <label
               ><input type="checkbox" id="normalize" />{{align_heights}}</label
             >
-            <label><input type="checkbox" id="kern" />Kerning</label>
+            <label><input type="checkbox" id="kern" />{{autoKerning}}</label>
             <label
               ><input
                 type="checkbox"
@@ -331,6 +332,23 @@
           </div>
           <button id="refresh" class="secondary">{{update_preview}}</button>
         </details>
+        <details id="pairEditor">
+          <summary>{{pairTitle}} <span id="pairCount"></span></summary>
+          <div id="pairControls">
+            <div class="grid fields">
+              <label>{{pairFirst}}<select id="pairFirst"></select></label>
+              <label>{{pairSecond}}<select id="pairSecond"></select></label>
+            </div>
+            <div id="pairProof" aria-hidden="true" dir="ltr"><span id="pairA"></span><span id="pairB"></span></div>
+            <label>{{pairDelta}} <output for="pairDelta" id="pairValue"></output>
+              <input id="pairDelta" aria-describedby="pairHint" type="range" min="-150" max="200" value="0" />
+            </label>
+            <small id="pairHint">{{pairHint}}</small>
+            <p id="pairFull" role="status" hidden>{{pairFull}}</p>
+            <button type="button" class="secondary" id="savePair">{{savePair}}</button>
+          </div>
+          <ul id="pairList"></ul>
+        </details>
         <label
           >{{try_your_font}}<textarea
             id="test"
@@ -338,6 +356,17 @@
             rows="3"
           ></textarea>
         </label>
+        <details id="proof">
+          <summary>{{proofTitle}}</summary>
+          <small id="proofHint">{{proofHint}}</small>
+          <div id="proofGrid"></div>
+          <small id="proofEmpty" hidden>{{proofEmpty}}</small>
+          <div id="proofPages" hidden>
+            <button id="proofPrev" aria-label="{{previous_page}}">←</button>
+            <span id="proofStatus" role="status"></span>
+            <button id="proofNext" aria-label="{{next_page}}">→</button>
+          </div>
+        </details>
         <div id="textCheck" hidden>
           <strong id="textReport" role="status"></strong>
           <p id="textGaps" dir="auto"></p>
@@ -596,6 +625,17 @@
       /></label>
     </div>
     </details>
+    <details id="metrics">
+      <summary>{{glyphMetrics}}</summary>
+      <canvas id="metricPreview" width="1000" height="240" role="img" aria-label="{{metricPreview}}"></canvas>
+      <small id="metricNote">{{metricNote}}</small>
+      <div class="grid fields">
+        <label>{{rise}} <output for="rise"></output><input id="rise" type="range" value="0" /></label>
+        <button id="resetMetrics" class="link">{{resetMetrics}}</button>
+        <label>{{lsb}} <output for="lsb"></output><input id="lsb" type="range" value="0" /></label>
+        <label>{{rsb}} <output for="rsb"></output><input id="rsb" type="range" value="0" /></label>
+      </div>
+    </details>
     <label class="camera link"
       >{{import_glyph_image}}<input
         type="file"
@@ -665,6 +705,7 @@
   <dialog id="busy" aria-labelledby="operation">
     <span id="operation" role="status"></span>
     <progress aria-labelledby="operation"></progress>
+    <button id="cancelFont" hidden>{{cancelFont}}</button>
     <button id="cancelScan" hidden>{{cancelScan}}</button>
   </dialog>
   <div id="alert" role="alert" hidden></div>

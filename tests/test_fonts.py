@@ -104,3 +104,61 @@ class Fonts(unittest.TestCase):
                     self.assertEqual(bearing, font["head"].xMin)
                     self.assertEqual(advance - font["head"].xMax, bearing)
                     self.assertEqual(bearing, -6 if join else 55)
+
+    def test_independent_bearings_across_formats_and_variants(self):
+        for fmt in ("ttf", "otf", "woff"):
+            for join in (True, False):
+                paths = [[[20, 0], [20, 550], [390, 550], [390, 0]]]
+                data = build({
+                    "options": {"join": join},
+                    "glyphs": [
+                        {"char": "a", "paths": paths},
+                        {"char": "a", "paths": paths, "metrics": {"lsb": -35, "rsb": 70}},
+                    ],
+                }, fmt)
+                with TTFont(io.BytesIO(data)) as font:
+                    base, adjusted = font.getGlyphOrder()[-2:]
+                    advance, bearing = font["hmtx"][base]
+                    self.assertEqual(font["hmtx"][adjusted], (advance + 35, bearing - 35))
+                    self.assertEqual(font["head"].xMin, bearing - 35)
+
+    def test_explicit_kerning_overrides_zero_and_large_lookups(self):
+        def read_pairs(font):
+            pairs = {}
+            for lookup in font["GPOS"].table.LookupList.Lookup:
+                for sub in lookup.SubTable:
+                    table = getattr(sub, "ExtSubTable", sub)
+                    for left, row in zip(table.Coverage.glyphs, table.PairSet, strict=True):
+                        for rec in row.PairValueRecord:
+                            key = (left, rec.SecondGlyph)
+                            self.assertNotIn(key, pairs)
+                            pairs[key] = rec.Value1.XAdvance
+            return pairs
+
+        def glyph(char):
+            return {"char": char, "paths": [[[0, 0], [0, 400], [300, 400], [300, 0]]]}
+
+        for fmt in ("ttf", "otf", "woff"):
+            for auto in (False, True):
+                payload = {
+                    "options": {"kern": auto},
+                    "kerning": {"AV": 0, "Żą": -75, "Я💧": 125, "xx": 150},
+                    "glyphs": [glyph(c) for c in "AVŻŻąąЯ💧"],
+                }
+                with TTFont(io.BytesIO(build(payload, fmt))) as font:
+                    pairs = read_pairs(font)
+                    self.assertNotIn(("g0", "g1"), pairs)
+                    for left in ["g2", "g3"]:
+                        for right in ["g4", "g5"]:
+                            self.assertEqual(pairs[left, right], -75)
+                    self.assertEqual(pairs["g6", "g7"], 125)
+                    self.assertEqual(("g1", "g0") in pairs, auto)
+
+        # 160 variants of accented capitals produce more than 64 KiB of positioning data.
+        letters = "AÁÂÃÄÅĀĂĄǍẠẢẤẦẨẪẬẮẰẲẴẶVWYŴẀẂẄÝŶỲ"
+        glyphs = [glyph(char) for char in letters for _ in range(5)]
+        with TTFont(io.BytesIO(build({"options": {}, "glyphs": glyphs}))) as font:
+            pairs = read_pairs(font)
+            self.assertEqual(len(pairs), len(glyphs)**2)
+            self.assertEqual(set(pairs.values()), {-35})
+            self.assertEqual(font["GPOS"].table.LookupList.Lookup[0].LookupType, 9)

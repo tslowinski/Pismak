@@ -130,6 +130,7 @@ Pismak/
 ├── scripts/                       # Maintenance scripts / skrypty pomocnicze
 │   ├── build.py                   # Offline build / budowanie aplikacji offline
 │   ├── check-repository.py        # Tree generator and check / generowanie i kontrola drzewa
+│   ├── font-matrix.cjs
 │   ├── portable.py
 │   ├── release.py
 │   └── scan-matrix.cjs
@@ -141,6 +142,7 @@ Pismak/
 │   ├── js/
 │   │   ├── draw.js
 │   │   ├── main.js                # Template setup and uploads / konfiguracja szablonu i przesyłanie plików
+│   │   ├── pairs.js
 │   │   ├── project.js
 │   │   ├── samples.js
 │   │   └── sw.js
@@ -148,6 +150,7 @@ Pismak/
 └── tests/                         # Browser and font tests / testy przeglądarki i fontów
     ├── browser.spec.js
     ├── legacy-30.pdf
+    ├── synthetic-font.js
     ├── synthetic-sheet.js
     └── test_fonts.py
 ```

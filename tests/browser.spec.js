@@ -1896,3 +1896,433 @@ test("English format menu fits a 320 px viewport", async ({ page }) => {
     320,
   );
 });
+
+test("edited side bearings and baseline survive undo, next, reload and reset", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await loadDemo(page);
+  const original = await record(page);
+  await page.locator("#glyphs button").first().click();
+  await page.click("#metrics summary");
+  expect(
+    await page
+      .locator("#editor")
+      .evaluate((d) => d.scrollWidth <= d.clientWidth),
+  ).toBe(true);
+  await page.locator("#rise").press("End");
+  await page.locator("#lsb").press("Home");
+  await page.locator("#rsb").press("ArrowRight");
+  await page.click("#undo");
+  await expect(page.locator("#rsb")).toHaveValue("0");
+  await expect(page.locator("#rise")).toHaveValue("200");
+  await page.click("#redo");
+  await expect(page.locator("#rsb")).toHaveValue("1");
+  await expect
+    .poll(() =>
+      page.locator("#metricPreview").evaluate((c) =>
+        c
+          .getContext("2d")
+          .getImageData(0, 0, c.width, c.height)
+          .data.some((n, i) => !(i % 4) && n === 26),
+      ),
+    )
+    .toBe(true);
+  await page.click("#saveNext");
+  for (const id of ["rise", "lsb", "rsb"])
+    await expect(page.locator("#" + id)).toHaveValue("0");
+  await page.click("#apply");
+  const glyphs = async () =>
+    Object.entries((await record(page)).ink).filter(([, g]) => g.metrics);
+  await expect.poll(async () => (await glyphs()).length).toBe(1);
+  const [[key, glyph]] = await glyphs();
+  expect(glyph).toEqual({
+    paths: original.ink[key].paths,
+    metrics: { rise: 200, lsb: -80, rsb: 1 },
+  });
+  await page.reload();
+  await page.click('nav [data-step="2"]');
+  await page.selectOption("#filter", "metrics");
+  await expect(page.locator("#glyphs button")).toHaveCount(1);
+  await page.click("#glyphs button");
+  await page.click("#metrics summary");
+  await expect(page.locator("#lsb")).toHaveValue("-80");
+  await page.click("#resetMetrics");
+  page.once("dialog", (d) => d.dismiss());
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#editor")).toBeVisible();
+  await page.click("#apply");
+  await expect.poll(async () => (await record(page)).ink).toEqual(original.ink);
+  await expect(page.locator("#glyphs button")).toHaveCount(0);
+});
+
+test("high accents scale proportionally around the shifted baseline", () => {
+  const bundle = require("esbuild").buildSync({
+    entryPoints: ["app/processing/vector.js"],
+    write: false,
+    bundle: true,
+    platform: "node",
+  });
+  const mod = { exports: {} };
+  new Function("module", "require", bundle.outputFiles[0].text)(mod, require);
+  const shape = [
+    [
+      [20, 0],
+      [40, 1],
+      [50, 3],
+      [40, 5],
+      [25, 3],
+    ],
+    [
+      [20, 58],
+      [100, 58],
+      [100, 185],
+      [20, 240],
+    ],
+  ];
+  for (const rise of [-200, 0, 200]) {
+    const [accent, body] = mod.exports.vector(
+      "Ẫ",
+      shape,
+      { normalize: false, slant: 0 },
+      { rise },
+    );
+    const all = accent.concat(body);
+    expect(Math.max(...all.map(([x, y]) => y))).toBeLessThanOrEqual(1100);
+    expect(Math.min(...all.map(([x, y]) => y))).toBeGreaterThanOrEqual(-450);
+    expect(accent[0][1] - accent[2][1]).toBeGreaterThan(10);
+    expect(
+      Math.abs(
+        (body[1][0] - body[0][0]) / (body[1][1] - body[2][1]) - 80 / 127,
+      ),
+    ).toBeLessThan(0.005);
+  }
+});
+
+test("faint JPEG strokes in 10 mm fields stay whole and retain their dots", async ({
+  page,
+}) => {
+  const bundle = require("esbuild").buildSync({
+    entryPoints: ["tests/synthetic-sheet.js"],
+    alias: {
+      "@pismak/catalog": require("node:path").resolve("dist/catalog.json"),
+    },
+    bundle: true,
+    write: false,
+  });
+  await page.addScriptTag({ content: bundle.outputFiles[0].text });
+  // Includes split stems, narrow pinholes and an L-shaped JPEG artefact.
+  for (const n of [85, 379, 603, 792]) {
+    const result = await page.evaluate((n) => window.scanCase(n, "light"), n);
+    expect(result).toMatchObject({
+      mm: "10",
+      loss: 0,
+      dot: 0,
+      extra: 0,
+      ghost: 0,
+    });
+  }
+});
+
+test("A4 samples wrap long words by grapheme without distorting glyphs", async ({
+  page,
+}) => {
+  const bundle = require("esbuild").buildSync({
+    entryPoints: ["app/templates/sheet.js"],
+    write: false,
+    bundle: true,
+    globalName: "sheet",
+  });
+  await page.addScriptTag({ content: bundle.outputFiles[0].text });
+  const result = await page.evaluate(() => {
+    const { specimen, specimenLines } = window.sheet;
+    const wrapped = specimenLines(
+      "a b c\r\n\nx\u0301".normalize("NFC") + "👩‍🎨abc",
+      (s) => [...s].length <= 3,
+    );
+    const draws = [];
+    const d = CanvasRenderingContext2D.prototype,
+      original = d.fillText;
+    d.fillText = function (text, x, y, ...args) {
+      const m = this.measureText(text);
+      draws.push({
+        text,
+        left: x - m.actualBoundingBoxLeft,
+        right: x + m.actualBoundingBoxRight,
+        top: y - m.actualBoundingBoxAscent,
+        bottom: y + m.actualBoundingBoxDescent,
+        scaled: args.length > 0,
+      });
+      return original.call(this, text, x, y, ...args);
+    };
+    const source = "Łąka".repeat(140);
+    const pdf = new TextDecoder("latin1").decode(
+      specimen(source, "sans-serif", 100),
+    );
+    const errors = [];
+    for (const text of ["   ", "a\n".repeat(300)]) {
+      try {
+        specimen(text, "sans-serif", 100);
+      } catch (e) {
+        errors.push(e.message);
+      }
+    }
+    return {
+      wrapped,
+      source,
+      draws,
+      pages: pdf.match(/\/Type \/Page\b/g)?.length,
+      errors,
+    };
+  });
+  expect(result.wrapped).toEqual(["a b", "c", "", "x\u0301", "👩‍🎨", "abc"]);
+  expect(result.draws.map((d) => d.text).join("")).toBe(result.source);
+  expect(result.draws[0].top).toBeLessThan(110);
+  expect(result.pages).toBeGreaterThan(1);
+  expect(
+    result.draws.every(
+      (d) =>
+        !d.scaled &&
+        d.left >= 59 &&
+        d.right <= 1181 &&
+        d.top >= 59 &&
+        d.bottom <= 1695,
+    ),
+  ).toBe(true);
+  expect(result.errors).toEqual(["emptySpecimen", "specimenLimit"]);
+});
+
+test("pair spacing changes real text, survives project export and supports removal on mobile", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await loadDemo(page);
+  await page.click("#make");
+  await expect(page.locator("#pairEditor")).toBeVisible({ timeout: 40000 });
+  await page.click("#pairEditor summary");
+  const width = () =>
+    page.evaluate(() => {
+      const d = document.createElement("canvas").getContext("2d");
+      d.font = "1000px sample";
+      d.fontKerning = "normal";
+      return d.measureText("Żż").width;
+    });
+  const before = await width();
+  await page.selectOption("#pairFirst", "Ż");
+  await page.selectOption("#pairSecond", "ż");
+  await page.locator("#pairDelta").press("End");
+  await expect(page.locator("#pairValue")).toHaveText("+200");
+  await page.click("#savePair");
+  await expect(page.locator("#busy")).toBeHidden({ timeout: 30000 });
+  await expect(page.locator("#pairList li")).toHaveCount(1);
+  expect(Math.abs((await width()) - before - 200)).toBeLessThan(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await page.click("#project");
+  const project = await download(page, "#backup");
+  expect(JSON.parse(project).kerning).toEqual({ Żż: 200 });
+  page.on("dialog", (d) => d.accept());
+  await page.click("#reset");
+  await page.click("#project");
+  await page.setInputFiles("#open", {
+    name: "pair.pismak",
+    mimeType: "application/json",
+    buffer: project,
+  });
+  await page.click('nav [data-step="3"]');
+  await expect(page.locator("#busy")).toBeHidden({ timeout: 30000 });
+  if (!(await page.locator("#pairEditor").evaluate((d) => d.open)))
+    await page.click("#pairEditor summary");
+  await page.locator("#pairList li button").first().click();
+  await expect(page.locator("#pairDelta")).toHaveValue("200");
+  await page.click("#pairList .link");
+  await expect(page.locator("#busy")).toBeHidden({ timeout: 30000 });
+  await expect(page.locator("#pairList li")).toHaveCount(0);
+  expect(await width()).toBe(before);
+  await expect.poll(async () => (await record(page)).kerning).toBeUndefined();
+});
+
+test("project imports validate pair and side bearing data before replacement", async ({
+  page,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  const original = await record(page);
+  await page.click("#project");
+  page.on("dialog", (d) => d.accept());
+  for (const corrupt of [
+    { lsb: 181 },
+    { rise: -201 },
+    { rsb: "1" },
+    { other: 10 },
+    null,
+    [],
+    { pair: { Żż: 201 } },
+    { pair: { ABC: 2 } },
+    { pair: { AB: 0.1 } },
+    { pair: null },
+  ]) {
+    const bad = structuredClone(original);
+    if (corrupt && Object.hasOwn(corrupt, "pair")) bad.kerning = corrupt.pair;
+    else Object.values(bad.ink)[0].metrics = corrupt;
+    await page.setInputFiles("#open", {
+      name: "x.pismak",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(bad)),
+    });
+    await expect(page.locator("#manage")).toBeVisible();
+    expect(await record(page)).toEqual(original);
+  }
+});
+
+test("cancel font generation and retry without exporting a stale preview", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await page.addInitScript(() => {
+    const Real = window.Worker;
+    window.sent = [];
+    window.pauseNext = true;
+    window.Worker = class extends Real {
+      postMessage(data, ...rest) {
+        if (data.format) {
+          window.sent.push([data.format, Boolean(data.source)]);
+          if (window.pauseNext) {
+            window.pauseNext = false;
+            return;
+          }
+        }
+        super.postMessage(data, ...rest);
+      }
+    };
+  });
+  await start(page);
+  await loadDemo(page);
+  const original = await record(page);
+  await page.click("#make");
+  await expect(page.locator("#operation")).toContainText("TTF");
+  await page.click("#cancelFont");
+  await expect(page.locator("#busy")).toBeHidden();
+  await expect(page.locator("#alert")).toContainText("Przerwano");
+  expect(await record(page)).toEqual(original);
+  await page.click("#make");
+  await expect(page.locator("#save")).toBeVisible({ timeout: 30000 });
+  const first = await download(page, "#save");
+  await page.selectOption("#format", "ZIP");
+  const zip = unzipSync(await download(page, "#save"));
+  expect(Buffer.from(zip["Pismak.ttf"]).equals(first)).toBe(true);
+  expect(await page.evaluate(() => window.sent)).toEqual([
+    ["ttf", false],
+    ["ttf", false],
+    ["otf", false],
+    ["woff", true],
+    ["woff2", true],
+  ]);
+  await page.fill("#name", "Papier");
+  await page.selectOption("#format", "TTF");
+  await page.evaluate(() => (window.pauseNext = true));
+  await page.click("#save");
+  await expect(page.locator("#cancelFont")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#busy")).toBeHidden();
+  const updated = await download(page, "#save");
+  expect(updated.equals(first)).toBe(false);
+  expect(updated.toString("latin1")).toContain("Papier");
+  await expect(page.locator("#cancelFont")).toBeHidden();
+});
+
+test("proof editor follows sample order, switches variants and refreshes the same text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await loadDemo(page);
+  const project = await record(page);
+  project.options.variants = "3";
+  for (const [key, g] of Object.entries(project.ink)) {
+    const [char] = JSON.parse(key);
+    for (const v of [1, 2]) project.ink[JSON.stringify([char, v])] = g;
+  }
+  page.on("dialog", (d) => d.accept());
+  await page.click("#project");
+  await page.setInputFiles("#open", {
+    name: "variant.pismak",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await page.click('nav [data-step="3"]');
+  await expect(page.locator("#test")).toBeVisible({ timeout: 30000 });
+  await page.click("#proof summary");
+  await expect(page.locator("#proofGrid button")).toHaveCount(24);
+  await page.click("#proofNext");
+  await expect(page.locator("#proofGrid button")).toHaveCount(9);
+  await expect(page.locator("#proofStatus")).toHaveText("2 / 2");
+  const text = "Z\u0307Żą.";
+  await page.fill("#test", text);
+  const letters = page.locator("#proofGrid button");
+  await expect(letters).toHaveText([
+    "Ż · 1",
+    "Ż · 2",
+    "Ż · 3",
+    "ą · 1",
+    "ą · 2",
+    "ą · 3",
+  ]);
+  await letters.nth(1).click();
+  await expect(page.locator("#editing")).toHaveText("Ż · 2");
+  await page.click("#metrics summary");
+  await page.locator("#rise").press("End");
+  await page.click("#saveNext");
+  await expect(page.locator("#editing")).toHaveText("Ż · 3");
+  await page.click("#editor .close");
+  await expect
+    .poll(async () => (await record(page)).ink['["Ż",1]'].metrics)
+    .toEqual({ rise: 200 });
+  await expect(page.locator("#busy")).toBeHidden({ timeout: 25000 });
+  await expect(page.locator("#test")).toHaveValue(text);
+  await expect(page.locator("#proofGrid button").nth(1)).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await page.fill("#test", "Ź");
+  await expect(page.locator("#proofEmpty")).toBeVisible();
+  await expect(page.locator("#textCheck")).toBeVisible();
+});
+
+test("punctuation review distinguishes ink islands from holes", () => {
+  const bundle = require("esbuild").buildSync({
+    entryPoints: ["app/processing/vector.js"],
+    write: false,
+    bundle: true,
+    platform: "node",
+  });
+  const mod = { exports: {} };
+  new Function("module", "require", bundle.outputFiles[0].text)(mod, require);
+  const { markHint } = mod.exports;
+  const square = (x, y, n) => [
+    [x, y],
+    [x + n, y],
+    [x + n, y + n],
+    [x, y + n],
+  ];
+  const outer = square(10, 10, 20),
+    hole = square(12, 12, 8).reverse(),
+    dot = square(15, 35, 5),
+    next = square(40, 10, 20);
+  for (const ch of ["i", "j", "ż", "Ż", "İ", "!", "?", ":", ";", "¡", "¿"]) {
+    expect(markHint(ch, [outer, hole])).toBe("checkDot");
+    expect(markHint(ch, [outer, hole, dot])).toBeUndefined();
+  }
+  for (const ch of ['"', "„", "”", "“", "«", "»"]) {
+    expect(markHint(ch, [outer])).toBe("checkMarks");
+    expect(markHint(ch, [outer, next])).toBeUndefined();
+  }
+  expect(markHint("…", [outer, next])).toBe("checkMarks");
+  expect(markHint("…", [outer, next, square(70, 10, 20)])).toBeUndefined();
+  expect(markHint("8", [outer, hole])).toBeUndefined();
+  expect(markHint("?", [])).toBeUndefined();
+});

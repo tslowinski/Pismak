@@ -8,7 +8,7 @@ import {
   sizes,
   validPaper,
 } from "../templates/sheet";
-import { trace, project } from "./vector";
+import { markHint, trace, project } from "./vector";
 
 const legacy = [
   "1010001011011001010111100",
@@ -334,24 +334,37 @@ export function scan({ width: w, height: h, data }) {
           if (j < 55 || j > 226 || k < 14 || k > 226) edge = true;
         }
       }
-    // A JPEG sample in a tiny field may cover several pixels of the enlarged
-    // crop. Repair near-threshold gaps only inside existing ink, never on paper.
-    if (ink && inkSum / ink > threshold * 0.86) {
-      for (let j = 56; j < 226; j++) {
-        for (let k = 14; k < 226; k++) {
-          const q = j * n + k;
-          if (luma[q] < threshold || luma[q] > threshold + 12) continue;
-          for (let radius = 1; radius <= 5; radius++) {
-            if (
-              luma[q - radius] < threshold &&
-              luma[q + radius] < threshold &&
-              luma[q - radius * n] < threshold &&
-              luma[q + radius * n] < threshold
-            ) {
-              image.data[4 * q + 3] = 255;
-              break;
-            }
+    // A single JPEG sample may span several crop pixels. Only bridge a
+    // near-threshold gap bracketed by ink on both sides along the same axis.
+    // W jasnym piśmie uzupełnij ubytki otoczone tuszem na jednej osi.
+    const pale = ink > 0 && inkSum / ink > threshold * 0.86;
+    if (pale) {
+      function bridge(q, step) {
+        let left = 1,
+          right = 1;
+        while (left <= 4 && luma[q - left * step] >= threshold) left++;
+        while (right <= 4 && luma[q + right * step] >= threshold) right++;
+        return (
+          left + right <= 5 &&
+          luma[q - (left + 1) * step] < threshold &&
+          luma[q + (right + 1) * step] < threshold
+        );
+      }
+      // Defer writes so that the result does not depend on scan order.
+      // Two passes also cover small L-shaped compression artefacts.
+      for (let pass = 0; pass < 2; pass++) {
+        const gaps = [];
+        for (let j = 56; j < 226; j++) {
+          for (let k = 14; k < 226; k++) {
+            const q = j * n + k;
+            if (luma[q] < threshold || luma[q] > threshold + 12) continue;
+            if (bridge(q, 1) || bridge(q, n)) gaps.push(q);
           }
+        }
+        if (!gaps.length) break;
+        for (const q of gaps) {
+          luma[q] = 0;
+          image.data[4 * q + 3] = 255;
         }
       }
     }
@@ -368,9 +381,9 @@ export function scan({ width: w, height: h, data }) {
     const reasons = [];
     if (edge) reasons.push("touchingInk");
     if (paths.length > 12) reasons.push("manyContours");
-    if (paths.length && ink && inkSum / ink > threshold * 0.86)
-      reasons.push("paleInk");
-    if (paths.length === 1 && /^[ijżŻİ]$/u.test(char)) reasons.push("checkDot");
+    if (paths.length && pale) reasons.push("paleInk");
+    const hint = markHint(char, paths);
+    if (hint) reasons.push(hint);
     return {
       char,
       v,

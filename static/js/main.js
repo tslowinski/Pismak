@@ -1,3 +1,4 @@
+import { pairEditor } from "./pairs";
 import { inspect, inspectExercise } from "../../app/processing/writing";
 import { reviewWriting } from "./samples";
 import example from "../../examples/demo.json";
@@ -172,14 +173,18 @@ function run(action) {
       await progress();
       await action();
     } catch (e) {
-      console.error(e);
+      if (e.message !== "fontStopped") console.error(e);
       notify(e.message);
     } finally {
       $("busy").close();
     }
   };
 }
-$("busy").oncancel = (e) => e.preventDefault();
+$("busy").oncancel = (e) => {
+  e.preventDefault();
+  if (!$("cancelFont").hidden) $("cancelFont").click();
+  else if (!$("cancelScan").hidden) $("cancelScan").click();
+};
 function download(data, name, type = "application/octet-stream") {
   const a = document.createElement("a"),
     link = URL.createObjectURL(new Blob([data], { type }));
@@ -590,6 +595,9 @@ function replace(next) {
   setMode(false);
   fileList();
   $("test").value = "";
+  $("proof").open = false;
+  $("proofGrid").replaceChildren();
+  proofPage = 0;
   $("manage").close();
   $("filter").value = "all";
   $("alert").hidden = true;
@@ -1022,7 +1030,13 @@ function editSequence(sequence, index, sources) {
     index + 1 < sequence.length
       ? () => editSequence(sequence, index + 1, sources)
       : null;
-  edit(item, p.ink[key(item)], sources?.[index] ?? sourceFor(item), next);
+  edit(
+    item,
+    p.ink[key(item)],
+    sources?.[index] ?? sourceFor(item),
+    next,
+    p.options,
+  );
 }
 function sourceFor(a) {
   const current = scans[+$("scanPage").value];
@@ -1134,6 +1148,7 @@ function gallery() {
       !a[0].includes(query) ||
       (filter === "empty" && g) ||
       (filter === "ready" && !g) ||
+      (filter === "metrics" && !g?.metrics) ||
       (filter === "warn" && !g?.warn)
     )
       continue;
@@ -1178,34 +1193,138 @@ function step(n) {
   all("nav button")[3].disabled = !ready().length;
   window.scrollTo(0, 0);
 }
-function generate(format, glyphs) {
-  if (!glyphs.length) throw Error("blank");
-  worker ??= new Worker("/font.js", { type: "module" });
+function generate(format, glyphs, source) {
+  if (!source && !glyphs?.length) throw Error("blank");
+  const task = (worker ??= new Worker("/font.js", { type: "module" }));
+  const cancel = $("cancelFont");
+  const bar = document.querySelector("#busy progress");
+  const index = bar.hasAttribute("value")
+    ? " · " + bar.value + "/" + bar.max
+    : "";
+  $("operation").textContent =
+    t("buildingFont") + " · " + format.toUpperCase() + index;
+  cancel.hidden = false;
   return new Promise((resolve, reject) => {
-    const fail = (e) => {
-      console.error(e.message || e);
-      worker.terminate();
-      worker = null;
-      reject(Error("failed"));
-    };
-    const timer = setTimeout(() => fail("timeout"), 90000);
-    worker.onerror = (e) => {
+    const timer = setTimeout(() => fail("fontTimeout"), 90000);
+    function done() {
       clearTimeout(timer);
-      fail(e);
+      task.onerror = task.onmessage = task.onmessageerror = null;
+      cancel.hidden = true;
+      cancel.onclick = null;
+    }
+    function fail(code, error) {
+      done();
+      if (error) console.error(error);
+      task.terminate();
+      if (worker === task) worker = null;
+      reject(Error(code));
+    }
+    cancel.onclick = () => fail("fontStopped");
+    task.onerror = task.onmessageerror = (e) => fail("failed", e.message);
+    task.onmessage = ({ data }) => {
+      if (data.error) return fail("failed", data.error);
+      done();
+      resolve(data.out);
     };
-    worker.onmessage = ({ data }) => {
-      clearTimeout(timer);
-      if (data.error) fail(data.error);
-      else resolve(data.out);
-    };
-    worker.postMessage({ format, glyphs, options: p.options });
+    try {
+      task.postMessage(
+        source
+          ? { format, source }
+          : { format, glyphs, options: p.options, kerning: p.kerning || {} },
+      );
+    } catch (e) {
+      fail("failed", e);
+    }
   });
 }
 // A ligature is also mapped to its Unicode presentation form in build.py.
 // A typed sequence still requires the separate letters in the cmap.
 const presentation = { fi: "ﬁ", fl: "ﬂ", ff: "ﬀ", ffi: "ﬃ", ffl: "ﬄ" };
-let available = new Set();
+const PROOF_PAGE_SIZE = 24;
+let available = new Set(),
+  proofPage = 0;
+function editProof(sequence, index) {
+  const before = version;
+  $("editor").addEventListener(
+    "close",
+    async () => {
+      if (version === before || active !== 3) return;
+      if (!ready().length) {
+        step(2);
+        return;
+      }
+      await run(preview)();
+      // Refresh may be cancelled. Keep the current drawings editable either way.
+      if (version !== previewVersion) {
+        $("result").textContent = t("refreshNote");
+        showProof();
+      }
+      const position = index % PROOF_PAGE_SIZE;
+      const buttons = $("proofGrid").children;
+      (
+        buttons[Math.min(position, buttons.length - 1)] ||
+        $("proof").querySelector("summary")
+      ).focus({ preventScroll: true });
+    },
+    { once: true },
+  );
+  editSequence(sequence, index);
+}
+function showProof() {
+  if (!$("proof").open) return;
+  const text = $("test").value.normalize("NFC");
+  const matches = [];
+  for (const [ch, v, g] of ready()) {
+    const direct = text.indexOf(ch);
+    const ligature = presentation[ch] ? text.indexOf(presentation[ch]) : -1;
+    const at =
+      direct < 0
+        ? ligature
+        : ligature < 0
+          ? direct
+          : Math.min(direct, ligature);
+    if (at >= 0) matches.push({ at, item: [ch, v], g });
+  }
+  matches.sort((a, b) => a.at - b.at);
+  const sequence = matches.map((m) => m.item);
+  const pages = Math.ceil(matches.length / PROOF_PAGE_SIZE);
+  proofPage = Math.max(0, Math.min(proofPage, pages - 1));
+  const start = proofPage * PROOF_PAGE_SIZE;
+  const grid = $("proofGrid");
+  const scroll = grid.scrollTop;
+  grid.replaceChildren(
+    ...matches
+      .slice(start, start + PROOF_PAGE_SIZE)
+      .map(({ item: [ch, v], g }, i) => {
+        const label = ch + " · " + (v + 1);
+        const b = button(label, () => editProof(sequence, start + i));
+        b.setAttribute("aria-label", t("editor") + " " + label);
+        b.append(paint(g, 96));
+        return b;
+      }),
+  );
+  grid.scrollTop = scroll;
+  $("proofHint").hidden = !matches.length;
+  $("proofEmpty").hidden = !!matches.length;
+  $("proofPages").hidden = pages <= 1;
+  $("proofPrev").disabled = !proofPage;
+  $("proofNext").disabled = proofPage + 1 >= pages;
+  $("proofStatus").textContent = proofPage + 1 + " / " + pages;
+}
+$("proof").ontoggle = showProof;
+for (const [id, direction] of [
+  ["proofPrev", -1],
+  ["proofNext", 1],
+]) {
+  $(id).onclick = () => {
+    proofPage += direction;
+    $("proofGrid").scrollTop = 0;
+    showProof();
+    $("proofGrid").firstElementChild?.focus();
+  };
+}
 function checkText() {
+  showProof();
   const requested = new Set(
     [...$("test").value.normalize("NFC")].filter(valid),
   );
@@ -1241,16 +1360,34 @@ function checkText() {
     step(2);
   };
 }
-$("test").oninput = checkText;
-let face;
+$("test").oninput = () => {
+  proofPage = 0;
+  $("proofGrid").scrollTop = 0;
+  checkText();
+};
+let face, previewBytes;
+const showPairs = pairEditor($, t, (pairs) => {
+  snapshot();
+  if (Object.keys(pairs).length) p.kerning = pairs;
+  else delete p.kerning;
+  version++;
+  persist();
+  showPairs(ready(), p.kerning);
+  $("result").textContent = t("refreshNote");
+  run(preview)();
+});
 async function preview() {
   const entries = ready();
-  const { glyphs } = prepare(entries, p.options);
-  const bytes = await generate("ttf", glyphs);
-  const next = await new FontFace("sample", bytes).load();
-  if (face) document.fonts.delete(face);
-  document.fonts.add((face = next));
-  previewVersion = version;
+  if (version !== previewVersion) {
+    const { glyphs } = prepare(entries, p.options);
+    const bytes = await generate("ttf", glyphs);
+    const next = await new FontFace("sample", bytes).load();
+    if (face) document.fonts.delete(face);
+    document.fonts.add((face = next));
+    previewBytes = bytes;
+    previewVersion = version;
+  }
+  showPairs(entries, p.kerning);
   if (!$("test").value)
     $("test").value = [...new Set(entries.map(([ch]) => ch))].join(" ");
   available = new Set(entries.map(([char]) => presentation[char] ?? char));
@@ -1263,7 +1400,7 @@ async function preview() {
     items.length +
     ". " +
     t("fallback");
-  step(3);
+  if (active !== 3) step(3);
 }
 $("make").onclick = $("refresh").onclick = run(preview);
 $("zoomText").oninput = () =>
@@ -1276,7 +1413,6 @@ all("[data-step]").forEach(
 $("save").onclick = run(async () => {
   const fmt = $("format").value.toLowerCase(),
     name = p.options.name.replace(/[^\p{L}\p{N} -]/gu, "") || "Pismak";
-  const { glyphs, files } = prepare(ready(), p.options);
   if (fmt === "pdf") {
     if (version !== previewVersion) await preview();
     download(
@@ -1284,13 +1420,30 @@ $("save").onclick = run(async () => {
       name + ".pdf",
       "application/pdf",
     );
-  } else if (fmt.endsWith("zip")) {
+    return;
+  }
+  const archive = fmt.endsWith("zip");
+  let ttf = previewVersion === version ? previewBytes : null;
+  const { glyphs, files } =
+    archive || fmt === "otf" || !ttf
+      ? prepare(ready(), p.options, archive)
+      : {};
+  async function encode(ext) {
+    if (ext === "otf") return generate(ext, glyphs);
+    if (!ttf && ext !== "ttf") return generate(ext, glyphs);
+    ttf ??= await generate("ttf", glyphs);
+    return ext === "ttf" ? ttf : generate(ext, null, ttf);
+  }
+  if (archive) {
     if (fmt === "zip") {
-      for (const ext of ["ttf", "otf", "woff", "woff2"])
-        files[name + "." + ext] = await generate(ext, glyphs);
+      const formats = ["ttf", "otf", "woff", "woff2"];
+      for (const [i, ext] of formats.entries()) {
+        await progress(i + 1, formats.length);
+        files[name + "." + ext] = await encode(ext);
+      }
     }
     download(zipSync(files), name + ".zip", "application/zip");
-  } else download(await generate(fmt, glyphs), name + "." + fmt, "font/" + fmt);
+  } else download(await encode(fmt), name + "." + fmt, "font/" + fmt);
 });
 await Promise.all([
   document.fonts.load("16px Sheet"),

@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.19.0 · 2026-12-26
+
+- Po odczycie arkusza lub tekstu ciągłego edytor oznacza do kontroli znaki interpunkcyjne z możliwym brakiem kropki lub połączonymi kreskami.
+- Edycja wariantów bezpośrednio z tekstu próbnego, z powrotem do tego samego zdania.
+- Regulacja linii bazowej oraz obu odstępów każdego wariantu. Podgląd i cofanie zmian działają także na telefonie.
+- Ręczny kerning do 256 par, również dla znaków diakrytycznych. Projekt zachowuje poprawki.
+- Proporcjonalne dopasowanie wysokich znaków oraz naprawa drobnych ubytków po kompresji JPEG w jasnym piśmie.
+- Szybszy zapis dużych tabel kerningu i archiwum ZIP dzięki ponownemu użyciu TTF. Można przerwać tworzenie fontu i ponowić próbę.
+- Próbka A4 zachowuje proporcje długich słów i rezerwuje miejsce na akcenty i ogonki. Limit wynosi 20 stron.
+- Powtarzalny test eksportu TTF, OTF, WOFF i WOFF2 w Chromium.
+
 ## 0.18.0 · 2026-12-26
 
 - Przy niepewnym OCR porównywanie dwóch odczytów częściej wybiera wiarygodniejszą propozycję. Nadal można przywrócić drugi odczyt lub wpisać własny tekst.

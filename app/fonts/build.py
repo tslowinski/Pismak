@@ -8,6 +8,7 @@ from collections import defaultdict
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
+from fontTools.otlLib.builder import buildLookup, buildPairPosGlyphsSubtable, buildValue
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
@@ -37,7 +38,7 @@ def outline(paths, cff, width):
     return pen.getCharString() if cff else pen.glyph()
 
 
-def features(groups, cmap, metrics, profiles, kern):
+def substitutions(groups, cmap):
     rules = []
     liga = []
     for key, names in groups.items():
@@ -71,32 +72,81 @@ def features(groups, cmap, metrics, profiles, kern):
                     f"sub @prev{i} [{' '.join(base)}]' by [{' '.join(next_form)}];"
                 )
         rules.append("feature calt { " + " ".join(cycle) + " } calt;")
-    if kern:
-        pairs = []
-        # Include diacritics while measuring the actual accented outlines.
-        # Uwzględnij litery diakrytyczne, mierząc ich rzeczywiste kontury.
-        def matching(letters):
-            return [
-                c for c in groups
-                if len(c) == 1 and ud.normalize("NFD", c)[0] in letters
-            ]
+    return "\n".join(rules)
 
+
+def kern_pairs(groups, metrics, profiles, automatic, overrides):
+    """Manual pairs override the measured value, including explicit zero."""
+    def matching(letters):
+        return [
+            c for c in groups
+            if len(c) == 1 and ud.normalize("NFD", c)[0] in letters
+        ]
+
+    pairs = defaultdict(dict)
+    if automatic:
+        candidates = matching('AVWTYoaeu.,"„”')
         for a in matching("ATVWYFLPrvwyŁ"):
-            for b in matching('AVWTYoaeu.,"„”'):
-                for left in groups.get(a, []):
-                    for right in groups.get(b, []):
+            for b in candidates:
+                if a + b in overrides:
+                    continue
+                for left in groups[a]:
+                    for right in groups[b]:
+                        other = profiles[right]
                         gaps = [
-                            metrics[left][0] - x[1] + profiles[right][y][0]
-                            for y, x in profiles[left].items()
-                            if y in profiles[right]
+                            metrics[left][0] - x[1] + other[y][0]
+                            for y, x in profiles[left].items() if y in other
                         ]
                         if gaps:
                             delta = min(0, max(-130, 75 - min(gaps)))
                             if delta:
-                                pairs.append(f"pos {left} {right} {delta};")
-        if pairs:
-            rules.append("feature kern { " + " ".join(pairs) + " } kern;")
-    return "\n".join(rules)
+                                pairs[left][right] = delta
+    for (a, b), delta in overrides.items():
+        if delta:
+            for left in groups.get(a, ()):
+                for right in groups.get(b, ()):
+                    pairs[left][right] = delta
+    return pairs
+
+
+def layout(font, rules, pairs):
+    if not pairs:
+        if rules:
+            addOpenTypeFeaturesFromString(font, rules)
+        return
+    # Register kern with the same default script as GSUB. Only this feature
+    # creates GPOS. Populate its lookup directly instead of parsing each pair.
+    first = next(iter(pairs))
+    second = next(iter(pairs[first]))
+    seed = f"feature kern {{ pos {first} {second} {pairs[first][second]}; }} kern;"
+    addOpenTypeFeaturesFromString(font, rules + "\n" + seed)
+    glyph_map = font.getReverseGlyphMap()
+    subtables = []
+    values = {}
+    batch = {}
+    budget = 0
+
+    def flush():
+        subtables.append(buildPairPosGlyphsSubtable(batch, glyph_map, 4, 0))
+        batch.clear()
+
+    # Each record uses four bytes. Keep whole rows together, with room for
+    # coverage and 16-bit offsets. Use 32-bit extension offsets between chunks.
+    for left, row in pairs.items():
+        row_bytes = 4 * len(row) + 10
+        if batch and budget + row_bytes > 58000:
+            flush()
+            budget = 0
+        budget += row_bytes
+        for right, delta in row.items():
+            if delta not in values:
+                values[delta] = (buildValue({"XAdvance": delta}), None)
+            batch[left, right] = values[delta]
+    flush()
+    lookups = font["GPOS"].table.LookupList
+    lookups.Lookup[0] = buildLookup(
+        subtables, table="GPOS", extension=len(subtables) > 1
+    )
 
 
 def build(payload, fmt="ttf"):
@@ -136,8 +186,15 @@ def build(payload, fmt="ttf"):
                 end = edge + sign * (pad + 6)
                 connector = [(x, y - 14), (x, y + 14), (end, 94), (end, 66)]
                 lines.append(connector if sign > 0 else connector[::-1])
-        metrics[name] = (max(80, high - low + 2 * pad), bearing)
-        paths[name] = [[(x - low + pad, y) for x, y in line] for line in lines]
+        # Side-bearing corrections are relative to the global or joined spacing.
+        # Korekty odsadek są względne wobec odstępów globalnych lub połączeń.
+        adjustments = item.get("metrics", {})
+        left = adjustments.get("lsb", 0)
+        right = adjustments.get("rsb", 0)
+        advance = max(80, high - low + 2 * pad + left + right)
+        metrics[name] = (advance, bearing + left)
+        origin = low - pad - left
+        paths[name] = [[(x - origin, y) for x, y in line] for line in lines]
         rows = defaultdict(list)
         # Sample long segments as well as vertices / Uwzględnij też długie odcinki.
         for line in lines:
@@ -145,7 +202,7 @@ def build(payload, fmt="ttf"):
                 steps = 1 + abs(y2 - y) // 24
                 for j in range(steps):
                     row = (y + (y2 - y) * j // steps) // 48
-                    rows[row].append(x + (x2 - x) * j // steps - low + pad)
+                    rows[row].append(x + (x2 - x) * j // steps - origin)
         profiles[name] = {y: (min(row), max(row)) for y, row in rows.items()}
     if not groups:
         raise ValueError("empty")
@@ -180,15 +237,32 @@ def build(payload, fmt="ttf"):
     if re.fullmatch(r"\d{1,4}(?:\.\d{1,4})?", options.get("version", "")):
         fb.font["head"].fontRevision = float(options["version"])
     fb.setupPost()
-    rules = features(groups, cmap, metrics, profiles, options.get("kern", True))
-    if rules:
-        addOpenTypeFeaturesFromString(fb.font, rules)
-    fb.font.flavor = fmt if fmt in ("woff", "woff2") else None
+    pairs = kern_pairs(
+        groups, metrics, profiles, options.get("kern", True), payload.get("kerning", {})
+    )
+    layout(fb.font, substitutions(groups, cmap), pairs)
+    return serialize(fb.font, fmt)
+
+
+def webfont(source, fmt):
+    """Wrap the exact preview TTF without redoing layout or outline tracing."""
+    if fmt not in ("woff", "woff2"):
+        raise ValueError("format")
+    with TTFont(io.BytesIO(source), recalcTimestamp=False) as font:
+        if font.flavor or "glyf" not in font:
+            raise ValueError("source")
+        return serialize(font, fmt)
+
+
+def serialize(font, fmt):
+    cmap = font.getBestCmap()
+    order = font.getGlyphOrder()
+    font.flavor = fmt if fmt in ("woff", "woff2") else None
     data = io.BytesIO()
-    fb.save(data)
+    font.save(data)
     with TTFont(data, checkChecksums=2) as test:
-        if test.getBestCmap() != cmap or len(test.getGlyphOrder()) != len(metrics):
+        if test.getBestCmap() != cmap or test.getGlyphOrder() != order:
             raise ValueError("cmap")
-        for tag in ("name", "hmtx", "CFF " if cff else "glyf"):
+        for tag in ("name", "hmtx", "CFF " if fmt == "otf" else "glyf"):
             test[tag]
     return data.getvalue()

@@ -10,7 +10,7 @@
 
 ## Wypróbuj wersję beta
 
-Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.18.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.18.0.pyz` (Windows: `py Pismak-0.18.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
+Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.19.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.19.0.pyz` (Windows: `py Pismak-0.19.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
 
 Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A4](Pismak-PL.pdf). Zapisz kopię projektu przed zmianą urządzenia, przeglądarki, domeny lub portu. Każdy adres ma oddzielny magazyn danych. Na współdzielonym komputerze po zakończeniu usuń dane witryny i pobrane kopie.
 
@@ -67,9 +67,19 @@ W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków
 
 **Tekst próbny.** W podglądzie fontu wpisz zdanie. Jeśli brakuje liter, **Rysuj brakujące po kolei** otwiera pierwsze puste pole każdego brakującego znaku z zestawu. **Dodaj znaki spoza zestawu** dopisuje nowe znaki i przywraca wskazane na liście znaki wykluczone. Dopiero ten przycisk zmienia wybór. Sam tekst próbny nie jest zapisywany w projekcie. Kontrola dotyczy znaków po normalizacji NFC, pomija białe znaki i nie ocenia jakości kształtów.
 
+## Dopasowanie liter i par
+
+1. W kroku **Font** wpisz zdanie, np. „Żółw łowi ryby”. Rozwiń **Popraw litery z tekstu**. Szkice pojawiają się w kolejności pierwszego wystąpienia znaku. Przy literach z kilkoma wariantami wybierz numer szkicu. Po zapisaniu zmian i zamknięciu edytora Pismak odświeży ten sam tekst.
+2. Jeśli litera jest za nisko, w edytorze rozwiń **Linia bazowa i odstępy** i zwiększ wartość **W pionie**. Dopasuj odstęp z lewej i prawej strony. Korekty dotyczą jednego wariantu. Można je cofnąć i wyzerować. Filtr **Dopasowane odstępy** pokazuje zmienione warianty. Podgląd z trzema literami jest orientacyjny. Sprawdź efekt po zapisaniu.
+3. Jeśli odstęp wymaga poprawy tylko w konkretnym słowie, otwórz **Odstępy między parami liter**. Wybierz dwa zapisane znaki, np. „Ł” i „ą”. Wartość −40 zbliży je o 0,04 em. Kliknij **Zapisz parę i odśwież**. Wartość ręczna zastępuje automatyczną dla wszystkich wariantów tej pary, a zero wyłącza jej kerning. **Usuń** przywraca ustawienie globalne. Program docelowy musi obsługiwać kerning OpenType.
+
+Projekt `.pismak` przechowuje do 256 par oraz korekty wariantów. Zachowaj kopię przed otwarciem w starszej wersji, która może pominąć nowe ustawienia. Pliki SVG zawierają obrysy z pola rysowania. Ustawienia odstępów i linii bazowej trafiają do fontu.
+
+Przycisk **Przerwij tworzenie fontu** lub Esc zatrzymuje pracę generatora. Możesz ponowić próbę, zachowując poprawki. Próbka PDF ma do 20 stron A4. Długie wyrazy przechodzą do kolejnego wiersza bez zwężania liter.
+
 ## Uruchomienie lokalne
 
-Wersja 0.18.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.19.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv
@@ -84,9 +94,9 @@ Otwórz [wersję polską](http://localhost:3000/) albo [angielską](http://local
 
 ## Przygotowanie wydania
 
-Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.18.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła.
+Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.19.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła.
 
-Rozpakuj `Pismak-0.18.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
+Rozpakuj `Pismak-0.19.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
 
 Przed otwarciem dostępu sprawdź na docelowej domenie obie wersje językowe, ponowne otwarcie bez sieci, import PDF i eksport TTF. Zweryfikuj prawdziwe skany za zgodą autorów, kanał prywatnych zgłoszeń bezpieczeństwa oraz publiczny kontakt do licencji komercyjnych. Osobno sprawdź historię Git i prawa do materiałów, zanim udostępnisz repozytorium.
 
@@ -98,10 +108,12 @@ npm test
 npm run check
 ```
 
+Polecenie `npm run test:fonts` po zbudowaniu aplikacji sprawdza 20 fontów w Chromium. Pełny przebieg `npm run test:fonts -- --full` obejmuje 32 języki osobno i jeden zestaw łączny, pięć profili i cztery formaty, razem 660 plików. Test zapisuje po jednym wierszu JSON na profil i zestaw. Sprawdza wczytanie fontów, widoczność znaków i szerokości w przeglądarce przy rozmiarze 96 px. Dla OTF dopuszcza do 2 px różnicy względem TTF. Używa syntetycznych obrysów z lokalnego kroju DejaVu Sans.
+
 Po zbudowaniu aplikacji uruchom opcjonalnie `npm run test:scans`. Test tworzy sztuczne arkusze z kreską i oddzielną kropką oraz pustymi kratkami. Polecenie `npm run test:scans -- --full` sprawdza cztery warianty obrazu dla każdego języka, obu orientacji i każdej liczby pól od 4 do 16. Dodaj `--stress`, by zamiast nich sprawdzić siedem trudniejszych warunków. Opcje `--shard=1/2` i `--shard=2/2` pozwalają rozdzielić długi test. Użyj `--json`, aby zapisać osobne wyniki stron ze standardowego wyjścia. Test zgłasza błąd przy nieczytelnej stronie, złym przypisaniu, pustym znaku, brakującym drugim konturze lub śladzie w pustym polu. Dodatkowe kontury są raportowane osobno. Wyniki dotyczą sztucznych kresek, bez oceny skuteczności OCR pisma odręcznego.
 
 [Interfejs](static/js/) korzysta z [katalogów danych](data/) i [tłumaczeń](locales/). [Generowanie arkuszy](app/templates/), [przetwarzanie skanów](app/processing/) i [FontTools](app/fonts/) działają lokalnie. Po zmianie źródeł ponownie zbuduj aplikację. Zobacz [zasady współpracy](CONTRIBUTING.pl.md) i [bezpieczeństwo](SECURITY.pl.md).
 
 ## Ograniczenia
 
-Położenie pola określa znak. Pismak nie poprawi litery wpisanej w złym miejscu. Puste pola są pomijane. W podglądzie brakujące znaki może zastąpić krój systemowy. Normalizacja NFC obejmuje rozłożone znaki mające złożone odpowiedniki. Złożone systemy pisma i dowolne sekwencje znaków łączących wymagają dodatkowej obsługi. Kerning obejmuje wybrane pary. Automatyczne łączenie małych liter jest eksperymentalne. Warianty i ligatury zależą od obsługi OpenType w programie docelowym. Przed wykorzystaniem gotowego fontu sprawdź rzeczywisty wydruk i skan.
+Położenie pola określa znak. Pismak nie poprawi litery wpisanej w złym miejscu. Puste pola są pomijane. W podglądzie brakujące znaki może zastąpić krój systemowy. Normalizacja NFC obejmuje rozłożone znaki mające złożone odpowiedniki. Złożone systemy pisma i dowolne sekwencje znaków łączących wymagają dodatkowej obsługi. Automatyczny kerning obejmuje wybrane pary. Dla innych kombinacji można dodać własne korekty. Automatyczne łączenie małych liter jest eksperymentalne. Warianty i ligatury zależą od obsługi OpenType w programie docelowym. Przed wykorzystaniem gotowego fontu sprawdź rzeczywisty wydruk i skan.

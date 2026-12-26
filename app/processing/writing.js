@@ -1,6 +1,6 @@
 import { createWorker } from "tesseract.js";
 import { canvas, copyLayout } from "../templates/sheet";
-import { trace, project } from "./vector";
+import { markHint, trace, project } from "./vector";
 
 // Adaptive threshold removes slow variations in paper brightness.
 // Lokalny próg kompensuje nierównomierne oświetlenie papieru.
@@ -902,5 +902,7 @@ export function sample(line, i) {
   const data = s.getImageData(0, 0, 120, 120).data;
   const crop = Uint8Array.from({ length: 14400 }, (_, j) => data[j * 4]);
   const { reasons } = assess(line, i);
+  const hint = markHint(char, paths);
+  if (hint && !reasons.includes(hint)) reasons.push(hint);
   return { char, v: 0, paths, crop, warn: reasons.length > 0, reasons };
 }

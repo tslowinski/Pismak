@@ -1,3 +1,4 @@
+import { metricLimits, storedGlyph } from "./project";
 import { canvas } from "../../app/templates/sheet";
 import { trace, svg, vector } from "../../app/processing/vector";
 export function paint(glyph, width = 240) {
@@ -27,7 +28,7 @@ function smooth(line, strength) {
     );
   });
 }
-export function prepare(entries, opts) {
+export function prepare(entries, opts, includeSvg = false) {
   const glyphs = [],
     files = {};
   for (const [char, v, g] of entries) {
@@ -43,11 +44,17 @@ export function prepare(entries, opts) {
     if (!paths.length) throw Error("weightError");
     if (+opts.smoothing)
       paths = paths.map((line) => smooth(line, +opts.smoothing / 100));
-    const id = [...char].map((c) => c.codePointAt(0).toString(16)).join("-");
-    files["svg/U+" + id + "-" + (v + 1) + ".svg"] = new TextEncoder().encode(
-      svg(paths),
-    );
-    glyphs.push({ char, paths: vector(char, paths, opts) });
+    if (includeSvg) {
+      const id = [...char].map((c) => c.codePointAt(0).toString(16)).join("-");
+      files["svg/U+" + id + "-" + (v + 1) + ".svg"] = new TextEncoder().encode(
+        svg(paths),
+      );
+    }
+    glyphs.push({
+      char,
+      paths: vector(char, paths, opts, g.metrics),
+      metrics: g.metrics,
+    });
   }
   return { glyphs, files };
 }
@@ -60,11 +67,100 @@ export function showCrop(c, crop) {
   }
   ctx.putImageData(img, 0, 0);
 }
+// Render the adjusted outline three times without starting the font worker.
+// Podgląd odstępów działa bez uruchamiania generatora fontów.
+function metricStrip(c, paths, opts, metrics) {
+  const d = c.getContext("2d");
+  d.clearRect(0, 0, c.width, c.height);
+  const xs = paths.flat().map(([x]) => x);
+  if (!xs.length) return;
+  const min = Math.min(...xs),
+    width = Math.max(...xs) - min;
+  const pad = opts.join && width >= 80 && opts.lowercase ? 22 : +opts.spacing;
+  const left = pad + (metrics.lsb || 0);
+  const advance = Math.max(80, width + left + pad + (metrics.rsb || 0));
+  const scale = Math.min(0.134, 960 / (3 * advance + 320));
+  const middle = (c.width - advance * scale) / 2;
+  const base = c.height / 2 + 325 * scale;
+  d.fillStyle = "#e7ebff";
+  d.fillRect(middle, 0, advance * scale, c.height);
+  d.fillStyle = "#5261d6";
+  d.fillRect(0, base, c.width, 2);
+  d.save();
+  d.translate(middle, base);
+  d.scale(scale, -scale);
+  d.translate(left - min, 0);
+  for (const n of [-1, 1, 0]) {
+    d.fillStyle = n ? "#71758c" : "#1a1b31";
+    d.beginPath();
+    for (const line of paths) {
+      for (const [i, [x, y]] of line.entries())
+        if (!i) d.moveTo(x + n * advance, y);
+        else d.lineTo(x + n * advance, y);
+      d.closePath();
+    }
+    d.fill("evenodd");
+  }
+  d.restore();
+}
 export function editor($, t, commit) {
   const pad = $("pad"),
     ctx = pad.getContext("2d", { willReadFrequently: true });
   const dialog = $("editor");
   let thresholdBefore = 160;
+  let metrics = {},
+    options,
+    frame,
+    adjustingMetric;
+  function showMetrics() {
+    for (const id of Object.keys(metricLimits)) {
+      const n = metrics[id] || 0;
+      $(id).value = n;
+      dialog.querySelector('output[for="' + id + '"]').value =
+        n > 0 ? "+" + n : String(n);
+    }
+    $("resetMetrics").disabled = !Object.keys(metrics).length;
+    redraw();
+  }
+  function redraw() {
+    if (!$("metrics").open || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      if (!dialog.open || !$("metrics").open) return;
+      const paths = currentPaths();
+      const char = current[0];
+      metricStrip(
+        $("metricPreview"),
+        vector(char, paths, options, metrics),
+        {
+          ...options,
+          lowercase: char.toLowerCase() === char && char.toUpperCase() !== char,
+        },
+        metrics,
+      );
+    });
+  }
+  $("metrics").ontoggle = redraw;
+  for (const [id, [min, max]] of Object.entries(metricLimits)) {
+    const input = $(id);
+    input.min = min;
+    input.max = max;
+    input.oninput = () => {
+      if (adjustingMetric !== id) save(true);
+      adjustingMetric = id;
+      const n = +input.value;
+      metrics = { ...metrics };
+      if (n) metrics[id] = n;
+      else delete metrics[id];
+      showMetrics();
+    };
+    input.onchange = () => (adjustingMetric = null);
+  }
+  $("resetMetrics").onclick = () => {
+    save(true);
+    metrics = {};
+    showMetrics();
+  };
   const transforms = ["dx", "dy", "angle", "scale"];
   const units = { angle: "°", scale: "%" };
   function updateValues() {
@@ -93,18 +189,20 @@ export function editor($, t, commit) {
   const copy = () => ctx.getImageData(0, 0, 240, 240);
   function refresh() {
     revision++;
+    adjustingMetric = null;
+    redraw();
     $("drawError").hidden = true;
     $("undo").disabled = !undo.length;
     $("redo").disabled = !redo.length;
   }
   function state() {
-    return { image: copy(), cleared, threshold: thresholdBefore };
+    return { image: copy(), cleared, metrics, threshold: thresholdBefore };
   }
-  function save() {
+  function save(metricsOnly = false) {
     undo.push(state());
     if (undo.length > 25) undo.shift();
     redo = [];
-    cleared = false;
+    if (!metricsOnly) cleared = false;
     reset();
     refresh();
   }
@@ -114,6 +212,8 @@ export function editor($, t, commit) {
     const previous = from.pop();
     ctx.putImageData(previous.image, 0, 0);
     cleared = previous.cleared;
+    metrics = previous.metrics;
+    showMetrics();
     $("threshold").value = thresholdBefore = previous.threshold;
     reset();
     refresh();
@@ -196,7 +296,19 @@ export function editor($, t, commit) {
     );
   };
   function canDiscard() {
-    return !undo.length || !changed() || confirm(t("discardGlyph"));
+    return (
+      !undo.length ||
+      (!changed() && !metricsChanged()) ||
+      confirm(t("discardGlyph"))
+    );
+  }
+  function metricsChanged() {
+    return Object.keys(metricLimits).some(
+      (id) => (metrics[id] || 0) !== (savedGlyph?.metrics?.[id] || 0),
+    );
+  }
+  function currentPaths() {
+    return savedGlyph && !changed() ? savedGlyph.paths : trace(pad);
   }
   function changed() {
     return copy().data.some((v, i) => v !== initial.data[i]);
@@ -260,6 +372,7 @@ export function editor($, t, commit) {
       (e) => {
         if (activePointer !== e.pointerId) return;
         activePointer = null;
+        redraw();
         last = null;
       };
   let cursor = [120, 120];
@@ -310,6 +423,7 @@ export function editor($, t, commit) {
       const s = +$("scale").value / 100;
       ctx.scale(s, s);
       ctx.drawImage(snapshot, -120, -120);
+      redraw();
       ctx.restore();
     };
   $("single").onchange = async (e) => {
@@ -354,7 +468,7 @@ export function editor($, t, commit) {
   }
   function apply(advance) {
     if (activePointer != null) return;
-    const paths = trace(pad);
+    const paths = currentPaths();
     if (
       !paths.length &&
       (!cleared || copy().data.some((v, i) => i % 4 === 3 && v))
@@ -362,14 +476,17 @@ export function editor($, t, commit) {
       drawError();
       return;
     }
-    if (changed()) commit(current, paths.length ? { paths } : null);
-    else if (savedGlyph?.warn) commit(current, { paths: savedGlyph.paths });
+    if (changed() || metricsChanged() || savedGlyph?.warn)
+      commit(current, paths.length ? storedGlyph({ paths, metrics }) : null);
     if (advance && next) next();
     else dialog.close();
   }
   $("apply").onclick = () => apply(false);
   $("saveNext").onclick = () => apply(true);
-  return (item, g, original, advance) => {
+  return (item, g, original, advance, opts) => {
+    options = opts;
+    metrics = g?.metrics || {};
+    showMetrics();
     next = advance;
     $("saveNext").hidden = !next;
     $("comparison").classList.remove("expanded");
@@ -398,6 +515,7 @@ export function editor($, t, commit) {
         }
         adjusting = true;
         thresholdBefore = $("threshold").value;
+        redraw();
         ctx.clearRect(0, 0, 240, 240);
         ctx.drawImage($("raw"), 0, 0, 240, 240);
         ctx.clearRect(0, 0, 240, 51);

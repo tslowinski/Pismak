@@ -67,7 +67,23 @@ export function trace(c, threshold = 160) {
   }
   return paths;
 }
-export function vector(char, paths, opt) {
+// Count ink islands, not holes. Flag uncertain punctuation for review without
+// changing the writer's strokes (joined quotation marks may be intentional).
+export function markHint(char, paths) {
+  const dotted = /^[ijżŻİ!?:;¡¿]$/u.test(char);
+  if (!paths.length || (!dotted && !/^["“”„‟«»…]$/u.test(char))) return;
+  const islands = paths.filter(
+    (line) =>
+      line.reduce((area, [x, y], i) => {
+        const [nextX, nextY] = line[(i + 1) % line.length];
+        return area + x * nextY - y * nextX;
+      }, 0) > 0,
+  ).length;
+  if (islands < (char === "…" ? 3 : 2))
+    return dotted ? "checkDot" : "checkMarks";
+}
+
+export function vector(char, paths, opt, { rise = 0 } = {}) {
   const pts = paths.flat();
   if (!pts.length) return [];
   const ys = pts.map((p) => p[1]),
@@ -90,12 +106,16 @@ export function vector(char, paths, opt) {
       scale *= Math.max(0.75, Math.min(1.3, target / ((bottom - top) * scale)));
     }
   }
+  // Fit the whole shape, including detached marks, around the adjusted baseline.
+  // Dopasuj cały znak z akcentami względem przesuniętej linii bazowej.
+  if (top < base) scale = Math.min(scale, (1100 - rise) / (base - top));
+  if (bottom > base) scale = Math.min(scale, (450 + rise) / (bottom - base));
   return paths.map((line) =>
     line.map(([x, y]) => {
-      const Y = Math.round((base - y) * scale);
+      const height = (base - y) * scale;
       return [
-        Math.round(x * scale + (Y * opt.slant) / 100),
-        Math.max(-450, Math.min(1100, Y)),
+        Math.round(x * scale + (height * opt.slant) / 100),
+        Math.round(height) + rise,
       ];
     }),
   );

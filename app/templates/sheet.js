@@ -519,37 +519,101 @@ export async function sheetPDF(o, pages, selection, progress) {
   }
   return doc.output("arraybuffer");
 }
+// Wrap with the actual font metrics. Keep kerning and ligatures within each line.
+// Łam tekst według metryk fontu, zachowując kerning i ligatury w obrębie wiersza.
+export function specimenLines(text, fits) {
+  const lines = [];
+  let segmenter;
+  for (const paragraph of text
+    .normalize("NFC")
+    .split(/\r\n?|\n|\u2028|\u2029/u)) {
+    let line = "",
+      spaces = "";
+    for (const part of paragraph.replaceAll("\t", "    ").split(/( +)/u)) {
+      if (!part) continue;
+      if (part.startsWith(" ")) {
+        spaces = part;
+        continue;
+      }
+      const candidate = line + spaces + part;
+      if (fits(candidate)) {
+        line = candidate;
+        spaces = "";
+        continue;
+      }
+      if (line) lines.push(line);
+      line = "";
+      spaces = "";
+      if (fits(part)) {
+        line = part;
+        continue;
+      }
+      // A word can span several lines. Never compress it with fillText(maxWidth).
+      if (typeof Intl.Segmenter === "function")
+        segmenter ??= new Intl.Segmenter(undefined, {
+          granularity: "grapheme",
+        });
+      const pieces = segmenter
+        ? segmenter.segment(part)
+        : part.match(/\P{M}\p{M}*|\p{M}+/gu);
+      for (const piece of pieces) {
+        const letter = piece.segment ?? piece;
+        if (line && !fits(line + letter)) {
+          lines.push(line);
+          line = "";
+        }
+        line += letter;
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
 export function specimen(text, face, sz) {
-  const doc = new jsPDF({ format: "a4" });
-  let c, ctx, x, y;
-  function page() {
-    c = canvas(1240, 1754);
+  const c = canvas(1240, 1754),
     ctx = c.getContext("2d");
+  ctx.font = sz + "px " + face;
+  const margin = 60;
+  const fits = (s) => {
+    const m = ctx.measureText(s);
+    return (
+      Math.max(0, m.actualBoundingBoxLeft) +
+        Math.max(m.width, m.actualBoundingBoxRight) <=
+      c.width - 2 * margin
+    );
+  };
+  if (!text.trim()) throw Error("emptySpecimen");
+  const lines = specimenLines(text, fits);
+  const pages = [[]];
+  let top = margin;
+  for (const line of lines) {
+    const m = ctx.measureText(line);
+    const ascent = Math.max(sz * 1.1, m.actualBoundingBoxAscent);
+    const descent = Math.max(sz * 0.45, m.actualBoundingBoxDescent);
+    if (top + ascent + descent > c.height - margin) {
+      if (pages.length === 20) throw Error("specimenLimit");
+      pages.push([]);
+      top = margin;
+    }
+    pages
+      .at(-1)
+      .push([
+        line,
+        margin + Math.max(0, m.actualBoundingBoxLeft),
+        top + ascent,
+      ]);
+    top += ascent + descent + sz * 0.05;
+  }
+  const doc = new jsPDF({ format: "a4" });
+  for (const [i, lines] of pages.entries()) {
+    if (i) doc.addPage();
     ctx.fillStyle = "white";
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.fillStyle = "black";
-    ctx.font = sz + "px " + face;
-    x = 60;
-    y = 60 + sz;
-  }
-  const emit = () =>
+    for (const [line, x, y] of lines) if (line) ctx.fillText(line, x, y);
     doc.addImage(c.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297);
-  page();
-  for (const s of text.normalize("NFC").split(/(\s)/u)) {
-    const w = ctx.measureText(s).width;
-    if (x + w > 1180 || s === "\n") {
-      x = 60;
-      y += sz * 1.35;
-    }
-    if (y > 1690) {
-      emit();
-      doc.addPage();
-      page();
-    }
-    ctx.fillText(s, x, y, 1120);
-    x += w;
   }
-  emit();
+  c.width = 0;
   return doc.output("arraybuffer");
 }
 
