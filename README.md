@@ -83,6 +83,8 @@ If you know what the page says, type the transcript or paste the text one line a
 
 Use the page and line link below a sample to select its source in the transcript. Replacing a letter preserves manual cuts if the number of characters stays the same. Inserting or removing a letter recalculates the row.
 
+**Write on screen.** In free handwriting mode, use a finger, stylus or mouse to write up to three lines. Add the page to the import list. Choose a language, digit mode or manual transcription. Review before importing. The temporary PNG stays in the tab until removed or reloaded.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.

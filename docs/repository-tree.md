@@ -155,6 +155,7 @@ Pismak/
 │   │   ├── library.js
 │   │   ├── line-history.js
 │   │   ├── main.js                # Template setup and uploads / konfiguracja szablonu i przesyłanie plików
+│   │   ├── notebook.js
 │   │   ├── pairs.js
 │   │   ├── project.js
 │   │   ├── samples.js

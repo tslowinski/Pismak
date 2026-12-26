@@ -9,6 +9,7 @@ Pick one task. Use a separate browser profile or back up your project as a .pism
 1. Open Help and run the beta compatibility check. Reading 017 should show OK. A browser may expose storage features while blocking writes. Test saving separately.
 2. Load the demo in Scans. Edit a stroke and undo the change. Inspect the text preview and download a TTF.
 3. Save your project to a file and reopen it in Pismak. Compare the strokes and spacing. Once offline mode is ready, disconnect from the network and reload the same address.
+4. Choose free handwriting and **Write on screen**. Write two lines, undo and redo a stroke, add the page and start recognition. Check that the preview has two lines without the guides.
 
 ## With paper
 

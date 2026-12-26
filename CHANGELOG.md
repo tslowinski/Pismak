@@ -8,6 +8,7 @@
 - Added offline digit transcription with per-digit alternatives, a reproducible training script and CC BY 4.0 model attribution.
 - Linked each candidate to its position in the transcript. Kept manual cuts during same-length corrections, including composed accents.
 - Added a local compatibility test, a previewable TXT report and a public beta testing guide.
+- Added a temporary handwriting pad with undo and redo. Its pages join the existing OCR queue without the guides.
 
 ## 0.20.0 · 2026-12-26
 

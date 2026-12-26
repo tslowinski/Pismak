@@ -8,6 +8,7 @@
 - Dodano lokalny odczyt cyfr z alternatywnymi propozycjami, skrypt treningowy i informacje o licencji modelu CC BY 4.0.
 - Powiązano próbki z miejscami w tekście. Zachowano ręczny podział przy zmianie podpisów o tej samej długości, również dla liter z akcentami.
 - Dodano lokalny test zgodności, podgląd raportu TXT oraz instrukcję publicznych testów beta.
+- Dodano pisanie na ekranie z cofaniem i ponawianiem kresek. Kartki trafiają do kolejki odczytu bez linii pomocniczych.
 
 ## 0.20.0 · 2026-12-26
 

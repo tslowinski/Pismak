@@ -1939,3 +1939,33 @@ footer button {
 #betaChecks summary {
   min-height: 44px;
 }
+
+#notebook {
+  width: min(96vw, 900px);
+}
+#noteTitle {
+  margin-right: 28px;
+}
+#notePaper {
+  width: 100%;
+  display: block;
+  background: repeating-linear-gradient(
+    to bottom,
+    white 0 calc(26% - 1px),
+    #c1cbea calc(26% - 1px) 26%,
+    white 26% 33.333%
+  );
+
+  box-shadow: 0 0 0 1px #8d9cc0;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  margin: 14px 0;
+}
+#notebook .row {
+  flex-wrap: wrap;
+}
+#notebook button:not(.close),
+#writeHere {
+  min-height: 44px;
+}

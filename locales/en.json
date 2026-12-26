@@ -1,4 +1,9 @@
 {
+  "writeHere": "Write on screen",
+  "noteHelp": "Write up to three lines with a finger, stylus or mouse. Add this page to the list, then start recognition. The guides will disappear.",
+  "notePaper": "Handwriting pad",
+  "addNote": "Add page",
+  "discardNote": "Discard the writing on this page?",
   "checkTitle": "Beta compatibility check",
   "checkDetails": "Check browser features and recognition of computer-drawn digits. This does not test saving projects. Download a backup before closing the tab.",
   "runChecks": "Run check",

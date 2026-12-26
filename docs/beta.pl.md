@@ -9,6 +9,7 @@ Wybierz jedną próbę. Zacznij w osobnym profilu przeglądarki lub zapisz bież
 1. W Pomocy otwórz test zgodności. Kliknij **Uruchom test**. Odczyt 017 powinien dać OK. Funkcje przeglądarki mogą być dostępne mimo blokady zapisu. Sprawdź zapis osobno.
 2. W kroku Skany wczytaj demonstrację. Otwórz znak, popraw kreskę i cofnij zmianę. Sprawdź podgląd tekstu i pobierz TTF.
 3. Pobierz projekt do pliku, a następnie otwórz go w Pismaku. Porównaj rysunek i odstępy. Po sygnale gotowości do pracy offline wyłącz sieć i ponownie otwórz aplikację pod tym samym adresem.
+4. Wybierz **Tekst ciągły → Napisz na ekranie**. Napisz dwa wiersze. Cofnij i ponów kreskę, dodaj stronę i uruchom odczyt. W podglądzie sprawdź liczbę wierszy i brak linii pomocniczych.
 
 ## Z papierem
 

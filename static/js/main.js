@@ -1,3 +1,4 @@
+import { notebook } from "./notebook";
 import { diagnostics } from "./diagnostics";
 import { webExample } from "./web";
 import { baseGlyph } from "./base";
@@ -684,6 +685,15 @@ function fileList() {
     " / 48 MB";
   $("clearFiles").hidden = !files.length;
 }
+notebook($, t, (file) => {
+  if (
+    files.length >= 20 ||
+    files.reduce((total, f) => total + f.size, file.size) > 48 * 1024 ** 2
+  )
+    throw Error("limit");
+  files.push(file);
+  fileList();
+});
 $("clearFiles").onclick = () => {
   files = [];
   fileList();

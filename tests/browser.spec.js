@@ -3174,3 +3174,62 @@ test("beta report shows only fixed capabilities and synthetic digit results offl
   await expect(report).toContainText("IndexedDB · Sprawdź");
   await expect(report).not.toContainText("PRYWATNE");
 });
+
+test("screen notebook keeps strokes in the local queue for OCR and review", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  await page.click("#writeHere");
+  const paper = page.locator("#notePaper");
+  const save = page.locator("#noteSave");
+  await expect(save).toBeDisabled();
+  expect(
+    await page
+      .locator("#notebook")
+      .evaluate((d) => d.scrollWidth <= d.clientWidth),
+  ).toBe(true);
+  await paper.scrollIntoViewIfNeeded();
+  const r = await paper.boundingBox();
+  async function write(points) {
+    const go = ([x, y]) =>
+      page.mouse.move(r.x + x * r.width, r.y + y * r.height);
+    await go(points[0]);
+    await page.mouse.down();
+    for (const point of points.slice(1)) await go(point);
+    await page.mouse.up();
+  }
+  await write([
+    [0.12, 0.1],
+    [0.22, 0.1],
+    [0.15, 0.26],
+  ]);
+  await page.click("#noteUndo");
+  await expect(save).toBeDisabled();
+  await page.click("#noteRedo");
+  await expect(save).toBeEnabled();
+  await write([
+    [0.3, 0.1],
+    [0.3, 0.26],
+  ]);
+  await write([
+    [0.12, 0.43],
+    [0.12, 0.59],
+  ]);
+  await save.click();
+  await expect(page.locator("#list")).toContainText("Pismak-1.png");
+  await page.click("#writeHere");
+  await expect(save).toBeDisabled();
+  await page.click("#notebook .close");
+  await page.click("#read");
+  const inputs = page.locator("#lines input");
+  await expect(inputs).toHaveCount(2, { timeout: 15000 });
+  await inputs.first().fill("71");
+  await inputs.last().fill("1");
+  await expect(page.locator("#sampleCount")).toHaveText("2 / 2");
+  await page.click("#acceptSamples");
+  await expect(page.locator("#scanGrid button")).toHaveCount(2);
+});

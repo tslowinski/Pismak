@@ -1,4 +1,9 @@
 {
+  "writeHere": "Napisz na ekranie",
+  "noteHelp": "Napisz do trzech wierszy palcem, rysikiem lub myszą. Dodaj stronę do listy, a potem uruchom odczyt. Linie pomocnicze znikną.",
+  "notePaper": "Kartka do pisania",
+  "addNote": "Dodaj stronę",
+  "discardNote": "Usunąć pismo z tej kartki?",
   "checkTitle": "Test zgodności wersji beta",
   "checkDetails": "Sprawdź dostępność funkcji przeglądarki i odczyt narysowanych przez aplikację cyfr. Test nie sprawdza zapisu projektu. Przed zamknięciem karty pobierz kopię.",
   "runChecks": "Uruchom test",

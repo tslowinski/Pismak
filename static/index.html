@@ -198,6 +198,7 @@
         </div>
         <div id="plainOptions" hidden>
           <p>{{plainHelp}}</p>
+          <button id="writeHere">{{writeHere}}</button>
           <label
             >{{ocrLabel}}
             <select id="ocr">
@@ -681,6 +682,19 @@
       <button class="primary" id="apply">{{save_glyph}}</button>
       <button id="saveNext">{{saveNext}}</button>
     </div>
+  </dialog>
+  <dialog id="notebook" aria-labelledby="noteTitle">
+    <button class="close">×</button>
+    <h2 id="noteTitle">{{writeHere}}</h2>
+    <p id="noteHelp">{{noteHelp}}</p>
+    <canvas id="notePaper" width="1200" height="840" aria-label="{{notePaper}}" aria-describedby="noteHelp"></canvas>
+    <div class="row">
+      <button id="noteUndo">{{undo}}</button>
+      <button id="noteRedo">{{redo}}</button>
+      <button id="noteClear">{{clear}}</button>
+      <button class="primary" id="noteSave">{{addNote}}</button>
+    </div>
+    <p role="alert" id="noteError" hidden></p>
   </dialog>
   <dialog id="samples" aria-labelledby="sampleTitle">
     <button class="close">×</button>
