@@ -131,7 +131,8 @@ Pismak/
 │   ├── build.py                   # Offline build / budowanie aplikacji offline
 │   ├── check-repository.py        # Tree generator and check / generowanie i kontrola drzewa
 │   ├── portable.py
-│   └── release.py
+│   ├── release.py
+│   └── scan-matrix.cjs
 ├── static/                        # Browser interface / interfejs przeglądarkowy
 │   ├── css/
 │   │   └── style.css              # Page styles / style strony
@@ -147,5 +148,6 @@ Pismak/
 └── tests/                         # Browser and font tests / testy przeglądarki i fontów
     ├── browser.spec.js
     ├── legacy-30.pdf
+    ├── synthetic-sheet.js
     └── test_fonts.py
 ```

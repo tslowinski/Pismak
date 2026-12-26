@@ -7,7 +7,8 @@
     "release": "python scripts/build.py --release",
     "start": "python app.py",
     "test": "python -m unittest discover tests && playwright test",
-    "check": "python scripts/check-repository.py"
+    "check": "python scripts/check-repository.py",
+    "test:scans": "node scripts/scan-matrix.cjs"
   },
   "repository": {
     "type": "git",
