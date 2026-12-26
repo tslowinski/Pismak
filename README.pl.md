@@ -73,7 +73,7 @@ W edytorze rozwiń **Brakujące**, żeby zobaczyć listę niekompletnych znaków
 
 ## Korekta i kontrola tekstu
 
-**Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Nieczytelny dokument PDF, przekroczone limity i błędy odczytu w trybie tekstu ciągłego mogą zatrzymać całą partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.
+**Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.
 
 **Retusz liter.** Wybierz **Do sprawdzenia**, żeby znaleźć np. bladą kreskę lub możliwy brak kropki. Wskazówki pozostają w projekcie po zamknięciu karty. Zapisanie sprawdzonej litery bez edycji usuwa ostrzeżenie i zachowuje kontur. Wybierz powiększenie od 100% do 300%. Powyżej 100% użyj **Przesuń** i przeciągnij widok lub użyj strzałek. Wróć do pióra albo gumki, żeby poprawić znak. Powiększenie dotyczy tylko podglądu.
 

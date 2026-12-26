@@ -73,7 +73,7 @@ In the editor, expand the missing characters list. For a letter with three varia
 
 ## Review and text checks
 
-**Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. An unreadable PDF document, resource limits or errors in continuous handwriting mode can stop the entire batch. **Stop reading** preserves the file list and saved project.
+**Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.
 
 **Touch-up.** Filter for glyphs needing review to find faint strokes or potentially missing dots. Review hints persist after closing the tab. Saving a checked glyph without editing clears the warning and preserves its outline. Zoom between 100% and 300%. Above 100%, select **Pan** and drag the view or use the arrow keys. Select the pen or eraser to resume editing. Zoom affects only the view.
 

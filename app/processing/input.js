@@ -74,8 +74,14 @@ export async function readFiles(
   let attempted = 0;
   const skip = (file, page, reason) => {
     signal?.throwIfAborted();
-    if (continuous || !onSkip || !["markers", "badfile"].includes(reason))
+    if (
+      !onSkip ||
+      !["markers", "badfile", "lockedPdf", "noLines"].includes(reason)
+    )
       throw Error(reason);
+    // Keep notebook page numbers stable even when an earlier upload fails.
+    // Pominięcie pliku nie może zmienić numerów dalszych stron tekstu.
+    if (continuous) pages.push([]);
     onSkip({ name: file.name, page, reason });
   };
   for (const file of files) {
@@ -100,7 +106,23 @@ export async function readFiles(
       signal?.addEventListener("abort", destroy, { once: true });
       const timeout = setTimeout(destroy, 90000);
       try {
-        const doc = await task.promise;
+        let doc;
+        try {
+          doc = await task.promise;
+        } catch (e) {
+          signal?.throwIfAborted();
+          if (!["InvalidPDFException", "PasswordException"].includes(e.name))
+            throw e;
+          // Unable to enumerate the pages. Count the rejected file once.
+          if (++attempted > 20) throw Error("limit");
+          skip(
+            file,
+            null,
+            e.name === "PasswordException" ? "lockedPdf" : "badfile",
+          );
+          await progress(attempted);
+          continue;
+        }
         clearTimeout(timeout);
         if (doc.numPages + attempted > 20) throw Error("limit");
         for (let i = 1; i <= doc.numPages; i++) {
@@ -130,6 +152,13 @@ export async function readFiles(
                 pages.push(await processPage(c, signal));
                 break;
               } catch (e) {
+                if (
+                  e.message === "badfile" ||
+                  (continuous && e.message === "noLines")
+                ) {
+                  skip(file, i, e.message);
+                  break;
+                }
                 if (e.message !== "markers") throw e;
                 if (pixels === scales.at(-1)) skip(file, i, e.message);
               } finally {
@@ -160,7 +189,6 @@ export async function readFiles(
           c.width = 0;
         }
       } catch (e) {
-        if (!["markers", "badfile"].includes(e.message)) throw e;
         skip(file, null, e.message);
       }
       await progress(attempted);

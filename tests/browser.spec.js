@@ -2646,3 +2646,50 @@ test("web kit hosts the generated fonts without preview text or executable metad
     await sample.close();
   }
 });
+test("continuous writing keeps the original page numbers across unreadable photos and PDFs", async ({
+  page,
+}) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  const { jsPDF } = require("jspdf");
+  const note = new jsPDF();
+  note.setFontSize(40);
+  note.text("Pismak", 30, 60);
+  note.addPage();
+  note.text("Polska", 30, 60);
+  const pdf = (name, doc) => ({
+    name,
+    mimeType: "application/pdf",
+    buffer: Buffer.from(doc.output("arraybuffer")),
+  });
+  const locked = new jsPDF({ encryption: { userPassword: "example" } });
+  locked.text("example", 30, 60);
+  await page.setInputFiles("#files", [
+    { name: "torn.jpg", mimeType: "image/jpeg", buffer: Buffer.from("broken") },
+    {
+      name: "partial.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.6\ninvalid"),
+    },
+    pdf("locked.pdf", locked),
+    pdf("notes.pdf", note),
+  ]);
+  const before = await record(page);
+  await page.click("#read");
+  await expect(page.locator("#partialScan")).toBeVisible({ timeout: 20000 });
+  await expect(page.locator("#readCount")).toContainText("2 / 5");
+  await expect(page.locator("#skipList li")).toHaveCount(3);
+  await expect(page.locator("#skipList")).toContainText("PDF wymaga hasła");
+  await page.keyboard.press("Escape");
+  expect(await record(page)).toEqual(before);
+  await expect(page.locator("#list button")).toHaveCount(4);
+  await page.click("#read");
+  await page.click('#partialScan [value="ok"]');
+  await expect(page.locator("#emptyPages")).toContainText("1, 2, 3");
+  await expect(page.locator("#writingPage option")).toHaveText(["4", "5"]);
+  await page.selectOption("#writingPage", "4");
+  await expect(page.locator("#lines input")).toHaveCount(1);
+  expect(await record(page)).toEqual(before);
+});

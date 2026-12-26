@@ -741,6 +741,8 @@ async function acceptPartial(skipped, count) {
 }
 $("read").onclick = run(async () => {
   $("scanStopped").hidden = true;
+  const skipped = [];
+  const onSkip = (failure) => skipped.push(failure);
   if (continuous) {
     let pixels = 0;
     const batch = await scanFiles(async (c, signal) => {
@@ -754,18 +756,23 @@ $("read").onclick = run(async () => {
         for (const row of rows) pixels += row.strip.width * row.strip.height;
         if (pixels > 44000000) throw Error("limit");
         return rows;
-      } catch (e) {
-        if (e.message === "noLines") return [];
-        throw e;
       } finally {
         c.width = 0;
       }
-    });
+    }, onSkip);
     if (!batch) return;
     const lines = batch.flatMap((rows, page) =>
       rows.map((l) => Object.assign(l, { page })),
     );
-    if (!lines.length) throw Error("noLines");
+    if (!lines.length)
+      throw Error(
+        skipped.find((f) => f.reason !== "noLines")?.reason ?? "noLines",
+      );
+    if (
+      skipped.some((f) => f.reason !== "noLines") &&
+      !(await acceptPartial(skipped, batch.length - skipped.length))
+    )
+      return;
     $("emptyPages").textContent = batch.some((r) => !r.length)
       ? t("ignoredPages") +
         " " +
@@ -783,11 +790,11 @@ $("read").onclick = run(async () => {
     });
     return;
   }
-  const skipped = [];
-  const batch = await scanFiles(undefined, (failure) => skipped.push(failure));
+  const batch = await scanFiles(undefined, onSkip);
   if (!batch) return;
   if (!batch.length) {
-    if (skipped.some((row) => row.reason === "badfile")) throw Error("badfile");
+    const failure = skipped.find((row) => row.reason !== "markers");
+    if (failure) throw Error(failure.reason);
     if (!confirm(t("tryWriting"))) throw Error("markers");
     setMode(true);
     $("busy").close();
