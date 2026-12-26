@@ -53,6 +53,7 @@ export function prepare(entries, opts, includeSvg = false) {
     }
     glyphs.push({
       char,
+      variant: v,
       paths: vector(char, paths, opts, g.metrics),
       metrics: g.metrics,
     });

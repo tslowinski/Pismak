@@ -2767,3 +2767,52 @@ test("line history restores text, cuts, splits, drafts and joins across notebook
   await page.selectOption("#writingPage", { value: "1" });
   await expect(first).toHaveValue("ok");
 });
+test("fixed export variant uses the sheet number, with a fallback for gaps", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await loadDemo(page);
+  const project = await record(page);
+  project.options.variants = "3";
+  delete project.options.defaultForm;
+  project.ink['["Ż",2]'] = { ...project.ink['["Ż",0]'], metrics: { lsb: 140 } };
+  page.on("dialog", (d) => d.accept());
+  await page.click("#project");
+  await page.setInputFiles("#open", {
+    name: "variant.pismak",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await page.click('nav [data-step="3"]');
+  await expect(page.locator("#save")).toBeVisible({ timeout: 30000 });
+  await page.click("details:has(#defaultForm) summary");
+  await expect(page.locator("#defaultForm")).toHaveValue("auto");
+  const widths = (data) =>
+    page.evaluate(async (data) => {
+      const d = document.createElement("canvas").getContext("2d");
+      if (data)
+        document.fonts.add(
+          await new FontFace("saved", new Uint8Array(data)).load(),
+        );
+      d.font = "1000px " + (data ? "saved" : "sample");
+      return ["Ż", "ą"].map((c) => d.measureText(c).width);
+    }, data);
+  const before = await widths();
+  await page.selectOption("#defaultForm", "3");
+  await page.selectOption("#format", "WOFF2");
+  const exported = await widths(Array.from(await download(page, "#save")));
+  expect(exported[0] - before[0]).toBeCloseTo(140, 0);
+  expect(exported[1]).toBe(before[1]);
+  await page.click("#refresh");
+  await expect(page.locator("#busy")).toBeHidden({ timeout: 20000 });
+  expect(await widths()).toEqual(exported);
+  await page.selectOption("#defaultForm", "2");
+  await page.click("#refresh");
+  await expect(page.locator("#busy")).toBeHidden({ timeout: 20000 });
+  expect(await widths()).toEqual(before);
+  expect((await record(page)).options.defaultForm).toBe("2");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});

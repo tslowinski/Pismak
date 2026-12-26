@@ -38,7 +38,7 @@ def outline(paths, cff, width):
     return pen.getCharString() if cff else pen.glyph()
 
 
-def substitutions(groups, cmap):
+def substitutions(groups, cmap, cycle_forms=True):
     rules = []
     liga = []
     for key, names in groups.items():
@@ -55,6 +55,8 @@ def substitutions(groups, cmap):
             )
             + " } salt;"
         )
+        if not cycle_forms:
+            return "\n".join(rules)
         # EN: Cycle the available forms in runs of handwritten letters.
         # PL: Dobieraj kolejne dostępne warianty w ciągach liter.
         cycle = []
@@ -158,6 +160,7 @@ def build(payload, fmt="ttf"):
     paths = {".notdef": [], "space": []}
     profiles = {}
     groups = defaultdict(list)
+    preferred = options.get("defaultForm", "auto")
     for i, item in enumerate(payload["glyphs"]):
         key = ud.normalize("NFC", item["char"])
         lines = item["paths"]
@@ -165,9 +168,16 @@ def build(payload, fmt="ttf"):
             continue
         name = f"g{i}"
         symbol = {"fi": "ﬁ", "fl": "ﬂ", "ff": "ﬀ", "ffi": "ﬃ", "ffl": "ﬄ"}.get(key, key)
-        if len(symbol) == 1:
-            cmap.setdefault(ord(symbol), name)
-        groups[key].append(name)
+        # Select by sheet slot, even with holes in the set of ready forms.
+        # Numer wariantu na arkuszu pozostaje stały mimo brakujących próbek.
+        if preferred != "auto" and str(item.get("variant", -1) + 1) == preferred:
+            groups[key].insert(0, name)
+            if len(symbol) == 1:
+                cmap[ord(symbol)] = name
+        else:
+            if len(symbol) == 1:
+                cmap.setdefault(ord(symbol), name)
+            groups[key].append(name)
         coordinates = [pt for line in lines for pt in line]
         low, high = min(p[0] for p in coordinates), max(p[0] for p in coordinates)
         pad = int(options.get("spacing", 55))
@@ -240,7 +250,7 @@ def build(payload, fmt="ttf"):
     pairs = kern_pairs(
         groups, metrics, profiles, options.get("kern", True), payload.get("kerning", {})
     )
-    layout(fb.font, substitutions(groups, cmap), pairs)
+    layout(fb.font, substitutions(groups, cmap, preferred == "auto"), pairs)
     return serialize(fb.font, fmt)
 
 

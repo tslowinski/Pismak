@@ -46,6 +46,7 @@ export const defaults = {
   slant: "0",
   normalize: true,
   kern: true,
+  defaultForm: "auto",
   join: false,
 };
 export function fresh(preset) {
@@ -201,6 +202,7 @@ export function validate(data) {
   if (
     !["none", "dots", "drops"].includes(p.options.marks) ||
     !["#d4d7df", "#b6bbc3"].includes(p.options.level) ||
+    !/^(?:auto|[1-5])$/.test(p.options.defaultForm) ||
     !/^[1-5]$/.test(p.options.variants)
   )
     throw Error("badfile");

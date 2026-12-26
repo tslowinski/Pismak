@@ -62,6 +62,28 @@ class Fonts(unittest.TestCase):
             )
             self.assertAlmostEqual(font["head"].fontRevision, 2.1, places=4)
 
+    def test_fixed_variant_preserves_other_forms_and_ligatures(self):
+        glyphs = [
+            {"char": ch, "variant": slot, "paths": [[[0, 0], [0, 420], [width, 0]]]}
+            for ch, slot, width in (
+                ("ą", 0, 200), ("ą", 2, 400), ("Ż", 1, 150),
+                ("f", 0, 160), ("i", 0, 100), ("fi", 0, 300), ("fi", 2, 360)
+            )
+        ]
+        for fmt in ("ttf", "otf", "woff"):
+            for slot, widths in (("3", (400, 150, 360)), ("2", (200, 150, 300))):
+                payload = {"options": {"defaultForm": slot, "spacing": 0}, "glyphs": glyphs}
+                font = TTFont(io.BytesIO(build(payload, fmt)))
+                self.assertEqual(len(font.getGlyphOrder()), 9)
+                self.assertEqual(
+                    tuple(font["hmtx"][font.getBestCmap()[ord(c)]][0] for c in "ąŻﬁ"),
+                    widths,
+                )
+                self.assertEqual(
+                    {r.FeatureTag for r in font["GSUB"].table.FeatureList.FeatureRecord},
+                    {"salt", "liga"},
+                )
+
     def test_accented_kerning(self):
         glyphs = [
             {"char": c, "paths": [[[0, 0], [0, h], [300, h], [300, 0]]]}
