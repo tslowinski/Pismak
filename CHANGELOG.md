@@ -10,6 +10,7 @@
 - Added a local compatibility test, a previewable TXT report and a public beta testing guide.
 - Added a temporary handwriting pad with undo and redo. Its pages join the existing OCR queue without the guides.
 - Verify checksums and test beta features in the portable package before uploading the temporary Actions artifact on the 0.21.0 branch.
+- Added a third local OCR pass for uncertain lines, unique alternatives with a position counter, and two-way checks before replacing a word.
 
 ## 0.20.0 · 2026-12-26
 

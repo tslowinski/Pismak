@@ -465,7 +465,7 @@ export function reshape(rows, percent) {
 }
 // Keep original outlines and use a separate OCR view for upright, scaled rows.
 // Oryginalne kontury pozostają w projekcie. OCR czyta wyprostowaną kopię.
-function upright(lines) {
+function upright(lines, shear = 0) {
   const regions = [];
   let y = 14,
     width = 0;
@@ -482,8 +482,13 @@ function upright(lines) {
   ctx.fillStyle = "white";
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.imageSmoothingQuality = "high";
-  for (const { line, start, end, w } of regions)
+  for (const { line, start, end, w } of regions) {
+    // Change the OCR copy only, around each row's midline. The 20px margin
+    // covers the largest displacement (48 * 0.23 / 2).
+    // Pochylamy tylko kopię do OCR względem środka każdego wiersza.
+    ctx.setTransform(1, 0, shear, 1, (-shear * (start + end)) / 2, 0);
     ctx.drawImage(line.strip, 20, start, w, end - start);
+  }
   return { c, regions };
 }
 function collect(tsv, regions) {
@@ -600,6 +605,7 @@ function combine(line, other) {
     const candidate = matches[0];
     if (
       matches.length !== 1 ||
+      first.some((a) => a !== word && overlaps(a, candidate)) ||
       word.confidence >= 80 ||
       candidate.confidence < 88 ||
       candidate.confidence <= word.confidence + 15
@@ -607,14 +613,19 @@ function combine(line, other) {
       return word;
     return candidate;
   });
-  const text = (words) => words.map((a) => a.text).join(" ");
   line.words = best;
-  line.alternatives = [original, other].filter(
-    (words, i) =>
-      words.length &&
-      text(words) !== text(best) &&
-      (!i || text(words) !== text(original)),
-  );
+  keepAlternatives(line, [original, ...(line.alternatives ?? []), other]);
+}
+
+function keepAlternatives(line, candidates) {
+  const text = (words) => words.map((a) => a.text).join(" ");
+  const seen = new Set([text(line.words)]);
+  line.alternatives = candidates.filter((words) => {
+    const value = text(words);
+    if (!value || seen.has(value)) return false;
+    seen.add(value);
+    return true;
+  });
 }
 async function recognize(page, lang, lines, signal) {
   signal?.throwIfAborted();
@@ -642,19 +653,33 @@ async function recognize(page, lang, lines, signal) {
       line,
       words: line.words,
     }));
-    collect((await worker.recognize(page, {}, { tsv: true })).data.tsv, raw);
-    const retry = lines.filter(
-      (l) => !l.words.length || l.words.some((w) => w.confidence < 86),
-    );
-    if (!retry.length || expired) return;
-    const { c, regions } = upright(retry);
-    try {
-      for (const r of regions) r.words = [];
-      const { data } = await worker.recognize(c, {}, { tsv: true });
-      collect(data.tsv, regions);
-      for (const r of regions) combine(r.line, r.words);
-    } finally {
-      c.width = 0;
+    const rawResult = await worker.recognize(page, {}, { tsv: true });
+    if (expired) return;
+    collect(rawResult.data.tsv, raw);
+    for (const [shear, threshold] of [
+      [0, 86],
+      [-0.23, 80],
+    ]) {
+      const retry = lines.filter(
+        (l) => !l.words.length || l.words.some((w) => w.confidence < threshold),
+      );
+      if (!retry.length || expired) return;
+      const { c, regions } = upright(retry, shear);
+      try {
+        for (const r of regions) r.words = [];
+        const { data } = await worker.recognize(c, {}, { tsv: true });
+        if (expired) return;
+        collect(data.tsv, regions);
+        for (const { line, words } of regions) {
+          // Extra shear can confuse Cyrillic letters and punctuation.
+          // W ukraińskim dodatkowy odczyt pozostaje propozycją do wyboru.
+          if (shear && lang === "ukr" && line.words.length)
+            keepAlternatives(line, [...(line.alternatives ?? []), words]);
+          else combine(line, words);
+        }
+      } finally {
+        c.width = 0;
+      }
     }
   };
   try {

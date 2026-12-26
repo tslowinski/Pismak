@@ -677,8 +677,18 @@ test("second OCR pass reads slanted handwriting and preserves manual edits", asy
   await input.fill("Ręczna korekta");
   await toggle.click();
   expect(await input.inputValue()).not.toBe("Ręczna korekta");
-  await toggle.click();
-  if ((await input.inputValue()) !== "Ręczna korekta") await toggle.click();
+  const count = Number((await toggle.innerText()).split("/").at(-1));
+  expect(count).toBeGreaterThan(1);
+  expect(count).toBeLessThanOrEqual(5);
+  for (let i = 2; i <= count; i++) {
+    await expect(toggle).toContainText(i + " / " + count);
+    await toggle.click();
+  }
+  await expect(toggle).toContainText("1 / " + count);
+  await expect(input).toHaveValue("Ręczna korekta");
+  await page.click("#undoLines");
+  await expect(toggle).toContainText(count + " / " + count);
+  await page.click("#redoLines");
   await expect(input).toHaveValue("Ręczna korekta");
 });
 

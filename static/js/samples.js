@@ -31,7 +31,8 @@ export function reviewWriting(
     encountered = new Set();
   let groups, timer, selected;
   const pages = [...new Set(lines.map((l) => l.page))];
-  const excluded = new WeakMap(),
+  const readings = new WeakMap(),
+    excluded = new WeakMap(),
     saved = new WeakMap();
   $("pageChoice").hidden = pages.length === 1;
   $("writingPage").replaceChildren(
@@ -378,11 +379,19 @@ export function reviewWriting(
       }
       if (l.alternatives?.length) {
         const alternate = document.createElement("button");
-        alternate.textContent = t("otherRead");
-        const hint = () =>
-          (alternate.title =
+        if (!readings.has(l)) readings.set(l, [l.words, ...l.alternatives]);
+        const order = readings.get(l);
+        const hint = () => {
+          alternate.textContent =
+            t("otherRead") +
+            " · " +
+            (order.indexOf(l.words) + 1) +
+            " / " +
+            order.length;
+          alternate.title =
             saved.get(l.alternatives[0])?.value ??
-            l.alternatives[0].map((w) => w.text).join(" "));
+            l.alternatives[0].map((w) => w.text).join(" ");
+        };
         hint();
         alternate.onclick = () => {
           // Keep manual text available when cycling through recognition candidates.
@@ -396,7 +405,7 @@ export function reviewWriting(
             reviewed: l.reviewed,
             cuts: l.cuts.slice(),
             vertical: l.vertical,
-            fixed: l.fixed,
+            fixed: new Set(l.fixed),
           };
           saved.set(l.words, previous);
           l.words = next;
@@ -408,7 +417,7 @@ export function reviewWriting(
           if (restored) {
             l.cuts = restored.cuts.slice();
             l.vertical = restored.vertical;
-            l.fixed = restored.fixed;
+            l.fixed = new Set(restored.fixed);
             refineCuts(l);
             draw();
           }

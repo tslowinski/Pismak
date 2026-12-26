@@ -87,6 +87,8 @@ Kliknij numer strony i wiersza pod próbką, by zaznaczyć znak w tekście. Zami
 
 **Napisz na ekranie.** W trybie pisma ciągłego napisz palcem, rysikiem lub myszą do trzech wierszy. Dodaj stronę do listy, wybierz język, cyfry lub ręczne przepisanie i sprawdź wynik przed zatwierdzeniem. Tymczasowy obraz PNG pozostaje w karcie do usunięcia z listy lub odświeżenia.
 
+Gdy odczyt jest niepewny, Pismak sprawdza lekko pochyloną kopię obrazu. Kreski źródłowe pozostają bez zmian. W ukraińskim dodatkowy odczyt jest tylko propozycją, jeśli wiersz ma już transkrypcję. Przejdź przez numerowane propozycje, aby wrócić do własnej korekty. Sprawdź znaki diakrytyczne, interpunkcję i odstępy.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.

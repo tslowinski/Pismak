@@ -87,6 +87,8 @@ Use the page and line link below a sample to select its source in the transcript
 
 **Write on screen.** In free handwriting mode, use a finger, stylus or mouse to write up to three lines. Add the page to the import list. Choose a language, digit mode or manual transcription. Review before importing. The temporary PNG stays in the tab until removed or reloaded.
 
+If the first readings are uncertain, Pismak tries a slightly slanted copy without altering the source strokes. For Ukrainian, this extra pass only suggests alternatives to an existing transcription. Cycle through the numbered readings to return to a correction. Always check accents, punctuation and spaces.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.
