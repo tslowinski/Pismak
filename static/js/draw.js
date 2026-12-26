@@ -132,13 +132,60 @@ export function editor($, t, commit) {
     e.preventDefault();
     $(k === "y" || e.shiftKey ? "redo" : "undo").click();
   };
-  function chooseTool(rubber) {
-    erase = rubber;
-    $("pen").setAttribute("aria-pressed", !erase);
-    $("eraser").setAttribute("aria-pressed", erase);
+  // Zoom and pan use CSS coordinates only. The 240 x 240 bitmap is never resampled.
+  let zoom = 1,
+    panX = 0,
+    panY = 0,
+    panning = false;
+  function setView(x, y) {
+    const limit = (1 - 1 / zoom) / 2;
+    const clamp = (n) => Math.min(limit, Math.max(-limit, n));
+    panX = clamp(x);
+    panY = clamp(y);
+    pad.style.setProperty("--magnification", zoom * 100 + "%");
+    pad.style.transform =
+      "translate(" + (panX - limit) * 100 + "%," + (panY - limit) * 100 + "%)";
   }
-  $("pen").onclick = () => chooseTool(false);
-  $("eraser").onclick = () => chooseTool(true);
+  function changeZoom() {
+    zoom = Number($("padZoom").value);
+    $("pan").hidden = zoom === 1;
+    if (zoom === 1) chooseTool(erase);
+    setView(panX, panY);
+  }
+  $("padZoom").onchange = () => {
+    if (activePointer != null) {
+      $("padZoom").value = String(zoom);
+      return;
+    }
+    changeZoom();
+  };
+  function chooseTool(rubber, move = false) {
+    if (activePointer != null) return;
+    panning = move;
+    pad.classList.toggle("panning", move);
+    pad.setAttribute("aria-label", t(panning ? "panHelp" : "pad"));
+    $("pan").setAttribute("aria-pressed", move);
+
+    erase = rubber;
+    $("pen").setAttribute("aria-pressed", !move && !erase);
+    $("eraser").setAttribute("aria-pressed", !move && erase);
+  }
+  // Chromium can suppress the click immediately after a touch drag.
+  // Selecting a tool is idempotent, including when both events fire.
+  for (const id of ["pan", "pen", "eraser"]) {
+    const button = $(id);
+    const select = () =>
+      chooseTool(id === "pan" ? erase : id === "eraser", id === "pan");
+    button.onclick = select;
+    button.onpointerup = (e) => {
+      if (
+        e.pointerType === "touch" &&
+        e.isPrimary &&
+        document.elementFromPoint(e.clientX, e.clientY) === button
+      )
+        select();
+    };
+  }
   $("padGuides").onclick = () => {
     $("padGuides").setAttribute("aria-pressed", !pad.classList.toggle("plain"));
   };
@@ -187,11 +234,23 @@ export function editor($, t, commit) {
     if (activePointer != null || !e.isPrimary || e.button !== 0) return;
     pad.setPointerCapture(e.pointerId);
     activePointer = e.pointerId;
+    if (panning) {
+      last = [e.clientX, e.clientY];
+      return;
+    }
     save();
     stroke(point(e));
   };
   pad.onpointermove = (e) => {
     if (activePointer !== e.pointerId) return;
+    if (panning) {
+      setView(
+        panX + (e.clientX - last[0]) / pad.clientWidth,
+        panY + (e.clientY - last[1]) / pad.clientHeight,
+      );
+      last = [e.clientX, e.clientY];
+      return;
+    }
     const samples = e.getCoalescedEvents?.();
     for (const sample of samples?.length ? samples : [e]) stroke(point(sample));
   };
@@ -211,12 +270,20 @@ export function editor($, t, commit) {
     )
       return;
     e.preventDefault();
+    const horizontal = (e.key === "ArrowRight") - (e.key === "ArrowLeft");
+    const vertical = (e.key === "ArrowDown") - (e.key === "ArrowUp");
+    if (panning) {
+      setView(panX - horizontal * 0.08, panY - vertical * 0.08);
+      return;
+    }
     const [x, y] = cursor;
     const clamp = (n) => Math.min(239, Math.max(1, n));
-    cursor = [
-      clamp(x + 3 * ((e.key === "ArrowRight") - (e.key === "ArrowLeft"))),
-      clamp(y + 3 * ((e.key === "ArrowDown") - (e.key === "ArrowUp"))),
-    ];
+    cursor = [clamp(x + 3 * horizontal), clamp(y + 3 * vertical)];
+    if (zoom > 1) {
+      const offset = (v, pan) =>
+        Math.abs(v / 240 - 0.5 + pan) * zoom > 0.46 ? 0.5 - v / 240 : pan;
+      setView(offset(cursor[0], panX), offset(cursor[1], panY));
+    }
     pad.style.setProperty("--x", cursor[0] / 2.4 + "%");
     pad.style.setProperty("--y", cursor[1] / 2.4 + "%");
     if (e.shiftKey || e.key === " ") {
@@ -353,11 +420,13 @@ export function editor($, t, commit) {
       $("threshold").oninput = null;
       $("raw").width = 120;
     };
+    activePointer = last = null;
+    $("padZoom").value = "1";
+    changeZoom();
     chooseTool(false);
     cursor = [120, 120];
     pad.style.removeProperty("--x");
     pad.style.removeProperty("--y");
-    activePointer = last = null;
     current = item;
     savedGlyph = g;
     $("reviewHints").hidden = !g?.warn;
@@ -369,7 +438,7 @@ export function editor($, t, commit) {
     redo = [];
     reset();
     $("editing").textContent = item[0] + " · " + (item[1] + 1);
-    pad.setAttribute("aria-label", t("pad"));
+
     ctx.clearRect(0, 0, 240, 240);
     ctx.drawImage(paint(g), 0, 0);
     initial = copy();

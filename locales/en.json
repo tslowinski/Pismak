@@ -274,5 +274,8 @@
   "useReadable": "Use readable pages",
   "cancelScan": "Stop reading",
   "manyContours": "Many separate contours",
-  "paleInk": "Faint ink"
+  "paleInk": "Faint ink",
+  "pan": "Pan",
+  "padZoom": "Glyph view zoom",
+  "panHelp": "Drag or use arrow keys to pan. Choose the pen or eraser to resume editing."
 }

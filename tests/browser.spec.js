@@ -1744,3 +1744,64 @@ test("faint grid ink and dot checks survive reload without changing contours", a
   await expect(page.locator("#noGlyph")).toBeVisible();
   expect((await record(page)).ink['["i",0]']).toEqual({ paths: first.paths });
 });
+test.describe("magnified editing", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 320, height: 640 },
+  });
+  test("panning preserves the canvas and touch edits use glyph coordinates", async ({
+    page,
+  }) => {
+    await start(page);
+    await page.tap('nav [data-step="2"]');
+    await page.locator("#glyphs button").first().tap();
+    const pad = page.locator("#pad");
+    const image = () => pad.evaluate((el) => el.toDataURL());
+    const before = await image();
+    await page.selectOption("#padZoom", "2");
+    await page.tap("#pan");
+    const frame = await page.locator("#padView").boundingBox();
+    expect(
+      await page
+        .locator("#editor")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    expect((await pad.boundingBox()).width).toBeCloseTo(
+      (frame.width - 2) * 2,
+      0,
+    );
+    const x = frame.x + frame.width / 2,
+      y = frame.y + frame.height / 2;
+    const session = await page.context().newCDPSession(page);
+    const send = (type, ...touchPoints) =>
+      session.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await send("touchStart", { x, y });
+    await send("touchMove", { x: x + frame.width / 4, y });
+    await send("touchEnd");
+    expect(await image()).toBe(before);
+    await expect(page.locator("#undo")).toBeDisabled();
+    await page.tap("#pen");
+    await expect(page.locator("#pen")).toHaveAttribute("aria-pressed", "true");
+    await page.touchscreen.tap(x, y);
+    const pixel = await pad.evaluate(
+      (el) => el.getContext("2d").getImageData(90, 120, 1, 1).data[3],
+    );
+    expect(pixel).toBe(255);
+    const dot = await image();
+    await page.selectOption("#padZoom", "3");
+    await page.tap("#pan");
+    await pad.press("ArrowRight");
+    await page.selectOption("#padZoom", "1");
+    await expect(page.locator("#pan")).toBeHidden();
+    await expect(page.locator("#pen")).toHaveAttribute("aria-pressed", "true");
+    expect(await image()).toBe(dot);
+    await page.tap("#undo");
+    expect(await image()).toBe(before);
+    await page.tap("#redo");
+    await page.selectOption("#padZoom", "3");
+    await page.tap("#saveNext");
+    await expect(page.locator("#padZoom")).toHaveValue("1");
+    await expect(page.locator("#undo")).toBeDisabled();
+  });
+});

@@ -531,7 +531,16 @@
   </dialog>
   <dialog id="editor" aria-labelledby="editing">
     <button class="close">×</button>
-    <h2 id="editing" aria-live="polite"></h2>
+    <div class="editorHeading">
+      <h2 id="editing" aria-live="polite"></h2>
+      <button id="pan" aria-pressed="false" aria-controls="pad" hidden>{{pan}}</button>
+      <select id="padZoom" aria-label="{{padZoom}}" aria-controls="pad">
+        <option value="1">100%</option>
+        <option value="1.5">150%</option>
+        <option value="2">200%</option>
+        <option value="3">300%</option>
+      </select>
+    </div>
     <p id="reviewHints" role="status" hidden></p>
     <div class="drawingTools">
       <button id="pen" aria-pressed="true">{{pen}}</button>
@@ -545,8 +554,10 @@
         ><canvas width="120" height="120" id="raw"></canvas>
       </div>
       <div>
-        <span id="editedLabel" hidden>{{processed}}</span
-        ><canvas id="pad" width="240" height="240" tabindex="0"></canvas>
+        <span id="editedLabel" hidden>{{processed}}</span>
+        <div id="padView">
+          <canvas id="pad" width="240" height="240" tabindex="0"></canvas>
+        </div>
       </div>
     </div>
     <div id="adjust" hidden>

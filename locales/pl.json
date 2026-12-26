@@ -274,5 +274,8 @@
   "useReadable": "Użyj odczytanych stron",
   "cancelScan": "Przerwij odczyt",
   "manyContours": "Liczne drobne kontury",
-  "paleInk": "Blada kreska"
+  "paleInk": "Blada kreska",
+  "pan": "Przesuń",
+  "padZoom": "Powiększenie widoku litery",
+  "panHelp": "Przeciągnij lub użyj strzałek, aby przesunąć widok. Wybierz pióro lub gumkę, aby wrócić do edycji."
 }
