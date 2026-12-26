@@ -122,6 +122,8 @@ Pismak/
 │   ├── licensing.pl.md
 │   ├── privacy.md
 │   ├── privacy.pl.md
+│   ├── recognition.md
+│   ├── recognition.pl.md
 │   ├── repository-tree.md         # Generated tree / wygenerowane drzewo
 │   ├── third-party-licenses.md
 │   └── third-party-licenses.pl.md
@@ -138,7 +140,9 @@ Pismak/
 ├── scripts/                       # Maintenance scripts / skrypty pomocnicze
 │   ├── build.py                   # Offline build / budowanie aplikacji offline
 │   ├── check-repository.py        # Tree generator and check / generowanie i kontrola drzewa
+│   ├── digit-matrix.cjs
 │   ├── font-matrix.cjs
+│   ├── ocr-matrix.cjs
 │   ├── portable.py
 │   ├── release.py
 │   ├── scan-matrix.cjs
@@ -165,6 +169,8 @@ Pismak/
 └── tests/                         # Browser and font tests / testy przeglądarki i fontów
     ├── browser.spec.js
     ├── legacy-30.pdf
+    ├── ocr-phrases.json
+    ├── synthetic-digits.js
     ├── synthetic-font.js
     ├── synthetic-sheet.js
     └── test_fonts.py

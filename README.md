@@ -140,6 +140,8 @@ Extract `Pismak-0.21.0-web.zip` to the root of a dedicated HTTPS origin. Use a h
 
 Before opening access, test both languages, offline reload, PDF import and TTF export on the target domain. Verify real scans with permission, a private security reporting channel and a public commercial license contact. Separately review Git history and distribution rights before making the repository public.
 
+[Recognition results and methodology](docs/recognition.md) · Run `npm run test:ocr` after `npm run release`. With the original UCI ZIP, use `npm run test:digits -- /path/to/pen.zip`. Both runs report aggregate counts.
+
 ## Verify
 
 ```bash

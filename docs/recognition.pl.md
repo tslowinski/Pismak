@@ -1,0 +1,37 @@
+# Odczyt pisma w 0.21.0
+
+[English](recognition.md) · **Polski** · [Próby dla testerów](beta.pl.md)
+
+Wyniki poniżej pochodzą z kontrolowanych obrazów w Chromium na Linuksie. Nie określają skuteczności na zdjęciach z telefonu ani na zeszytach z połączonym pismem. Przed importem sprawdź tekst i podział liter. Zapisz kopię projektu przed zmianą wersji.
+
+## Tekst bez kratek
+
+Po [instalacji narzędzi](../README.pl.md) uruchom kolejno `npm run release` i `npm run test:ocr`. Skrypt uruchamia lokalny plik PYZ na wolnym porcie, czeka na gotowość do pracy offline, odłącza sieć w kontekście przeglądarki i wczytuje obrazy JPEG. Kończy pracę błędem, jeśli nie zgadza się liczba wierszy. Pola `exact` i `edits` w wynikach oznaczają liczbę całkowicie zgodnych wierszy i sumę odległości Levenshteina. Liczymy także spacje, wielkość liter, akcenty i interpunkcję.
+
+[Zestaw zdań](../tests/ocr-phrases.json) obejmuje 108 wierszy w sześciu językach. Każdy pojawia się cztery razy jako druk, krój Caveat, tekst pochylony oraz obrócony i rozmyty. Zestaw służył do wyboru ustawień. Wyniki mogą zależeć od rasteryzacji fontów i wersji przeglądarki.
+
+| Próba | Wiersze | Zgodne w 0.20.0 | Zgodne w 0.21.0 | Błędy znakowe w 0.20.0 | Błędy znakowe w 0.21.0 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pierwsze dwie serie | 288 | 194 | 199 | 164 | 154 |
+| Dodatkowe zdania | 144 | 98 | 100 | 68 | 60 |
+| Razem | 432 | 292 | 299 | 232 | 214 |
+
+W 0.21.0 przy niepewnym wyniku aplikacja próbuje także odczytać pochyloną kopię. W języku ukraińskim dodatkowy przebieg może wprowadzać pomyłki, więc pozostawia istniejący tekst i proponuje alternatywę. W aplikacji nie ma słownika z testowymi zdaniami.
+
+## Cyfry
+
+Pobierz [oryginalne archiwum UCI](licenses/pen-digits.txt) poza katalog projektu i uruchom `npm run test:digits -- /ścieżka/pen.zip`. Potrzebujesz Chromium z Playwright i programu gzip z obsługą plików .Z. Skrypt weryfikuje sumę archiwum i używa wyłącznie pendigits-orig.tes.Z. Nie zapisuje próbek. Model powstał z 7494 cyfr 30 osób. W teście 3498 cyfr pochodzi od pozostałych 14 osób. W każdym wariancie powtarzamy te same trajektorie, układając je w wiersze po 10 znaków, z krótszym ostatnim wierszem.
+
+| Wariant | Poprawne | Błędne | Cyfry w wierszach niezgodnej długości |
+| --- | ---: | ---: | ---: |
+| Zwykłe odstępy | 3371 | 87 | 40 |
+| Małe odstępy | 3373 | 85 | 40 |
+| Nierówne odstępy | 3372 | 86 | 40 |
+| Cienka jasna kreska | 3311 | 97 | 90 |
+| Gruba kreska | 3382 | 96 | 20 |
+
+Jeśli odczyt ma inną długość, cały wiersz trafia do ostatniej kolumny. Ocena do 100 punktów w interfejsie służy do ustalania kolejności sprawdzania. Nawet wysoka ocena nie gwarantuje prawidłowej cyfry.
+
+## Granice liter
+
+Osobno oceniono podział przy znanej transkrypcji na 2858 próbkach z [Character Trajectories, Ben Williams, UCI](https://doi.org/10.24432/C58G7V). To pojedyncze litery jednej osoby złożone w sztuczne wiersze. Przy równych odstępach 22 px liczba liter, dla których do właściwego wycinka trafiło mniej niż 95% punktów ruchu pióra, spadła z 395 do 0. Przy odstępach 8 px zostały 3 takie litery. Próba dotyczy podziału, nie odgadywania treści pisma łączonego. Surowe dane nie są częścią projektu.

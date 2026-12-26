@@ -9,6 +9,8 @@
     "test": "python -m unittest discover tests && playwright test",
     "check": "python scripts/check-repository.py",
     "test:scans": "node scripts/scan-matrix.cjs",
+    "test:digits": "node scripts/digit-matrix.cjs",
+    "test:ocr": "node scripts/ocr-matrix.cjs",
     "test:fonts": "node scripts/font-matrix.cjs"
   },
   "repository": {

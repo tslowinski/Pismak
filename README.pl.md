@@ -140,6 +140,8 @@ Rozpakuj `Pismak-0.21.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Se
 
 Przed otwarciem dostępu sprawdź na docelowej domenie obie wersje językowe, ponowne otwarcie bez sieci, import PDF i eksport TTF. Zweryfikuj prawdziwe skany za zgodą autorów, kanał prywatnych zgłoszeń bezpieczeństwa oraz publiczny kontakt do licencji komercyjnych. Osobno sprawdź historię Git i prawa do materiałów, zanim udostępnisz repozytorium.
 
+[Wyniki i sposób pomiaru rozpoznawania](docs/recognition.pl.md) · Po `npm run release` uruchom `npm run test:ocr`. Z oryginalnym ZIP z UCI użyj `npm run test:digits -- /ścieżka/pen.zip`. Oba testy zwracają zbiorcze wyniki.
+
 ## Weryfikacja
 
 ```bash

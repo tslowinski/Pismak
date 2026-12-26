@@ -1,0 +1,132 @@
+{
+  "examples": {
+    "pol": ["Zażółć gęślą jaźń", "Łódka płynie rzeką", "Pismo na kartce"],
+    "eng": [
+      "The quick brown fox",
+      "A letter to my friend",
+      "The red boat sails"
+    ],
+    "fra": ["Le café est prêt", "La fête du village", "Un été à la mer"],
+    "spa": ["Mañana por la tarde", "El niño está aquí", "Vuelvo a casa"],
+    "deu": ["Grüße aus Köln", "Der frühe Vogel", "Das schöne Haus"],
+    "ukr": ["Моя рідна мова", "Добрий день", "Київ і Львів"]
+  },
+  "independent": {
+    "pol": [
+      "Dzień dobry!",
+      "Lubię czarną kawę.",
+      "Kąt prosty ma 90°.",
+      "Sąsiad podlewa róże.",
+      "Woda i kamienie",
+      "Pół godziny później",
+      "Jesienny wiatr",
+      "Otwórz okno.",
+      "Pies śpi na łóżku."
+    ],
+    "eng": [
+      "Good morning!",
+      "I like black coffee.",
+      "At 7 o'clock",
+      "A rose has thorns.",
+      "Water and stones",
+      "Half an hour later",
+      "Autumn wind",
+      "Open the door.",
+      "The dog is asleep."
+    ],
+    "fra": [
+      "Bonjour, Marie !",
+      "J'aime le café.",
+      "Il est huit heures.",
+      "Une rose rouge",
+      "L'eau et la pierre",
+      "Une demi-heure",
+      "Le vent d'automne",
+      "Ferme la porte.",
+      "Le chat dort ici."
+    ],
+    "spa": [
+      "¡Buenos días!",
+      "Un café sin azúcar",
+      "Son las seis.",
+      "Las rosas del jardín",
+      "El agua y las piedras",
+      "Media hora después",
+      "Viento de otoño",
+      "Abre la ventana.",
+      "El perro duerme."
+    ],
+    "deu": [
+      "Guten Morgen!",
+      "Schwarzer Kaffee",
+      "Um zwölf Uhr",
+      "Die Rose ist rot.",
+      "Wasser und Steine",
+      "Dreißig Minuten",
+      "Ein kühler Wind",
+      "Mach die Tür auf.",
+      "Der Hund schläft."
+    ],
+    "ukr": [
+      "Доброго ранку!",
+      "Чорна кава",
+      "О сьомій годині",
+      "Червона троянда",
+      "Вода й каміння",
+      "Через пів години",
+      "Осінній вітер",
+      "Відкрий вікно.",
+      "Кіт спить."
+    ]
+  },
+  "extra": {
+    "pol": [
+      "Przyszła wiosna.",
+      "Czy masz ołówek?",
+      "Kręta ścieżka w lesie",
+      "Wrócę za godzinę",
+      "Michał czyta książkę.",
+      "Światło nad łąką"
+    ],
+    "eng": [
+      "Near the river",
+      "A small blue flower.",
+      "Time to go home",
+      "Do you like music?",
+      "Last winter was mild.",
+      "She opened a box."
+    ],
+    "fra": [
+      "Le printemps arrive.",
+      "La porte est fermée",
+      "Sur le chemin",
+      "Près de la forêt",
+      "Cinq petits oiseaux",
+      "Où vas-tu ?"
+    ],
+    "deu": [
+      "Ein schöner Tag",
+      "Blumen auf der Wiese",
+      "Wer hat den Schlüssel?",
+      "Am nächsten Morgen",
+      "Die Tür ist offen.",
+      "Heute fällt Schnee."
+    ],
+    "spa": [
+      "La niña sonríe.",
+      "El río y el jardín",
+      "Un día de otoño",
+      "¿Qué hora es?",
+      "Hay tres árboles.",
+      "Toma el lápiz."
+    ],
+    "ukr": [
+      "Весна прийшла.",
+      "Пісня над рікою",
+      "Хто читає книгу?",
+      "Сьогодні сніг.",
+      "Жовте листя",
+      "У кімнаті тихо."
+    ]
+  }
+}
