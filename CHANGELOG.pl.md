@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.21.0 · 2026-12-26
+
+- Przy rozdzielnych literach Pismak sprawdza przerwy w oryginalnym i wyprostowanym wierszu, zanim zacznie szacować szerokości znaków.
+
 ## 0.20.0 · 2026-12-26
 
 - Biblioteka lokalnych kopii z nazwami, datą i liczbą zapisanych wariantów. Możesz otwierać, pobierać i usuwać kopie niezależnie od bieżącego projektu.

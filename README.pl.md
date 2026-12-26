@@ -10,7 +10,7 @@
 
 ## Wypróbuj wersję beta
 
-Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.20.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.20.0.pyz` (Windows: `py Pismak-0.20.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
+Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.21.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.21.0.pyz` (Windows: `py Pismak-0.21.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
 
 Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A4](Pismak-PL.pdf). Zapisz kopię projektu przed zmianą urządzenia, przeglądarki, domeny lub portu. Każdy adres ma oddzielny magazyn danych. Na współdzielonym komputerze po zakończeniu usuń dane witryny i pobrane kopie.
 
@@ -75,6 +75,8 @@ Rozwiń **Zmień pojedyncze słowo**, gdy odczyty OCR różnią się, a położe
 
 Przy pochylonym piśmie porównaj zwłaszcza wąskie litery z oryginałem. Automatyczny podział uwzględnia ilość tuszu w wierszu. Granice możesz poprawić ręcznie.
 
+Jeśli znasz treść strony, wpisz ją lub wklej z zachowaniem podziału na wiersze. Dla liter i cyfr Pismak sprawdza, czy odstępy na skanie pasują do liczby znaków. Jeśli tak, prowadzi granice wzdłuż przerw nawet przy nierównym piśmie. Sprawdź połączone kreski i przesuń ręcznie błędne granice.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.
@@ -105,7 +107,7 @@ Na własną stronę wybierz **ZIP · na stronę WWW**. Umieść oba pliki fontu 
 
 ## Uruchomienie lokalne
 
-Wersja 0.20.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.21.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv
@@ -120,9 +122,9 @@ Otwórz [wersję polską](http://localhost:3000/) albo [angielską](http://local
 
 ## Przygotowanie wydania
 
-Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.20.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła.
+Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.21.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła.
 
-Rozpakuj `Pismak-0.20.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
+Rozpakuj `Pismak-0.21.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
 
 Przed otwarciem dostępu sprawdź na docelowej domenie obie wersje językowe, ponowne otwarcie bez sieci, import PDF i eksport TTF. Zweryfikuj prawdziwe skany za zgodą autorów, kanał prywatnych zgłoszeń bezpieczeństwa oraz publiczny kontakt do licencji komercyjnych. Osobno sprawdź historię Git i prawa do materiałów, zanim udostępnisz repozytorium.
 

@@ -26,6 +26,7 @@ export function lineHistory(lines, excluded, $, refresh) {
         alternatives: row.alternatives?.slice(),
         chars: row.chars,
         cuts: row.cuts.slice(),
+        vertical: row.vertical,
         fixed: new Set(row.fixed),
       },
     }));

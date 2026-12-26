@@ -420,6 +420,7 @@ function extract(page, d, bands) {
       strip,
       slant,
       pixels: bins.slice(left, limit),
+      columns: projection,
       words: [],
     });
   }
@@ -696,7 +697,46 @@ function exerciseWords(pixels, words) {
 }
 // Align the transcription to valleys between strokes, even when letters touch.
 // Dopasuj transkrypcję do przerw i przewężeń między połączonymi literami.
+// A distinct island per letter is stronger evidence than estimated text widths.
+// Wyraźne przerwy między znakami są pewniejsze od szerokości kroju wzorcowego.
+function gapCuts(columns, n, offset, width) {
+  if (!columns) return;
+  const gaps = [];
+  let total = 0,
+    ink = 0;
+  for (let i = 0; i < columns.length;) {
+    if (columns[i]) {
+      total += columns[i];
+      ink += columns[i++];
+      continue;
+    }
+    const start = i;
+    while (i < columns.length && !columns[i]) i++;
+    if (!start || i === columns.length) continue;
+    gaps.push({
+      size: i - start,
+      x: Math.round((start + i) / 2) - offset,
+      ink,
+    });
+    ink = 0;
+  }
+  if (gaps.length !== n - 1) return;
+  const minimum = Math.max(4, (total / n) * 0.07);
+  if (
+    ink < minimum ||
+    gaps.some((g) => g.ink < minimum || g.x < 1 || g.x >= width)
+  )
+    return;
+  return {
+    cuts: [0, ...gaps.map((g) => g.x), width],
+    gap: Math.min(...gaps.map((g) => g.size)),
+  };
+}
 export function segment(line, value) {
+  const result = splitLine(line, value);
+  return { vertical: false, ...result };
+}
+function splitLine(line, value) {
   const { pixels, strip } = line;
   const words = value
     .normalize("NFC")
@@ -708,6 +748,13 @@ export function segment(line, value) {
     n = chars.length,
     w = pixels.length;
   if (!n || n > w || n > 180) return { chars: [], cuts: [] };
+  if (n > 1 && chars.every((ch) => /^[\p{L}\p{Nd}]$/u.test(ch))) {
+    const upright = gapCuts(pixels, n, 0, w);
+    const original = gapCuts(line.columns, n, line.x, w);
+    if (original && (!upright || original.gap > upright.gap))
+      return { chars, cuts: original.cuts, vertical: true };
+    if (upright) return { chars, cuts: upright.cuts };
+  }
   const ctx = strip.getContext("2d");
   ctx.font = "48px Caveat, sans-serif";
   const targets = [0];
@@ -787,7 +834,29 @@ export function refineCuts(line) {
   let data;
   for (let i = 1; i < cuts.length - 1; i++) {
     const x = cuts[i];
-    if (line.fixed?.has(i) || !pixels[x - 1] || !pixels[x]) continue;
+    if (line.fixed?.has(i)) continue;
+    if (line.vertical && line.slant) {
+      // A vertical gap in the source is oblique in the deskewed editor.
+      // Keep boundaries ordered, including after a manual edit.
+      const last = cuts.length - 1;
+      let min = i,
+        max = strip.width - (last - i);
+      for (const fixed of line.fixed ?? []) {
+        if (fixed < i) min = Math.max(min, cuts[fixed] + i - fixed);
+        if (fixed > i) max = Math.min(max, cuts[fixed] + i - fixed);
+      }
+      seams.set(
+        i,
+        Uint16Array.from({ length: h }, (_, y) =>
+          Math.min(
+            max,
+            Math.max(min, Math.round(x + line.slant * (y - h / 2))),
+          ),
+        ),
+      );
+      continue;
+    }
+    if (!pixels[x - 1] || !pixels[x]) continue;
     const r = Math.min(
       24,
       Math.floor(h * 0.18),

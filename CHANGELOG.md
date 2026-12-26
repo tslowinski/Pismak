@@ -2,6 +2,10 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.21.0 · 2026-12-26
+
+- For separated handwritten letters, match gaps on both the original and the deskewed line before estimating character widths.
+
 ## 0.20.0 · 2026-12-26
 
 - Keep named project copies in a local library with dates and variant counts. Open, download and delete copies independently of the active project.

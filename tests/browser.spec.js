@@ -2995,3 +2995,63 @@ test("the two-page Polish starter restores the intended slots from QR without gh
   });
   await expect(page.locator("#report")).toContainText("0 / 16");
 });
+test("visible gaps guide unequal handwritten letters, including a manual cut on a slanted row", async ({
+  page,
+}) => {
+  const script = require("esbuild").buildSync({
+    stdin: {
+      contents: 'export {segment,refineCuts} from "./app/processing/writing"',
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    format: "iife",
+    globalName: "gapTest",
+    write: false,
+  }).outputFiles[0].text;
+  await page.addScriptTag({ content: script });
+  const result = await page.evaluate(() => {
+    const strip = document.createElement("canvas");
+    strip.width = 180;
+    strip.height = 60;
+    const pixels = new Uint16Array(180).fill(10);
+    const columns = new Uint16Array(220);
+    for (const [a, b] of [
+      [20, 95],
+      [105, 110],
+      [120, 130],
+      [148, 200],
+    ])
+      columns.fill(15, a, b);
+    const line = { strip, pixels, columns, x: 20, slant: 0.5, words: [] };
+    const { segment, refineCuts } = gapTest;
+    Object.assign(line, segment(line, "Wilu"));
+    refineCuts(line);
+    const first = line.seams.get(1);
+    const withTilt = [first[0], first[30], first[59]];
+    line.fixed = new Set([2]);
+    line.cuts[2] = 89;
+    refineCuts(line);
+    const ordered = [...line.seams.get(1)].every(
+      (x, y) => x < 89 && line.seams.get(3)[y] > 89,
+    );
+    return {
+      cuts: line.cuts,
+      withTilt,
+      ordered,
+      fixed: line.seams.has(2),
+      changed: segment(line, "Wil").vertical,
+      standalone: segment(
+        { ...line, pixels: columns.slice(20, 200), slant: 0 },
+        "Wilu",
+      ).cuts,
+    };
+  });
+  expect(result).toEqual({
+    cuts: [0, 80, 89, 119, 180],
+    withTilt: [65, 80, 95],
+    ordered: true,
+    fixed: false,
+    changed: false,
+    standalone: [0, 80, 95, 119, 180],
+  });
+});
