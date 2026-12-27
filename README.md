@@ -99,6 +99,8 @@ Use the position selector next to each file to reorder scans before reading. Pag
 
 If the browser interrupts a drawing or a boundary drag, the editor cancels that gesture. When the device reports the eraser end of a stylus, it erases for that stroke only.
 
+Large projects keep the full keyboard order in the editor. Thumbnails load as you scroll. Filtering a character leaves its original variants available.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.

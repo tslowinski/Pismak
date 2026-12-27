@@ -3538,3 +3538,82 @@ test("library backup validates every copy and merges without touching the active
     await second.close();
   }
 });
+
+test("large projects draw nearby previews, keep the full keyboard order and release offscreen images", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await start(page);
+  await page.click("#project");
+  const p = JSON.parse(await download(page, "#backup"));
+  p.groups = [];
+  p.languages = [];
+  p.options.custom = "";
+  for (let n = 0; n < 400; n++) {
+    const k = JSON.stringify([String.fromCodePoint(0x4e00 + n), 0]);
+    p.imported.push(k);
+    p.ink[k] = {
+      paths: [
+        [
+          [35, 80],
+          [100, 15],
+          [160, 200],
+          [60, 160],
+        ],
+      ],
+    };
+  }
+  await page.setInputFiles("#open", {
+    name: "large.pismak",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(p)),
+  });
+  await expect(page.locator("#manage")).toBeHidden();
+  await page.click('nav [data-step="2"]');
+  const buttons = page.locator("#glyphs button");
+  await expect(buttons).toHaveCount(400);
+  await expect(buttons.first().locator("canvas")).toBeVisible();
+  expect(await page.locator("#glyphs canvas").count()).toBeLessThan(100);
+  const height = () => page.locator("#glyphs").evaluate((g) => g.scrollHeight);
+  const before = await height();
+  await buttons.last().focus();
+  await expect(buttons.last().locator("canvas")).toBeVisible();
+  await expect(buttons.first().locator("canvas")).toHaveCount(0);
+  expect(await height()).toBe(before);
+  await page.keyboard.press("Enter");
+  const last = String.fromCodePoint(0x4e00 + 399);
+  await expect(page.locator("#editing")).toContainText(last);
+  await page.click("#editor .close");
+  await page.fill("#findGlyph", last);
+  await expect(buttons).toHaveCount(1);
+  await expect(buttons.first().locator("canvas")).toBeVisible();
+  await page.fill("#findGlyph", "");
+  await expect(buttons.first().locator("canvas")).toBeVisible();
+  await expect(buttons).toHaveCount(400);
+});
+
+test("starting a new project drops old thumbnails and the previous preview font", async ({
+  page,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  await page.click("#make");
+  await expect(page.locator("#test")).toBeVisible({ timeout: 30000 });
+  const fonts = () =>
+    page.evaluate(
+      () =>
+        Array.from(document.fonts).filter((face) => face.family === "sample")
+          .length,
+    );
+  expect(await fonts()).toBe(1);
+  await page.fill("#test", "Pismak #");
+  await page.click("#project");
+  page.once("dialog", (d) => d.accept());
+  await page.click("#reset");
+  await expect(page.locator("#manage")).toBeHidden();
+  expect(await fonts()).toBe(0);
+  await expect(
+    page.locator("#glyphs canvas,#scanGrid canvas,#pairFirst option"),
+  ).toHaveCount(0);
+  await expect(page.locator("#test")).toHaveValue("");
+});

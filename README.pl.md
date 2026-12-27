@@ -99,6 +99,8 @@ Zmień pozycję pliku na liście przed odczytem. Strony wewnątrz PDF zachowają
 
 Jeśli przeglądarka przerwie rysowanie lub przeciąganie granicy liter, edytor anuluje ten gest. Jeżeli urządzenie rozpoznaje gumkę rysika, działa ona tylko podczas danego ruchu.
 
+Duże projekty zachowują kolejność wszystkich znaków przy nawigacji klawiaturą. Miniatury pojawiają się przy przewijaniu. Filtrowanie znaku pozostawia dostęp do jego wariantów.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.

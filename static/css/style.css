@@ -1996,3 +1996,13 @@ footer button {
 #fitInk {
   min-height: 44px;
 }
+
+.thumbnail {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  flex: none;
+}
+.thumbnail canvas {
+  display: block;
+}

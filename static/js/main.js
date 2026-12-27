@@ -602,7 +602,11 @@ function clearScans() {
   scans = [];
   showOriginal = true;
   $("scanPage").replaceChildren();
-  $("scanGrid").replaceChildren();
+  for (const grid of [$("scanGrid"), $("glyphs")]) {
+    observers.get(grid)?.disconnect();
+    observers.delete(grid);
+    grid.replaceChildren();
+  }
   $("raw").width = 120;
   $("scanView").hidden = true;
 }
@@ -616,7 +620,14 @@ function replace(next, ask = false) {
   files = [];
   setMode(false);
   fileList();
+  if (face) document.fonts.delete(face);
+  face = previewBytes = null;
+  previewVersion = -1;
+  available = new Set();
+  showPairs([]);
   $("test").value = "";
+  $("findGlyph").value = "";
+  $("outsideChars").textContent = $("textGaps").textContent = "";
   $("proof").open = false;
   $("proofGrid").replaceChildren();
   proofPage = 0;
@@ -1130,6 +1141,40 @@ function sourceFor(a) {
     if (source) return source;
   }
 }
+// Reserve the same square for each preview. In large projects only nearby
+// buttons need a backing bitmap. Keep every button in the keyboard sequence.
+// W dużych projektach rysuj tylko widoczne miniatury i sąsiednie wiersze.
+const observers = new WeakMap();
+function thumbnails(root, total) {
+  observers.get(root)?.disconnect();
+  observers.delete(root);
+  if (total < 96 || typeof IntersectionObserver !== "function")
+    return (cell, draw) => cell.append(draw());
+  const sources = new WeakMap();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (observers.get(root) !== observer) return;
+      for (const { target, isIntersecting } of entries) {
+        const { slot, draw } = sources.get(target);
+        if (isIntersecting && !slot.firstChild) slot.append(draw());
+        else if (!isIntersecting && slot.firstChild) {
+          slot.firstChild.width = 0;
+          slot.replaceChildren();
+        }
+      }
+    },
+    { root, rootMargin: "180px 0px" },
+  );
+  observers.set(root, observer);
+  return (cell, draw) => {
+    const slot = document.createElement("div");
+    slot.className = "thumbnail";
+    slot.setAttribute("aria-hidden", "true");
+    cell.append(slot);
+    sources.set(cell, { slot, draw });
+    observer.observe(cell);
+  };
+}
 function review() {
   const s = scans[+$("scanPage").value];
   const visible = active === 2 && !!s;
@@ -1140,6 +1185,8 @@ function review() {
   $("original").setAttribute("aria-pressed", showOriginal);
   $("processed").setAttribute("aria-pressed", !showOriginal);
   const grid = $("scanGrid");
+  const thumb = thumbnails(grid, s.glyphs.length),
+    original = showOriginal;
   grid.style.gridTemplateColumns = "repeat(" + columns + ",minmax(36px,1fr))";
   grid.replaceChildren(
     ...s.glyphs.map((g, i) => {
@@ -1157,16 +1204,18 @@ function review() {
         t("edit") + " " + g.char + " · " + (g.v + 1),
       );
       cell.title = g.char + " · " + (g.v + 1);
-      const image = canvas(120);
-      if (showOriginal) showCrop(image, g.crop);
-      else {
-        image.getContext("2d").drawImage(paint(current, 120), 0, 0);
+      if (!original) {
         const label = document.createElement("span");
         label.textContent = g.char;
         cell.append(label);
       }
       if (current?.warn) cell.className = "warning";
-      cell.append(image);
+      thumb(cell, () => {
+        if (!original) return paint(current, 120);
+        const image = canvas(120);
+        showCrop(image, g.crop);
+        return image;
+      });
       return cell;
     }),
   );
@@ -1223,12 +1272,14 @@ function gallery() {
     " " +
     filled.filter((a) => a[2].warn).length;
   const scroll = $("glyphs").scrollTop;
-  $("glyphs").replaceChildren();
+  const grid = $("glyphs"),
+    thumb = thumbnails(grid, filled.length);
+  const fragment = document.createDocumentFragment();
+  const filter = $("filter").value;
   const query = $("findGlyph").value.normalize("NFC");
   const matches = [];
   for (const a of items) {
-    const g = p.ink[key(a)],
-      filter = $("filter").value;
+    const g = p.ink[key(a)];
     if (
       !a[0].includes(query) ||
       (filter === "empty" && g) ||
@@ -1251,9 +1302,10 @@ function gallery() {
       b.classList.add("reviewGlyph");
       b.title = g.reasons?.map(t).join(" · ") || t("review");
     }
-    if (g) b.append(paint(g, 80));
-    $("glyphs").append(b);
+    if (g) thumb(b, () => paint(g, 80));
+    fragment.append(b);
   }
+  grid.replaceChildren(fragment);
   $("noGlyph").hidden = !!matches.length;
   $("glyphs").hidden = !matches.length;
   $("glyphs").scrollTop = scroll;
