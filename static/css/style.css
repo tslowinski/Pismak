@@ -725,17 +725,26 @@ summary:focus-visible,
 #languages {
   padding: 10px;
 }
+#choices label {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+#choices small {
+  margin-inline-start: auto;
+  font-weight: normal;
+}
 #choices label,
 #languages label {
   margin: 0;
 }
-#languages label:first-child {
+#languages > label:first-child {
   position: sticky;
   top: 0;
   background: white;
   z-index: 1;
 }
 #search {
+  flex: 1;
   min-width: 0;
   width: 100%;
 }

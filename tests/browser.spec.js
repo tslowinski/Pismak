@@ -3882,3 +3882,42 @@ test("eight additional sheet languages print diacritics in both cases and native
   const pdf = await download(page, "#one");
   expectA4(pdf);
 });
+
+test("language search accepts native names, accents and codes without changing selection order", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await page.click("#select");
+  await page.uncheck("#choices input[value=pl]");
+  const search = page.locator("#search");
+  await search.fill("  Cymraeg  ");
+  await page.check("#choices input[value=cy]");
+  await search.fill("DE");
+  await expect(page.locator("#choices label:visible")).toHaveCount(1);
+  await page.check("#choices input[value=de]");
+  await search.fill("Francais");
+  await expect(page.locator("#choices input[value=fr]")).toBeVisible();
+  await search.fill("wloski");
+  await expect(page.locator("#choices input[value=it]")).toBeVisible();
+  await search.fill("Irish");
+  await expect(page.locator("#choices input[value=ga]")).toBeVisible();
+  await search.fill("niewystepujacy");
+  await expect(page.locator("#noLanguages")).toBeVisible();
+  await search.press("Escape");
+  await expect(page.locator("#select")).toBeFocused();
+  await page.click("#select");
+  await expect(search).toHaveValue("");
+  await expect(page.locator("#choices label:visible")).toHaveCount(40);
+  expect(
+    await page
+      .locator("#languages")
+      .evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThan(2);
+  await expect
+    .poll(async () => (await record(page)).languages)
+    .toEqual(["cy", "de"]);
+  await page.click("#select");
+  await page.selectOption("#ui", "en");
+  await expect(page.locator("#selected")).toHaveText(/Welsh, German/i);
+});

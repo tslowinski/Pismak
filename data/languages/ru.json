@@ -1,4 +1,5 @@
 {
   "script": "cyrillic",
-  "letters": "+ё"
+  "letters": "+ё",
+  "native": "русский"
 }

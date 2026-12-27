@@ -1,4 +1,5 @@
 {
   "script": "latin",
-  "letters": "+áæðéíóöúýþ"
+  "letters": "+áæðéíóöúýþ",
+  "native": "íslenska"
 }

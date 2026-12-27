@@ -1,4 +1,5 @@
 {
   "script": "latin",
-  "letters": "+ñü"
+  "letters": "+ñü",
+  "native": "euskara"
 }

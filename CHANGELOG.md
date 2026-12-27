@@ -15,6 +15,7 @@
 - Coalesce rapid changes during autosave while retaining conflict recovery between tabs.
 - Fill empty project slots from another file with a count before import and a single undo.
 - Add A4 alphabets and practice sentences in Albanian, Basque, Bosnian, Irish, Macedonian, Maltese, Scottish Gaelic and Welsh.
+- Find sheet languages by local, English or Polish name or two-letter code. Preserve selection order across UI languages.
 
 ## 0.21.0 · 2026-12-26
 

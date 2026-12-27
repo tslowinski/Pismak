@@ -66,6 +66,8 @@ W **Ustawieniach wydruku** przycisk **Arkusz próbny** pokazuje do sześciu znak
 
 Do wyboru jest 40 języków arkusza. Tekst do przepisania pochodzi z pierwszego języka w zestawie. Aby przećwiczyć konkretny tekst, wybierz jeden język. Lista języków odczytu OCR jest osobna.
 
+W wyszukiwarce języków wpisz np. `Cymraeg`, `walijski` albo `cy`. Możesz pomijać akcenty. Pełny dwuliterowy kod ma pierwszeństwo. Kolejność wyboru pozostaje taka sama po zmianie języka interfejsu.
+
 ## Font ze zwykłej kartki
 
 W **Skany → Tekst ciągły** dodaj zdjęcia JPG, PNG lub wielostronicowy PDF bez kodu QR. Jedna partia obejmuje do 20 stron i 48 MB, do 32 megapikseli na zdjęcie. Przy bardzo gęstych dokumentach podziel materiał na mniejsze partie. Pisz od lewej do prawej. Do korekcji perspektywy sfotografuj jasną kartkę na ciemnym tle z widocznymi czterema narożnikami. Filtr kratek i linii można wyłączyć, jeśli usuwa część pisma.

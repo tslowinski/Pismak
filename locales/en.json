@@ -56,6 +56,7 @@
   "create_your": "Create your",
   "choose_characters_and_print_your_handwriting_template": "Choose characters and print your handwriting template.",
   "languages": "Languages",
+  "noLanguages": "No language found. Try the local name or a language code such as cy.",
   "find_language": "Find language",
   "characters": "Characters",
   "symbols_ligatures_and_custom_characters": "Symbols, ligatures and custom characters",

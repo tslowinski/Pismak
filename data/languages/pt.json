@@ -1,4 +1,5 @@
 {
   "script": "latin",
-  "letters": "+áâãàçéêíóôõúü"
+  "letters": "+áâãàçéêíóôõúü",
+  "native": "português"
 }

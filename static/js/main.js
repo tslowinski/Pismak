@@ -1,3 +1,4 @@
+import { languages } from "@pismak/catalog";
 import { matcher, usable } from "../../app/processing/personal";
 import { download } from "./download";
 import { notebook } from "./notebook";
@@ -220,17 +221,59 @@ function checkbox(parent, k, label, kind, hint) {
   }
   $(parent).append(l);
   c.onchange = () => {
-    p[kind] = all("." + kind + ":checked").map((el) => el.value);
+    const selected = all("." + kind + ":checked").map((el) => el.value);
+    // The first selected language supplies the handwriting passage. Keep
+    // this order even when the interface language changes the sort order.
+    p[kind] =
+      kind === "languages"
+        ? [
+            ...new Set([
+              ...p.languages.filter((k) => selected.includes(k)),
+              ...selected,
+            ]),
+          ]
+        : selected;
     update();
   };
+  return l;
 }
+function foldLanguage(text) {
+  return text
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replaceAll("ł", "l")
+    .replaceAll("ø", "o")
+    .replaceAll("đ", "d")
+    .replaceAll("ß", "ss");
+}
+const otherNames = new Intl.DisplayNames(ui === "pl" ? "en" : "pl", {
+  type: "language",
+});
+const languageRows = [];
 for (const k of [
   "pl",
   ...langs
     .filter((c) => c !== "pl")
     .sort((a, b) => display.of(a).localeCompare(display.of(b), ui)),
-])
-  checkbox("choices", k, display.of(k), "languages");
+]) {
+  const local = languages[k].native;
+  const title = display.of(k);
+  const label = checkbox(
+    "choices",
+    k,
+    title,
+    "languages",
+    local.toLowerCase() === title.toLowerCase() ? k : local + " · " + k,
+  );
+  label.querySelector("small").lang = k;
+  languageRows.push({
+    label,
+    code: k,
+    names: [title, local, otherNames.of(k)].map(foldLanguage),
+  });
+}
 categories.forEach((g, i) =>
   checkbox(
     i < 4 ? "types" : "extras",
@@ -298,7 +341,12 @@ $("fit").onclick = () => {
 $("select").onclick = () => {
   $("languages").hidden = !$("languages").hidden;
   $("select").setAttribute("aria-expanded", !$("languages").hidden);
-  if (!$("languages").hidden) $("search").focus();
+  if (!$("languages").hidden) {
+    $("search").value = "";
+    $("search").oninput();
+    $("languages").scrollTop = 0;
+    $("search").focus();
+  }
 };
 function hideMenu() {
   $("languages").hidden = true;
@@ -309,17 +357,24 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (!$("languages").hidden) $("select").focus();
     hideMenu();
     $("alert").hidden = true;
   }
 });
-$("search").oninput = () =>
-  all("#choices label").forEach(
-    (l) =>
-      (l.hidden = !l.textContent
-        .toLowerCase()
-        .includes($("search").value.toLowerCase())),
-  );
+$("search").oninput = () => {
+  const q = foldLanguage($("search").value);
+  const codeOnly = langs.includes(q);
+  let count = 0;
+  for (const { label, code, names } of languageRows) {
+    label.hidden = codeOnly
+      ? code !== q
+      : !names.some((name) => name.includes(q));
+    if (!label.hidden) count++;
+  }
+  $("noLanguages").hidden = !!count;
+  $("languages").scrollTop = 0;
+};
 for (const k in defaults)
   $(k).oninput = () => {
     p.options[k] = typeof defaults[k] === "boolean" ? $(k).checked : $(k).value;

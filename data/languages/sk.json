@@ -1,4 +1,5 @@
 {
   "script": "latin",
-  "letters": "+áäčďéíĺľňóôŕšťúýž"
+  "letters": "+áäčďéíĺľňóôŕšťúýž",
+  "native": "slovenčina"
 }

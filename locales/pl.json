@@ -56,6 +56,7 @@
   "create_your": "Stwórz swój",
   "choose_characters_and_print_your_handwriting_template": "Wybierz znaki i pobierz szablon do wypełnienia ręcznie.",
   "languages": "Języki",
+  "noLanguages": "Nie znaleziono języka. Spróbuj nazwy angielskiej lub kodu, np. cy.",
   "find_language": "Szukaj języka",
   "characters": "Zestaw znaków",
   "symbols_ligatures_and_custom_characters": "Symbole, ligatury i własne znaki",

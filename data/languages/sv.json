@@ -1,4 +1,5 @@
 {
   "script": "latin",
-  "letters": "+åäö"
+  "letters": "+åäö",
+  "native": "svenska"
 }

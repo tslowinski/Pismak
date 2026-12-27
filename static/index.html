@@ -69,14 +69,16 @@
           <label id="langLabel">{{languages}}</label>
           <button
             id="select"
+            aria-controls="languages"
             aria-labelledby="langLabel selected"
             aria-expanded="false"
           >
             <span id="selected"></span><span data-icon="down"></span>
           </button>
           <div id="languages" hidden>
-            <label>{{find_language}}<input type="search" id="search" /></label>
+            <label>{{find_language}}<input type="search" id="search" autocomplete="off" spellcheck="false" aria-controls="choices" /></label>
             <div id="choices"></div>
+            <p id="noLanguages" role="status" hidden>{{noLanguages}}</p>
           </div>
         </div>
         <div class="field">

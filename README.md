@@ -66,6 +66,8 @@ Under **Print settings**, the **Calibration sheet** button lists up to six chara
 
 There are 40 sheet languages. The first selected language supplies the practice passage. Choose one language to practise a particular passage. These sets are separate from the OCR language menu.
 
+Search the language list for `Cymraeg`, `Welsh` or `cy`. You can omit accents. Exact two-letter codes take priority. Languages keep their selection order even if you switch the interface language.
+
 ## Make a font from a handwritten page
 
 In **Scans → Free handwriting**, add JPEGs, PNGs or multi-page PDFs without a QR code. Each batch supports up to 20 pages and 48 MB, with 32 megapixels per photo. Split dense documents into smaller batches if needed. Use left-to-right text. For automatic perspective correction, photograph a light sheet on a dark background with all four corners visible. Turn off rule removal if it erases strokes.
