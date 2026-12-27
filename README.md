@@ -20,6 +20,8 @@ Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Sav
 
 **First print.** Download the [short Polish A4 starter](examples/Start-A4.pdf). Fill in the 16 cells on the first page. The second page has an optional continuous writing exercise. Print at 100% and include all four corner markers and the QR code in the scan. Use sheet mode to import it. Review the glyphs, type “Zażółć gęślą jaźń!” in the preview and download your font.
 
+[Try connected writing](docs/beta.md) with the same page in both modes. The [measurement guide](docs/recognition.md) covers synthetic joins, punctuation and an optional offline five-font comparison.
+
 ## Create a font
 
 1. Combine character sets from 40 languages, select individual characters, add custom Unicode text or include symbols and ligatures. Shared letters appear once. You can request up to five forms of each character.

@@ -24,6 +24,8 @@ Nawet przy takich kontrolowanych łączeniach większość wierszy wymaga korekt
 
 Zamień `--joined` na `--punctuation`, by dodać syntetyczną kropkę do tych samych wierszy. Przy znanej transkrypcji pole `dots` zlicza końcowe granice w przerwie między ostatnią kreską a kropką. Test nie mierzy rozpoznawania interpunkcji.
 
+Dla połączeń cienkich, mieszanych i grubych wersja 0.23.0 trafiła w końcową przerwę odpowiednio 257, 258 i 252 razy na 276 prób. Przed osobną obsługą interpunkcji (commit `4fa3a33`) wyniki wynosiły 141, 116 i 145. Sztuczna kropka to prostokąt 9 × 10 px za ostatnią literą.
+
 ## Moje znaki w 0.22.0
 
 Ten tryb porównuje osobne znaki z literami i cyframi w projekcie bez ostrzeżeń. Uwzględnia wypełnienie, kierunki krawędzi i proporcje. Podobieństwo w skali do 100 nie oznacza prawdopodobieństwa. Brakująca litera może zostać pomylona z inną, a litery stykające się mogą dać jedną propozycję. Puste wiersze uzupełnij ręcznie. Przed potwierdzeniem sprawdź zamienniki i dopisz spacje.
@@ -31,6 +33,25 @@ Ten tryb porównuje osobne znaki z literami i cyframi w projekcie bez ostrzeże�
 Próba rozpoznawania na danych [Ben Williams, Character Trajectories, UCI](https://doi.org/10.24432/C58G7V) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Z prędkości i nacisku rysika odtworzyliśmy ruch ręki jednej osoby. Próbki 20 małych liter pisanych jednym pociągnięciem ułożyliśmy w sztuczne wiersze. Po przetasowaniu z ziarnem 42 odłożyliśmy po pięć wzorów każdej litery. Spośród 2758 pozostałych liter pierwsza propozycja była poprawna 2209 razy przy jednym wzorze i 2506 razy przy pięciu. Przy pięciu wzorach jedna z dwóch propozycji była poprawna 2681 razy. Brak odczytu liczyliśmy jako błąd. Na tych próbkach porównywaliśmy metody. Próba nie określa skuteczności dla innych osób, znaków diakrytycznych ani pisma łączonego.
 
 Aby powtórzyć próbę, pobierz oryginalny ZIP z podanej wyżej strony UCI. W osobnym środowisku testowym z pakietami NumPy i SciPy uruchom `npm run build`, a potem `npm run test:patterns -- /ścieżka/do/character+trajectories.zip`. Użyj tego samego środowiska Pythona dla obu poleceń. Skrypt sprawdza sumę kontrolną archiwum i nie wysyła próbek na serwer. Wyniki JSON obejmują po 1, 3 lub 5 wzorów i cztery sposoby rysowania. Liczby powyżej dotyczą wariantu `clear`. Pole `correct` zlicza trafienia pierwszej propozycji, `topTwo` uwzględnia też trafne zamienniki, a `unaligned` podaje liczbę liter w wierszach o błędnej liczbie propozycji. Każdą wartość odnoś do liczby wszystkich liter `total`.
+
+## Dodatkowe odczyty w 0.23.0
+
+Po zbudowaniu paczki uruchom `npm run test:ocr -- --careful`. Do próby pisma łączonego przygotuj w jednym folderze lokalne pliki TTF pięciu krojów z Google Fonts. Uruchom dwukrotnie `npm run test:ocr -- --cursive=/ścieżka/do/fontów`, za drugim razem dodając `--careful`. Skrypt nie pobiera fontów. Każdym krojem w rozmiarze 89 px renderuje trzy grupy zdań. W tej próbie pomija ukraiński, żeby nie korzystać z kroju zastępczego dla cyrylicy. Pojedyncze znaki mogą nadal pochodzić z innego kroju.
+
+| Krój | Nazwa lokalna | SHA-256 |
+| --- | --- | --- |
+| [Playwrite PL](https://github.com/google/fonts/tree/main/ofl/playwritepl) | `playwritepl.ttf` | `f1c9acaad13fddb86bc37be5c54f0b5b6afcede87a2237a5c8421411e20bcba3` |
+| [Marck Script](https://github.com/google/fonts/tree/main/ofl/marckscript) | `marckscript.ttf` | `504de8cc6f919163bc9afb67b9bc208d258230c5e8d00cb82ec52474f9fafc3b` |
+| [Dancing Script](https://github.com/google/fonts/tree/main/ofl/dancingscript) | `dancingscript.ttf` | `21808625578fe8d8cd10cb684be546dca077b27cd03a53a2f1ec11dc743c924c` |
+| [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico) | `pacifico.ttf` | `5b6c0d5334a7bf77dea52b975c5a0c408878c0f7115ed5b6fb151f634b7bf701` |
+| [Allura](https://github.com/google/fonts/tree/main/ofl/allura) | `allura.ttf` | `9c142b2e515832c0dfc4ff8b8ea18f40314943bf937b72e2b23c4661bac14cc6` |
+
+| Obrazy | Wiersze | Zgodne wiersze, 0.22.0 → dodatkowe | Błędy znakowe, 0.22.0 → dodatkowe |
+| --- | ---: | ---: | ---: |
+| Pięć krojów pisma łączonego | 450 | 230 → 238 | 635 → 506 |
+| Zestaw standardowy, sześć języków | 432 | 299 → 299 | 214 → 210 |
+
+Porównaliśmy domyślny odczyt 0.22.0 z dodatkowymi odczytami 0.23.0. Te same obrazy służyły do porównywania metod w trakcie prac. W próbie pisma łączonego 28 wierszy wymagało mniej poprawek, 416 tyle samo, a 6 więcej. Dwa wcześniej poprawne wiersze odczytano błędnie. Trzy grupy zawierają łącznie 90 wierszy alfabetem łacińskim powtarzanych dla każdego kroju. To obrazy syntetyczne o powtarzalnej treści. Brakuje niezależnej próby pisma odręcznego. Dodatkowe odczyty są opcjonalne. Sprawdź słowa i akcenty na oryginale.
 
 ## Tekst bez kratek
 

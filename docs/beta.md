@@ -4,6 +4,13 @@
 
 Pick one task. Use a separate browser profile or back up your project as a .pismak file first. The beta can split letters incorrectly. Work on a copy. Non-commercial use is free. Commercial use requires a paid [license](licensing.md) in advance.
 
+## Try connected writing in 0.23.0
+
+1. **Start without reference letters.** Write “Little letters.” and “Will it work?” on two lines in your usual style. Leave spaces between words. Use the same image twice under **Free handwriting**. Pick English first with the extra readings off, then with them on. Before editing, count missing lines, incorrect words and dropped punctuation separately. The extra passes take longer and may also introduce errors.
+2. **Check a boundary.** Correct the transcription, then choose **Zoom cuts**. Move to a pair of connected letters and shift the boundary by one pixel. Undo and redo. Insert a missing letter elsewhere and check the first boundary. Compare the dot in the sample with the page.
+3. **Try your own references.** Save several reviewed variants of a, m and t. Choose **My connected writing** for a fresh image of “mat tam”. Connect the strokes within each word. Check the space, the second choices and the cuts before confirming. Try a letter missing from the project. Expect to type it yourself.
+4. **Report the outcome.** Include the mode, whether extra readings were enabled, the number of distinct reference letters and how many cuts needed manual adjustment. Share counts, device and browser only. See [measurements and limitations](recognition.md).
+
 ## Without a printer
 
 1. Open Help and run the beta compatibility check. Reading 017 should show OK. A browser may expose storage features while blocking writes. Test saving separately.

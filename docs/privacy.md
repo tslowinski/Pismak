@@ -20,4 +20,4 @@ A .pismak-library file contains all named copies including glyph outlines, copy 
 
 A downloaded PNG may contain the entire handwritten page. A TXT file may reveal the original words. A `.pismak-library` file contains named copies with drawings and author information. Adding glyphs from another project copies drawings without the author data. Get permission before using them. Removing a local project does not remove downloaded copies. Keep these files out of public issues.
 
-**My glyphs** creates temporary reference patterns in memory for recognition. Exporting only characters in the preview can reveal which letters were used.
+**My glyphs** and **My connected writing** build temporary reference patterns in memory from the open project. Additional OCR passes process image copies on this device. These modes do not upload examples or train a shared model. Exporting only characters in the preview can reveal which letters were used.

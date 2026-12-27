@@ -20,6 +20,8 @@ Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A
 
 **Pierwszy wydruk.** Pobierz [krótki arkusz startowy A4](examples/Start-A4.pdf). Na pierwszej stronie wpisz 16 znaków. Druga strona to ćwiczenie pisma ciągłego. Możesz zacząć od samej pierwszej strony. Drukuj w skali 100%, zachowaj cztery narożne znaczniki i kod QR. Dodaj skan w trybie arkuszy. Po sprawdzeniu liter wpisz w podglądzie „Zażółć gęślą jaźń!” i pobierz font.
 
+[Sprawdź pismo łączone](docs/beta.pl.md) na tej samej kartce w obu trybach. [Instrukcja pomiarów](docs/recognition.pl.md) obejmuje sztuczne połączenia, interpunkcję i opcjonalne porównanie pięciu krojów offline.
+
 ## Tworzenie fontu
 
 1. Połącz zestawy z 40 języków, zaznacz pojedyncze znaki, wpisz własny tekst Unicode lub dodaj symbole i ligatury. Wspólne litery pojawią się raz. Możesz przygotować do pięciu wariantów każdego znaku.

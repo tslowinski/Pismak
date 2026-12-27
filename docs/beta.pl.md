@@ -4,6 +4,13 @@
 
 Wybierz jedną próbę. Zacznij w osobnym profilu przeglądarki lub zapisz bieżący projekt do pliku .pismak. Wersja beta może błędnie rozdzielać litery. Pracuj na kopii. Użytek niekomercyjny jest bezpłatny, komercyjny wymaga wcześniejszej płatnej [licencji](licensing.pl.md).
 
+## Sprawdź pismo łączone w 0.23.0
+
+1. **Zacznij bez wzorów.** Napisz swoim zwykłym pismem „Żółta łódka.” i „Czy już płynie?” w dwóch wierszach. Zostaw odstępy między słowami. Wczytaj ten sam obraz dwa razy w trybie **Tekst ciągły**. Wybierz język polski, najpierw bez dodatkowych odczytów, potem z nimi. Przed korektą policz osobno brakujące wiersze, błędne słowa i pominięte znaki interpunkcyjne. Dodatkowe odczyty trwają dłużej i mogą wprowadzić nowe błędy.
+2. **Sprawdź granicę.** Popraw tekst i kliknij **Powiększ podział**. Wybierz dwie połączone litery, przesuń granicę o piksel, cofnij i ponów zmianę. Dopisz brakującą literę w innym miejscu i sprawdź pierwszą granicę. Porównaj kropkę w próbce z oryginałem.
+3. **Użyj własnych wzorów.** Zapisz kilka sprawdzonych wariantów liter a, m i t. Wybierz **Moje pismo łączone** i wczytaj nowy obraz z napisem „mat tam”. Połącz litery wewnątrz słów. Sprawdź spację, alternatywne litery i granice przed zatwierdzeniem. Spróbuj dodać literę, której brakuje w projekcie. Trzeba będzie wpisać ją ręcznie.
+4. **Opisz wynik.** Podaj tryb, stan dodatkowych odczytów, liczbę różnych znaków we wzorach i liczbę granic wymagających poprawy. Wystarczą liczby, urządzenie i przeglądarka. Zobacz [pomiary i ograniczenia](recognition.pl.md).
+
 ## Bez drukarki
 
 1. W Pomocy otwórz test zgodności. Kliknij **Uruchom test**. Odczyt 017 powinien dać OK. Funkcje przeglądarki mogą być dostępne mimo blokady zapisu. Sprawdź zapis osobno.

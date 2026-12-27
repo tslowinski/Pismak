@@ -13,6 +13,7 @@
 - Powiększenie i przyciski przesuwania granicy sąsiednich liter o piksel na małym ekranie.
 - Podział liter łączonych obok odrębnego znaku interpunkcyjnego i pomiar granic przed kropką.
 - Zachowanie błędu importu i liczby odtworzonych kopii po odświeżeniu biblioteki w tle.
+- Rozszerzone testy paczki przenośnej, opis prywatności i opcjonalna próba OCR na pięciu krojach.
 
 ## 0.22.0 · 2026-12-27
 

@@ -24,6 +24,8 @@ Even on these controlled joins, most lines require a correction. For thick strok
 
 Replace `--joined` with `--punctuation` for the same rows with a synthetic period. With a known transcript, `dots` counts final boundaries in the gap between the last stroke and the period. This test does not measure recognition of punctuation.
 
+For thin, mixed and thick strokes respectively, 0.23.0 placed 257, 258 and 252 cuts in the final gap out of 276. Before treating punctuation separately (commit `4fa3a33`) these counts were 141, 116 and 145. The dot is a fixed 9 × 10 px rectangle placed after the last letter.
+
 ## My glyphs in 0.22.0
 
 This optional mode matches separate marks against existing project letters and digits without warning flags. It compares ink coverage, edge directions and aspect ratio. Similarity out of 100 is not a probability. A character absent from the reference set can be mistaken for another. Touching letters can become one suggestion. An empty result can be transcribed manually. Check alternatives and add word spaces before confirming.
@@ -31,6 +33,25 @@ This optional mode matches separate marks against existing project letters and d
 Exploratory test using [Ben Williams, Character Trajectories, UCI](https://doi.org/10.24432/C58G7V) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). We integrated stylus velocities, cropped by pressure and rendered the 20 single-stroke lowercase letter classes from one writer in artificial rows. With shuffle seed 42, five examples per letter were reserved as templates. Of the 2758 other letters, the first suggestion was correct 2209 times with one template per letter and 2506 times with five. In the latter case one of the first two suggestions was correct 2681 times. Unread rows count as errors. We used these examples to compare methods. They cannot establish accuracy for other writers, diacritics or connected script.
 
 To repeat the experiment, download the original ZIP from the UCI link above. In a separate test environment with NumPy and SciPy installed, run `npm run build` then `npm run test:patterns -- /path/to/character+trajectories.zip`. Use the same Python environment for both commands. The script checks the ZIP digest and never sends the samples to a server. It outputs JSON for each combination of 1, 3 or 5 references per letter and four rendering settings. The results above refer to `clear`. In each record, `correct` is the number of first choices matching the original, `topTwo` includes correct alternatives, and `unaligned` counts all letters in rows with the wrong number of suggestions. All three are relative to `total`.
+
+## Extra readings in 0.23.0
+
+After building the package, run `npm run test:ocr -- --careful`. For the cursive test, place local copies of the five Google Fonts TTF files below in one folder and run `npm run test:ocr -- --cursive=/path/to/fonts` twice, adding `--careful` on the second run. The script does not download fonts. It renders all three phrase groups using each font at 89 px. The cursive test omits Ukrainian to avoid fallback for Cyrillic. Some individual characters can still use fallback fonts.
+
+| Font | Local name | SHA-256 |
+| --- | --- | --- |
+| [Playwrite PL](https://github.com/google/fonts/tree/main/ofl/playwritepl) | `playwritepl.ttf` | `f1c9acaad13fddb86bc37be5c54f0b5b6afcede87a2237a5c8421411e20bcba3` |
+| [Marck Script](https://github.com/google/fonts/tree/main/ofl/marckscript) | `marckscript.ttf` | `504de8cc6f919163bc9afb67b9bc208d258230c5e8d00cb82ec52474f9fafc3b` |
+| [Dancing Script](https://github.com/google/fonts/tree/main/ofl/dancingscript) | `dancingscript.ttf` | `21808625578fe8d8cd10cb684be546dca077b27cd03a53a2f1ec11dc743c924c` |
+| [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico) | `pacifico.ttf` | `5b6c0d5334a7bf77dea52b975c5a0c408878c0f7115ed5b6fb151f634b7bf701` |
+| [Allura](https://github.com/google/fonts/tree/main/ofl/allura) | `allura.ttf` | `9c142b2e515832c0dfc4ff8b8ea18f40314943bf937b72e2b23c4661bac14cc6` |
+
+| Images | Rows | Exact rows, 0.22.0 → extra | Character edits, 0.22.0 → extra |
+| --- | ---: | ---: | ---: |
+| Five cursive fonts | 450 | 230 → 238 | 635 → 506 |
+| Standard, six languages | 432 | 299 → 299 | 214 → 210 |
+
+We compared the default 0.22.0 recognition with 0.23.0 using extra readings. We used the same images to compare approaches during development. For the cursive fonts, 28 lines needed fewer edits, 416 the same number and 6 more. Two previously correct rows became incorrect. The three groups contain 90 distinct Latin-script test lines, repeated for each font. These are synthetic inputs, with repeated content and no independent handwriting sample. The extra passes are optional. Check the original image, especially for spelling and accents.
 
 ## Free handwriting
 

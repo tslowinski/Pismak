@@ -6,6 +6,38 @@ const { spawn } = require("node:child_process");
 const { createInterface } = require("node:readline");
 const { version } = require("../package.json");
 const groups = require("../tests/ocr-phrases.json");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
+const directory = process.argv
+  .find((a) => a.startsWith("--cursive="))
+  ?.slice("--cursive=".length);
+const careful = process.argv.includes("--careful");
+const faces = [
+  "playwritepl",
+  "marckscript",
+  "dancingscript",
+  "pacifico",
+  "allura",
+];
+if (directory === "")
+  throw Error("Supply a local directory with five TTF files");
+
+// Use only locally supplied files. The app remains offline throughout the run.
+// Wczytaj kroje z lokalnego katalogu już po odłączeniu sieci.
+async function installFaces(page) {
+  for (const name of faces) {
+    const base = readFileSync(path.join(directory, name + ".ttf")).toString(
+      "base64",
+    );
+    await page.evaluate(
+      async ([id, encoded]) => {
+        const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+        document.fonts.add(await new FontFace("trial" + id, bytes).load());
+      },
+      [name, base],
+    );
+  }
+}
 
 function distance(target, observed) {
   const a = Array.from(target),
@@ -43,8 +75,9 @@ async function render({ sample, variant, rows }) {
     g.rotate(extra ? -0.035 : -0.05);
     g.filter = "blur(1px)";
   }
-  const font =
-    variant === "plain"
+  const font = variant.startsWith("trial")
+    ? "89px " + variant
+    : variant === "plain"
       ? "72px Manrope"
       : (short ? 96 : extra ? 92 : 87) + "px Caveat";
   await document.fonts.load(font);
@@ -56,7 +89,7 @@ async function render({ sample, variant, rows }) {
 }
 async function measure(page, sample, variant, lang, rows) {
   await page.selectOption("#ocr", lang);
-  if (process.argv.includes("--careful")) await page.check("#careful");
+  if (careful) await page.check("#careful");
   const encoded = await page.evaluate(render, { rows, variant, sample });
   await page.setInputFiles("#files", {
     name: "qa.jpg",
@@ -74,6 +107,7 @@ async function measure(page, sample, variant, lang, rows) {
   const errors = text.map((s, i) => distance(rows[i], s));
   const result = {
     sample,
+    careful,
     lang,
     variant,
     lines: rows.length,
@@ -125,10 +159,15 @@ async function run() {
     await page.reload();
     await page.click('nav [data-step="1"]');
     await page.click("#writing");
+    if (directory) await installFaces(page);
+    const variants = directory
+      ? faces.map((name) => "trial" + name)
+      : ["plain", "hand", "slant", "photo"];
     const totals = { lines: 0, characters: 0, exact: 0, edits: 0 };
     for (const [sample, source] of Object.entries(groups))
-      for (const variant of ["plain", "hand", "slant", "photo"])
+      for (const variant of variants)
         for (const [lang, rows] of Object.entries(source)) {
+          if (directory && lang === "ukr") continue;
           const result = await measure(page, sample, variant, lang, rows);
           for (const field of Object.keys(totals))
             totals[field] += result[field];

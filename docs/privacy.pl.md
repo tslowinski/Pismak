@@ -20,4 +20,4 @@ Plik .pismak-library zawiera wszystkie nazwane kopie wraz z konturami liter, naz
 
 Pobrane pliki PNG mogą zawierać całą odręczną stronę. TXT może ujawnić treść wierszy. Plik `.pismak-library` zawiera nazwane kopie projektów, rysunki i dane autorów. Import wzorów z drugiego pliku przenosi rysunki, bez danych jego autora. Upewnij się, że masz zgodę na ich wykorzystanie. Usunięcie projektu w aplikacji nie usuwa pobranych kopii. Nie dołączaj tych plików do publicznych zgłoszeń.
 
-Tryb **Moje znaki** tworzy wzory porównawcze w pamięci na czas odczytu. Eksport znaków z podglądu ogranicza zakres fontu. Na podstawie takiego pliku można ustalić, których liter użyto.
+Tryby **Moje znaki** i **Moje pismo łączone** tworzą w pamięci tymczasowe wzory z otwartego projektu. Dodatkowe odczyty OCR przetwarzają kopie obrazu na tym urządzeniu. Żaden z tych trybów nie wysyła próbek ani nie uczy wspólnego modelu. Eksport znaków z podglądu ogranicza zakres fontu. Na podstawie takiego pliku można ustalić, których liter użyto.

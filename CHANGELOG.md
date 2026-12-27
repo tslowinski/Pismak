@@ -13,6 +13,7 @@
 - Add zoom and one-pixel controls for neighboring letters on narrow screens.
 - Keep joined letter cuts beside a separated punctuation mark and add a period benchmark.
 - Keep import errors and restored copy counts visible after an asynchronous library refresh.
+- Extend portable beta checks, document data handling and publish an optional five-font OCR comparison.
 
 ## 0.22.0 · 2026-12-27
 
