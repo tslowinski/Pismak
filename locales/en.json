@@ -1,4 +1,12 @@
 {
+  "backupShelf": "Download library",
+  "restoreShelf": "Import library",
+  "shelfHint": "The .pismak-library file contains named copies only. Save the current project as a copy first. The file limit is 64 MB.",
+  "libraryReady": "Library file prepared.",
+  "confirmLibrary": "Add copies to the library? Previously saved copies will be skipped. Copies in this file",
+  "addedLibrary": "Copies added",
+  "libraryLimit": "Library exceeds 64 MB. Transfer projects individually.",
+  "libraryWriteFailed": "No copies were saved. Check the available browser storage.",
   "clipNotice": "Part of the glyph is outside the canvas. Fit it before drawing or saving to avoid losing strokes.",
   "fitInk": "Center and fit glyph",
   "textInstructions": "Download the current lines or load a UTF-8 TXT draft. Leave a blank line to skip a row. Choose “Match to lines” to apply changes.",

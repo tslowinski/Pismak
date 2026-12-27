@@ -449,6 +449,78 @@ export async function savedProject(id, remove = false) {
   if (!saved) throw Error("missingCopy");
   return saved;
 }
+// A library backup contains named snapshots only. No automatic recovery
+// records, active tab revisions, OCR drafts or source scans.
+const libraryLimit = 64 * 1024 * 1024;
+export async function packLibrary() {
+  const index = await savedProjects();
+  if (!index.length) throw Error("noSaved");
+  const parts = ['{"pismakLibrary":1,"copies":['];
+  let size = parts[0].length + 2;
+  for (const { id, name } of index) {
+    const project = await savedProject(id);
+    const part = new Blob([
+      parts.length === 1 ? "" : ",",
+      JSON.stringify({ id, name, project }),
+    ]);
+    size += part.size;
+    if (size > libraryLimit) throw Error("libraryLimit");
+    parts.push(part);
+  }
+  return new Blob([...parts, "]}"], { type: "application/json" });
+}
+
+export async function readLibrary(file) {
+  if (file.size > libraryLimit) throw Error("libraryLimit");
+  const data = JSON.parse(
+    new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()),
+  );
+  if (
+    data?.pismakLibrary !== 1 ||
+    !Array.isArray(data.copies) ||
+    !data.copies.length
+  )
+    throw Error("badfile");
+  const unique = new Set();
+  return data.copies.map(({ id, name, project }) => {
+    if (
+      typeof id !== "string" ||
+      !/^\d{13}(?:-\d{1,10}){4}$/.test(id) ||
+      unique.has(id) ||
+      typeof name !== "string" ||
+      !name.trim() ||
+      name.length > 64
+    )
+      throw Error("badfile");
+    unique.add(id);
+    const created = Number(id.split("-")[0]);
+    if (!Number.isFinite(new Date(created).getTime())) throw Error("badfile");
+    const validated = validate(project);
+    return {
+      entry: { id, name, created, glyphs: Object.keys(validated.ink).length },
+      project: validated,
+    };
+  });
+}
+
+// Read existing IDs and append new snapshots within a single transaction.
+// Jedna transakcja dla indeksu i rysunków. Nie zastępuj kopii ani bieżącej pracy.
+export function restoreLibrary(copies) {
+  return transaction("readwrite", (store) => {
+    const report = { result: 0 };
+    const keys = store.getAllKeys(IDBKeyRange.bound("shelf-", "shelf-~"));
+    keys.onsuccess = () => {
+      const present = new Set(keys.result);
+      for (const { entry, project } of copies) {
+        if (present.has("shelf-" + entry.id)) continue;
+        store.add(project, "saved-" + entry.id);
+        store.add(entry, "shelf-" + entry.id);
+        report.result++;
+      }
+    };
+    return report;
+  });
+}
 // Keep the original five flag positions for earlier QR codes.
 const sheetFlags = [
   "order",

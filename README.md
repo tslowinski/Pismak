@@ -32,6 +32,8 @@ Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Sav
 8. If tabs conflict, download the extra copy under **Project**. Reopen the downloaded copy in a freshly loaded tab. For unsupported data, download the original record. You can confirm archiving it under **Project** to resume saving.
 9. Save a **.pismak** backup before switching devices. Use **Project** for child handwriting, family, calligraphy and symbol presets. Use **Scans → Try demo** to explore a synthetic example.
 
+**Transfer the library.** Save the current project as a named copy first. In the project library, download a `.pismak-library` file. Import it on another device. The app checks all entries before adding any. Existing IDs are skipped. The open project and automatic recovery records are independent. The unencrypted backup is limited to 64 MB.
+
 ## Several projects on one device
 
 Choose **Project → My projects**, enter a name and select **Save a copy in this browser**. Each save creates a separate version. Open it in the editor, download it or remove just that copy. Opening a copy replaces your current work after confirmation. Save the current version first if you need both. The project ID stays the same so printed sheets still match.

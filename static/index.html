@@ -578,6 +578,12 @@
       <p>{{libraryNote}}</p>
       <label>{{copyTitleLocal}}<input id="copyName" type="text" maxlength="64" autocomplete="off" /></label>
       <button id="keepProject" class="secondary">{{keepProject}}</button>
+      <div class="rowTools">
+        <button id="backupShelf" disabled>{{backupShelf}}</button>
+        <button id="restoreShelf">{{restoreShelf}}</button>
+        <input type="file" id="shelfFile" accept=".pismak-library,application/json" hidden />
+      </div>
+      <p>{{shelfHint}}</p>
       <p id="libraryStatus" role="status"></p>
       <ul id="savedList"></ul>
     </details>

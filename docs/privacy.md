@@ -15,3 +15,5 @@ If browser storage is blocked, you can still draw and export fonts. Use **Save p
 The Help compatibility check uses digits drawn by the app. Its TXT report contains the version, browser feature availability, test outcome and offline status. You can preview and download it locally. Pismak does not transmit the report. The issue link opens GitHub, an external site where issues are public.
 
 Downloading a PNG page or TXT transcript creates a separate unencrypted file on your device. It contains the handwriting or the page transcript respectively. Delete downloaded files separately on shared devices. Closing review clears the TXT drafts from the dialog.
+
+A .pismak-library file contains all named copies including glyph outlines, copy names and author information. Automatic recovery records are excluded. Transfer this file securely between your devices. Keep it out of public issues.

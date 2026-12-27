@@ -1,4 +1,12 @@
-import { keepProject, savedProject, savedProjects, validate } from "./project";
+import {
+  packLibrary,
+  readLibrary,
+  restoreLibrary,
+  keepProject,
+  savedProject,
+  savedProjects,
+  validate,
+} from "./project";
 
 export function projectLibrary($, t, ui, current, replace, download) {
   const name = $("copyName"),
@@ -9,7 +17,64 @@ export function projectLibrary($, t, ui, current, replace, download) {
     dateStyle: "medium",
     timeStyle: "medium",
   });
-  let request = 0;
+  let request = 0,
+    hasCopies = false,
+    working = false;
+  const backup = $("backupShelf"),
+    restore = $("restoreShelf"),
+    file = $("shelfFile");
+  function busy(value) {
+    working = value;
+    backup.disabled = working || !hasCopies;
+    restore.disabled = working;
+  }
+  backup.onclick = async () => {
+    busy(true);
+    try {
+      const data = await packLibrary();
+      download(data, "Pismak.pismak-library", "application/json");
+      message("libraryReady");
+    } catch (error) {
+      message(
+        ["noSaved", "libraryLimit", "missingCopy"].includes(error.message)
+          ? error.message
+          : "dbError",
+      );
+    } finally {
+      busy(false);
+    }
+  };
+  restore.onclick = () => file.click();
+  file.onchange = async () => {
+    const archive = file.files[0];
+    file.value = "";
+    if (!archive || working) return;
+    busy(true);
+    let valid = false;
+    try {
+      const copies = await readLibrary(archive);
+      if (
+        !$("manage").open ||
+        !confirm(t("confirmLibrary") + " " + copies.length)
+      )
+        return;
+      valid = true;
+      const count = await restoreLibrary(copies);
+      await refresh();
+      status.textContent =
+        t("addedLibrary") + " " + count + " / " + copies.length;
+    } catch (error) {
+      message(
+        valid
+          ? "libraryWriteFailed"
+          : error.message === "libraryLimit"
+            ? "libraryLimit"
+            : "badfile",
+      );
+    } finally {
+      busy(false);
+    }
+  };
   function message(key) {
     status.textContent = key ? t(key) : "";
   }
@@ -18,6 +83,8 @@ export function projectLibrary($, t, ui, current, replace, download) {
     try {
       const items = await savedProjects();
       if (token !== request) return;
+      hasCopies = items.length > 0;
+      busy(working);
       $("savedCount").textContent = items.length || "";
       list.replaceChildren(...items.reverse().map(row));
       message(note || (items.length ? "" : "noSaved"));

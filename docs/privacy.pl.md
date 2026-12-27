@@ -15,3 +15,5 @@ Jeśli przeglądarka blokuje zapis, nadal możesz rysować i eksportować font. 
 Test zgodności w Pomocy używa cyfr rysowanych przez aplikację. Raport TXT zawiera wersję, dostępność funkcji przeglądarki, wynik próby i stan trybu offline. Możesz go obejrzeć i pobrać lokalnie. Pismak nie wysyła raportu. Link do zgłoszenia otwiera zewnętrzny serwis GitHub, gdzie zgłoszenia są publiczne.
 
 Pobranie kartki PNG lub tekstu TXT tworzy osobny, niezaszyfrowany plik na Twoim urządzeniu. Zawiera odpowiednio pismo albo transkrypcję strony. Usuń plik osobno, jeśli korzystasz ze współdzielonego urządzenia. Zamknięcie korekty usuwa szkice TXT z okna aplikacji.
+
+Plik .pismak-library zawiera wszystkie nazwane kopie wraz z konturami liter, nazwami i danymi autora. Nie obejmuje automatycznych kopii odzyskiwania. Przenieś go bezpiecznie między swoimi urządzeniami. Nie dołączaj go do publicznych zgłoszeń.

@@ -1,4 +1,12 @@
 {
+  "backupShelf": "Pobierz bibliotekę",
+  "restoreShelf": "Wczytaj bibliotekę",
+  "shelfHint": "Plik .pismak-library zawiera tylko nazwane kopie. Najpierw zapisz bieżący projekt jako kopię. Limit pliku to 64 MB.",
+  "libraryReady": "Przygotowano plik biblioteki.",
+  "confirmLibrary": "Dodać kopie do biblioteki? Już zapisane kopie zostaną pominięte. Liczba kopii w pliku",
+  "addedLibrary": "Dodano kopie",
+  "libraryLimit": "Biblioteka przekracza 64 MB. Przenieś projekty pojedynczo.",
+  "libraryWriteFailed": "Nie zapisano kopii. Sprawdź wolne miejsce w przeglądarce.",
   "clipNotice": "Część znaku wychodzi poza pole. Dopasuj go przed dalszym rysowaniem lub zapisem, aby nie stracić kreski.",
   "fitInk": "Wyśrodkuj i zmieść znak",
   "textInstructions": "Pobierz bieżące wiersze lub wczytaj szkic TXT w UTF-8. Zostaw pustą linię, by pominąć wiersz. Zmiany zastosujesz przyciskiem „Dopasuj do wierszy”.",

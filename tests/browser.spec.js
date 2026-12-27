@@ -3465,3 +3465,76 @@ test("cancelled pointer moves preserve glyph redo and line boundaries", async ({
   await page.click("#undoLines");
   await expect(input).toHaveValue("");
 });
+
+test("library backup validates every copy and merges without touching the active project", async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await loadDemo(page);
+  const src = await record(page);
+  await page.click("#project");
+  await page.click("#library summary");
+  await expect(page.locator("#backupShelf")).toBeDisabled();
+  for (const name of ["Kopia ą", "Żółć <svg>"]) {
+    await page.fill("#copyName", name);
+    await page.click("#keepProject");
+    await expect(page.locator("#savedList strong").first()).toHaveText(name);
+  }
+  const archive = await download(page, "#backupShelf");
+  const parsed = JSON.parse(archive);
+  expect(parsed.copies).toHaveLength(2);
+  expect(parsed.copies[0].project.ink).toEqual(src.ink);
+  expect(parsed.copies[0].project).not.toHaveProperty("revision");
+  const second = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    viewport: { width: 320, height: 680 },
+  });
+  try {
+    const target = await second.newPage();
+    await start(target);
+    await target.click("#project");
+    await target.click("#library summary");
+    const names = target.locator("#savedList strong"),
+      status = target.locator("#libraryStatus");
+    const upload = (buffer) =>
+      target.setInputFiles("#shelfFile", {
+        name: "test.pismak-library",
+        mimeType: "application/json",
+        buffer,
+      });
+    const bad = structuredClone(parsed);
+    bad.copies[1].project.schema = -1;
+    await upload(Buffer.from(JSON.stringify(bad)));
+    await expect(status).toHaveText(require("../locales/pl.json").badfile);
+    await expect(names).toHaveCount(0);
+    target.on("dialog", (d) => d.accept());
+    await upload(archive);
+    await expect(status).toContainText("2 / 2");
+    await expect(names).toHaveText(["Żółć <svg>", "Kopia ą"]);
+    await expect(target.locator("#savedList svg")).toHaveCount(0);
+    await upload(archive);
+    await expect(status).toContainText("0 / 2");
+    await expect(names).toHaveCount(2);
+    expect(
+      await target
+        .locator("#manage")
+        .evaluate((d) => d.scrollWidth <= d.clientWidth),
+    ).toBe(true);
+    await target.click("#manage .close");
+    await target.click("#project");
+    const active = JSON.parse(await download(target, "#backup"));
+    expect(active.ink).toEqual({});
+    await target
+      .locator("#savedList li")
+      .first()
+      .locator("button")
+      .first()
+      .click();
+    await expect(target.locator("#manage")).toBeHidden();
+    await expect.poll(async () => (await record(target)).ink).toEqual(src.ink);
+  } finally {
+    await second.close();
+  }
+});
