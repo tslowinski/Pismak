@@ -148,10 +148,12 @@ Pismak/
 ├── requirements.txt               # Python dependencies / zależności Pythona
 ├── scripts/                       # Maintenance scripts / skrypty pomocnicze
 │   ├── build.py                   # Offline build / budowanie aplikacji offline
+│   ├── character-trajectories.py
 │   ├── check-repository.py        # Tree generator and check / generowanie i kontrola drzewa
 │   ├── digit-matrix.cjs
 │   ├── font-matrix.cjs
 │   ├── ocr-matrix.cjs
+│   ├── personal-matrix.cjs
 │   ├── portable.py
 │   ├── release.py
 │   ├── scan-matrix.cjs
@@ -181,6 +183,7 @@ Pismak/
     ├── browser.spec.js
     ├── legacy-30.pdf
     ├── ocr-phrases.json
+    ├── personal-patterns.js
     ├── synthetic-digits.js
     ├── synthetic-font.js
     ├── synthetic-sheet.js

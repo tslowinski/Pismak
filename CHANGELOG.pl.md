@@ -16,6 +16,7 @@
 - Uzupełnianie brakujących znaków z drugiego pliku z podliczeniem zmian i możliwością cofnięcia.
 - Arkusze A4 i zdania do przepisania po albańsku, baskijsku, bośniacku, irlandzku, macedońsku, maltańsku, gaelicku szkockim i walijsku.
 - Wyszukiwanie języków według nazw rodzimych, angielskich, polskich oraz kodów. Zachowanie kolejności przy zmianie interfejsu.
+- Powtarzalny test własnych wzorów z użyciem archiwum UCI dostarczonego oddzielnie.
 
 ## 0.21.0 · 2026-12-26
 

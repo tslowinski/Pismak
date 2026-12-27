@@ -180,6 +180,8 @@ Po zbudowaniu aplikacji uruchom opcjonalnie `npm run test:scans`. Test tworzy sz
 
 [Interfejs](static/js/) korzysta z [katalogów danych](data/) i [tłumaczeń](locales/). [Generowanie arkuszy](app/templates/), [przetwarzanie skanów](app/processing/) i [FontTools](app/fonts/) działają lokalnie. Po zmianie źródeł ponownie zbuduj aplikację. Zobacz [zasady współpracy](CONTRIBUTING.pl.md) i [bezpieczeństwo](SECURITY.pl.md).
 
+Własne wzory można przetestować lokalnie poleceniem `npm run test:patterns -- /ścieżka/do/character+trajectories.zip`. [Opis próby](docs/recognition.pl.md) zawiera źródło danych i znaczenie wyników. Tylko ten dodatkowy test wymaga pakietów NumPy i SciPy.
+
 ## Ograniczenia
 
 Położenie pola określa znak. Pismak nie poprawi litery wpisanej w złym miejscu. Puste pola są pomijane. W podglądzie brakujące znaki może zastąpić krój systemowy. Normalizacja NFC obejmuje rozłożone znaki mające złożone odpowiedniki. Złożone systemy pisma i dowolne sekwencje znaków łączących wymagają dodatkowej obsługi. Automatyczny kerning obejmuje wybrane pary. Dla innych kombinacji można dodać własne korekty. Automatyczne łączenie małych liter jest eksperymentalne. Warianty i ligatury zależą od obsługi OpenType w programie docelowym. Przed wykorzystaniem gotowego fontu sprawdź rzeczywisty wydruk i skan.
