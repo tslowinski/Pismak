@@ -1,3 +1,4 @@
+import { joinedCuts } from "./joins";
 import { readDigits } from "./digits";
 import { createWorker } from "tesseract.js";
 import { canvas, copyLayout } from "../templates/sheet";
@@ -808,6 +809,37 @@ function splitLine(line, value) {
   }
   const ctx = strip.getContext("2d");
   ctx.font = "48px Caveat, sans-serif";
+  // Preserve unambiguous gaps and punctuation. Where words have clear
+  // boundaries, solve each separately to keep a long word from drifting.
+  if (
+    chars.every((ch) => /^\p{L}$/u.test(ch)) &&
+    !line.personal &&
+    !line.digits
+  ) {
+    const blocks =
+      words.length === 1 ? [{ x: 0, w }] : exerciseWords(pixels, words);
+    if (blocks.length === words.length) {
+      const result = [0];
+      for (const [i, word] of words.entries()) {
+        const { x, w: span } = blocks[i];
+        const widths = [...word].map((c) =>
+          Math.max(4, ctx.measureText(c).width),
+        );
+        const cuts =
+          widths.length === 1
+            ? [x, x + span]
+            : joinedCuts(line, widths, x, x + span);
+        if (!cuts) break;
+        result.push(...cuts.slice(1, -1));
+        result.push(
+          i + 1 === blocks.length
+            ? w
+            : Math.round((x + span + blocks[i + 1].x) / 2),
+        );
+      }
+      if (result.length === n + 1) return { chars, cuts: result };
+    }
+  }
   const targets = [0];
   const boxes =
     line.model !== undefined && words.length > 1

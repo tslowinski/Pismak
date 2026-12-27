@@ -111,6 +111,8 @@ Large projects keep the full keyboard order in the editor. Thumbnails load as yo
 
 **My glyphs** is an experimental option for a second sheet from the same writer. Save clear, reviewed letters and digits first. In continuous text mode, choose this option and leave a horizontal gap between characters. Only characters in the project can be suggested. Insert spaces and correct labels, then confirm each row before importing. [Method and limits](docs/recognition.md).
 
+For a joined word, first check its transcription and spaces. Pismak now looks for narrow connections across the whole word. It keeps clear gaps between separate letters. Check the blue cuts before adding samples, especially near loops, dots and pairs such as `rn`.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.

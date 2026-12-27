@@ -5,6 +5,7 @@
 ## 0.23.0 · 2026-12-27
 
 - Add a repeatable benchmark for joined, mixed and thick strokes and a dedicated beta report template.
+- Place letter boundaries jointly inside connected words using the original and deskewed column densities. Keep explicit gaps and manually fixed cuts.
 
 ## 0.22.0 · 2026-12-27
 

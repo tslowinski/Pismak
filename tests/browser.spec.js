@@ -3921,3 +3921,73 @@ test("language search accepts native names, accents and codes without changing s
   await page.selectOption("#ui", "en");
   await expect(page.locator("#selected")).toHaveText(/Welsh, German/i);
 });
+
+test("joined words follow narrow bridges and keep manual cuts and real spaces", async ({
+  page,
+}) => {
+  const script = require("esbuild").buildSync({
+    stdin: {
+      contents: 'export {segment,refineCuts} from "./app/processing/writing"',
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    format: "iife",
+    globalName: "joinedTest",
+    write: false,
+  }).outputFiles[0].text;
+  await start(page);
+  await page.route("**/joined-test.js", (r) =>
+    r.fulfill({ contentType: "application/javascript", body: script }),
+  );
+  await page.addScriptTag({ url: "/joined-test.js" });
+  const result = await page.evaluate(async () => {
+    await document.fonts.load("48px Caveat");
+    const { segment, refineCuts } = joinedTest;
+    const strip = document.createElement("canvas");
+    strip.width = 256;
+    strip.height = 70;
+    const d = strip.getContext("2d");
+    d.fillStyle = "white";
+    d.fillRect(0, 0, 256, 70);
+    d.fillStyle = "black";
+    const pixels = new Uint16Array(256);
+    for (const [x, end, n] of [
+      [0, 54, 38],
+      [54, 67, 3],
+      [67, 98, 36],
+      [98, 110, 4],
+      [110, 144, 39],
+      [173, 193, 35],
+      [193, 206, 3],
+      [206, 256, 40],
+    ]) {
+      pixels.fill(n, x, end);
+      d.fillRect(x, 50 - n, end - x, n);
+    }
+    const l = {
+      strip,
+      pixels,
+      columns: pixels.slice(),
+      slant: 0,
+      x: 0,
+      words: [],
+    };
+    Object.assign(l, segment(l, "mał ia"));
+    refineCuts(l);
+    const auto = l.cuts.slice();
+    l.cuts[1] = 43;
+    l.fixed = new Set([1]);
+    refineCuts(l);
+    return {
+      auto,
+      held: l.cuts[1],
+      fixed: !l.seams.has(1),
+      order: l.cuts.every((x, i, a) => i === 0 || x > a[i - 1]),
+    };
+  });
+  expect(result.auto).toHaveLength(6);
+  for (const [i, x] of [60, 104, 159, 199].entries())
+    expect(Math.abs(result.auto[i + 1] - x)).toBeLessThan(8);
+  expect(result.held).toBe(43);
+  expect(result.fixed && result.order).toBe(true);
+});
