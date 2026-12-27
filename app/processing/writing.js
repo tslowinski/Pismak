@@ -466,15 +466,19 @@ export function reshape(rows, percent) {
 }
 // Keep original outlines and use a separate OCR view for upright, scaled rows.
 // Oryginalne kontury pozostają w projekcie. OCR czyta wyprostowaną kopię.
-function upright(lines, shear = 0) {
+function upright(lines, shear = 0, stretch = 1) {
   const regions = [];
   let y = 14,
     width = 0;
   for (const l of lines) {
-    const scale = Math.min(48 / l.strip.height, 3200 / l.strip.width, 2);
-    const w = Math.round(scale * l.strip.width),
+    const scale = Math.min(
+      48 / l.strip.height,
+      3200 / (stretch * l.strip.width),
+      2,
+    );
+    const w = Math.round(scale * stretch * l.strip.width),
       h = Math.max(1, Math.round(scale * l.strip.height));
-    regions.push({ line: l, scale, start: y, end: y + h, w });
+    regions.push({ line: l, scale: scale * stretch, start: y, end: y + h, w });
     width = Math.max(width, w);
     y += h + 24;
   }
@@ -625,7 +629,114 @@ function keepAlternatives(line, candidates) {
     return true;
   });
 }
-async function recognize(page, lang, lines, signal) {
+// Look at the same ink twice more. Keep the engine's original confidence and
+// coordinates so a repeated mistake still appears in the review queue.
+// Zgodność odczytów służy tylko do wyboru. Nie zawyżaj pewności OCR.
+export function consensus(line, additional) {
+  const sources = [line.words, ...additional];
+  const ranked = sources.map((words, index) =>
+    words.map((word) => {
+      const support = sources.filter(
+        (row, i) =>
+          i !== index &&
+          row.some((b) => word.text === b.text && overlaps(word, b)),
+      ).length;
+      return {
+        ...word,
+        confidence: word.confidence + 8 * support,
+        original: word,
+      };
+    }),
+  );
+  let best = ranked[0];
+  for (const row of ranked.slice(1)) {
+    if (
+      !best.length ||
+      (quality(best) < 80 && quality(row) > quality(best) + 10)
+    )
+      best = row;
+  }
+  line.words = best.map((word) => {
+    if (word.confidence >= 80) return word.original;
+    let choice = word;
+    for (const row of ranked) {
+      const matches = row.filter((b) => overlaps(word, b));
+      const candidate = matches[0];
+      if (
+        matches.length !== 1 ||
+        best.some((a) => a !== word && overlaps(a, candidate))
+      )
+        continue;
+      if (
+        candidate.confidence >= 88 &&
+        candidate.confidence > Math.max(choice.confidence, word.confidence + 15)
+      )
+        choice = candidate;
+    }
+    return choice.original;
+  });
+  keepAlternatives(line, [...sources, ...(line.alternatives ?? [])]);
+}
+
+// Erode the OCR copy by a single pixel. Read small bands with a one-row halo
+// to bound scratch memory even for a long page. Never touch the font samples.
+// Zmniejsz grubość kreski na kopii do OCR, z zapasem jednego wiersza pikseli.
+function thin(c) {
+  const ctx = c.getContext("2d"),
+    w = c.width,
+    step = w * 4;
+  let previous;
+  for (let y = 1; y < c.height - 1; y += 64) {
+    const count = Math.min(64, c.height - 1 - y);
+    const image = ctx.getImageData(0, y - 1, w, count + 2),
+      pixels = image.data;
+    if (previous) pixels.set(previous);
+    previous = pixels.slice(step * count, step * (count + 1));
+    const result = ctx.createImageData(w, count);
+    for (let i = step; i < step * (count + 1); i += 4) {
+      const v = Math.max(
+        pixels[i],
+        pixels[i - 4],
+        pixels[i + 4],
+        pixels[i - step],
+        pixels[i + step],
+      );
+      const j = i - step;
+      result.data[j] = result.data[j + 1] = result.data[j + 2] = v;
+      result.data[j + 3] = 255;
+    }
+    ctx.putImageData(result, 0, y);
+  }
+}
+
+async function extraReadings(worker, lines, lang, stopped) {
+  const retry = lines.filter(
+    (l) => !l.words.length || l.words.some((w) => w.confidence < 86),
+  );
+  if (!retry.length) return;
+  const readings = new Map(retry.map((l) => [l, []]));
+  for (const shear of [0, -0.2]) {
+    if (stopped()) return;
+    const { c, regions } = upright(retry, shear, shear ? 1.25 : 1);
+    try {
+      if (!shear) thin(c);
+      const { data } = await worker.recognize(c, {}, { tsv: true });
+      if (stopped()) return;
+      for (const r of regions) r.words = [];
+      collect(data.tsv, regions);
+      for (const { line, words } of regions) {
+        readings.get(line).push(words);
+        keepAlternatives(line, [...(line.alternatives ?? []), words]);
+      }
+    } finally {
+      c.width = 0;
+    }
+  }
+  for (const [line, others] of readings)
+    if (lang !== "ukr" || !line.words.length) consensus(line, others);
+}
+
+async function recognize(page, lang, lines, signal, careful) {
   signal?.throwIfAborted();
   let cancel;
   let worker,
@@ -661,7 +772,7 @@ async function recognize(page, lang, lines, signal) {
       const retry = lines.filter(
         (l) => !l.words.length || l.words.some((w) => w.confidence < threshold),
       );
-      if (!retry.length || expired) return;
+      if (!retry.length || expired) break;
       const { c, regions } = upright(retry, shear);
       try {
         for (const r of regions) r.words = [];
@@ -679,6 +790,8 @@ async function recognize(page, lang, lines, signal) {
         c.width = 0;
       }
     }
+    if (careful && !expired)
+      await extraReadings(worker, lines, lang, () => expired);
   };
   try {
     return await Promise.race([
@@ -696,7 +809,7 @@ async function recognize(page, lang, lines, signal) {
     await worker?.terminate();
   }
 }
-export async function inspect(page, lang, clean, signal) {
+export async function inspect(page, lang, clean, signal, careful = false) {
   rectify(page);
   const lines = detect(page, clean);
   if (lang === "digits") {
@@ -706,7 +819,7 @@ export async function inspect(page, lang, clean, signal) {
     }
   } else if (lang !== "off") {
     try {
-      await recognize(page, lang, lines, signal);
+      await recognize(page, lang, lines, signal, careful);
     } catch (e) {
       signal?.throwIfAborted();
       console.warn("OCR", e);

@@ -12,6 +12,16 @@ Użyj archiwum UCI opisanego poniżej. Uruchom `npm run test:patterns -- /ście�
 
 **Podział** dostaje prawidłowy tekst bez współrzędnych słów z OCR. Pole `near` podaje, ile spośród 2482 granic (`boundaries`) w połowie wysokości wiersza wypada do 8 px od środka łącznika. Mierzymy położenie, bez oceny wyglądu litery w foncie. W 0.22.0 dla łączeń cienkich, mieszanych i grubych wynik wyniósł odpowiednio 1050, 996 i 796 granic. Odczyt osobnych znaków wymagał odpowiednio 2736, 2383 i 2733 zmian.
 
+Wyniki 0.23.0 dla trybu **Moje pismo łączone** przy pięciu wzorach na literę. Próbki służyły do porównywania metod w trakcie prac.
+
+| Łączenie | Zmiany | Zgodne wiersze z 276 | Bliskie granice z 2482 |
+|---|---:|---:|---:|
+| Cienkie | 439 | 59 | 1512 |
+| Mieszane | 415 | 62 | 1722 |
+| Grube | 713 | 13 | 1045 |
+
+Nawet przy takich kontrolowanych łączeniach większość wierszy wymaga korekty. Przy grubej kresce warto zacząć od gotowej transkrypcji, jeśli ją masz. Przed importem sprawdź zachodzące na siebie litery i drobne znaki.
+
 ## Moje znaki w 0.22.0
 
 Ten tryb porównuje osobne znaki z literami i cyframi w projekcie bez ostrzeżeń. Uwzględnia wypełnienie, kierunki krawędzi i proporcje. Podobieństwo w skali do 100 nie oznacza prawdopodobieństwa. Brakująca litera może zostać pomylona z inną, a litery stykające się mogą dać jedną propozycję. Puste wiersze uzupełnij ręcznie. Przed potwierdzeniem sprawdź zamienniki i dopisz spacje.

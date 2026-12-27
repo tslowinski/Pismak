@@ -852,6 +852,8 @@ $("ocr").onchange = () => {
   $("digitHint").hidden = $("ocr").value !== "digits";
   const joined = $("ocr").value === "joined";
   const personal = joined || $("ocr").value === "personal";
+  $("carefulOption").hidden =
+    personal || ["digits", "off"].includes($("ocr").value);
   $("personalHint").hidden = !personal;
   if (personal) {
     const count = new Set(
@@ -925,16 +927,14 @@ $("read").onclick = run(async () => {
   if (continuous) {
     const joined = $("ocr").value === "joined";
     const personal = joined || $("ocr").value === "personal";
+    const language = personal ? "off" : $("ocr").value,
+      clean = $("rules").checked,
+      careful = $("careful").checked;
     let match;
     let pixels = 0;
     const batch = await scanFiles(async (c, signal) => {
       try {
-        const rows = await inspect(
-          c,
-          personal ? "off" : $("ocr").value,
-          $("rules").checked,
-          signal,
-        );
+        const rows = await inspect(c, language, clean, signal, careful);
         for (const row of rows) pixels += row.strip.width * row.strip.height;
         if (pixels > 44000000) throw Error("limit");
         if (personal) {

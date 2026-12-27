@@ -56,6 +56,7 @@ async function render({ sample, variant, rows }) {
 }
 async function measure(page, sample, variant, lang, rows) {
   await page.selectOption("#ocr", lang);
+  if (process.argv.includes("--careful")) await page.check("#careful");
   const encoded = await page.evaluate(render, { rows, variant, sample });
   await page.setInputFiles("#files", {
     name: "qa.jpg",

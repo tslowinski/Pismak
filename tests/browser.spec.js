@@ -4213,3 +4213,68 @@ test("joined edits preserve unaffected manual cuts and leave valid space for ins
     valid: true,
   });
 });
+
+test("extra OCR readings keep original confidence, alternatives and language controls", async ({
+  page,
+}) => {
+  const bundle = require("esbuild").buildSync({
+    stdin: {
+      contents:
+        'export {consensus, wordSuggestions} from "./app/processing/writing"',
+      resolveDir: process.cwd(),
+    },
+    alias: {
+      "@pismak/catalog": require("node:path").resolve("dist/catalog.json"),
+    },
+    bundle: true,
+    format: "iife",
+    globalName: "extraTest",
+    write: false,
+  }).outputFiles[0].text;
+  await page.route("**/extra-test.js", (r) =>
+    r.fulfill({ contentType: "application/javascript", body: bundle }),
+  );
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  const check = page.locator("#careful");
+  await expect(check).not.toBeChecked();
+  await check.check();
+  for (const lang of [
+    "off",
+    "joined",
+    "personal",
+    "digits",
+    "ukr",
+    "eng",
+    "pol",
+  ]) {
+    await page.selectOption("#ocr", lang);
+    await expect(check).toBeVisible({
+      visible: ["ukr", "eng", "pol"].includes(lang),
+    });
+  }
+  await expect(check).toBeChecked();
+  await page.addScriptTag({ url: "/extra-test.js" });
+  const result = await page.evaluate(() => {
+    const word = (text, confidence, x = 0) => ({ text, confidence, x, w: 60 });
+    const line = { words: [word("Kąt", 96), word("laki", 40, 80)] };
+    const former = line.words;
+    extraTest.consensus(line, [
+      [word("Kat", 70), word("łąki", 81, 79)],
+      [word("Kot", 75), word("łąki", 80, 82)],
+    ]);
+    line.value = line.words.map((w) => w.text).join(" ");
+    const split = { words: [word("zielona", 68)] };
+    extraTest.consensus(split, [[word("zie", 73), word("lona", 75, 35)], []]);
+    return [
+      line.value,
+      line.words[1].confidence,
+      former[1].text,
+      extraTest.wordSuggestions(line).map((x) => x.replacement),
+      split.words.map((w) => w.text),
+    ];
+  });
+  expect(result).toEqual(["Kąt łąki", 81, "laki", ["Kąt laki"], ["zielona"]]);
+});

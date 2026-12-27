@@ -119,6 +119,8 @@ W porównywaniu kształtów uczestniczą tylko wzory bez ostrzeżeń. Zamienniki
 
 Po zmianie transkrypcji edytor zachowuje ręczne granice poza poprawianym fragmentem, jeśli wystarcza miejsca. Sprawdź podział przy dopisanych lub usuniętych znakach. Cofnięcie przywraca jednocześnie tekst i granice.
 
+Po wybraniu języka OCR możesz przed skanowaniem włączyć dwa dodatkowe odczyty. Dla niepewnych wierszy program sprawdzi cieńszą kreskę i szerszą kopię ze skorygowanym pochyleniem. Potrwa to dłużej. Kształty liter w próbkach pozostają bez zmian. Przy ukraińskim dodatkowe wersje już odczytanych wierszy są tylko propozycjami. Porównaj odczyty i sprawdź akcenty.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.

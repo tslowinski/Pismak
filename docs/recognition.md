@@ -12,6 +12,16 @@ Use the UCI ZIP described below. Run `npm run test:patterns -- /path/to/characte
 
 **Segmentation** receives the correct transcript but no OCR boxes. `near` counts cuts within 8 px of the bridge midpoint at mid-height out of 2482 `boundaries`. It measures placement, not how the final glyph looks. The 0.22.0 baseline placed 1050, 996 and 796 cuts within tolerance for joined, mixed and thick strokes. Its isolated-glyph reader needed 2736, 2383 and 2733 edits respectively.
 
+Results for 0.23.0 with **My connected writing** and five examples per letter. These samples were used to compare methods during development.
+
+| Connection | Edits | Exact rows / 276 | Nearby cuts / 2482 |
+|---|---:|---:|---:|
+| Thin | 439 | 59 | 1512 |
+| Mixed | 415 | 62 | 1722 |
+| Thick | 713 | 13 | 1045 |
+
+Even on these controlled joins, most lines require a correction. For thick strokes, start with the transcript if available. Inspect overlapping letters and small marks before importing.
+
 ## My glyphs in 0.22.0
 
 This optional mode matches separate marks against existing project letters and digits without warning flags. It compares ink coverage, edge directions and aspect ratio. Similarity out of 100 is not a probability. A character absent from the reference set can be mistaken for another. Touching letters can become one suggestion. An empty result can be transcribed manually. Check alternatives and add word spaces before confirming.

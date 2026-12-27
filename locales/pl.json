@@ -5,6 +5,7 @@
   "subsetMissing": "Uzupełnij brakujące znaki lub zmień tekst podglądu.",
   "subsetEmpty": "Wpisz tekst podglądu, aby wybrać znaki do eksportu.",
   "joinedMode": "Moje pismo łączone (eksperymentalne)",
+  "carefulRead": "Sprawdź trudne wiersze pisma łączonego dwoma dodatkowymi odczytami (wolniej)",
   "joinedHelp": "Zapisz w projekcie kilka sprawdzonych wariantów każdej litery. Łącz litery w słowa i zostaw wyraźne odstępy między słowami. Sprawdź propozycje, spacje i granice. Liczba różnych znaków",
   "joinedEmpty": "Nie znaleziono pasującego podziału. Wpisz tekst ręcznie lub dodaj więcej wzorów.",
   "personalMode": "Moje znaki (eksperymentalne)",

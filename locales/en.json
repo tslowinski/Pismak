@@ -5,6 +5,7 @@
   "subsetMissing": "Add the missing characters or change the preview text.",
   "subsetEmpty": "Enter preview text to choose characters for export.",
   "joinedMode": "My connected writing (experimental)",
+  "carefulRead": "Try two extra readings for uncertain cursive lines (slower)",
   "joinedHelp": "Save several reviewed variants of each letter in this project. Join letters within words and leave clear spaces between words. Check the suggestions, spaces and cuts. Distinct characters",
   "joinedEmpty": "No matching segmentation found. Transcribe manually or add more reference glyphs.",
   "personalMode": "My glyphs (experimental)",
