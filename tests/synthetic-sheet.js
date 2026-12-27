@@ -137,6 +137,17 @@ window.scanCase = async (n, mode) => {
 // A small compression gap can split one stem. A white gap must remain open.
 // Ubytek po kompresji może przeciąć kreskę. Biały odstęp musi zostać.
 window.checkInkGaps = () => {
+  const spot = new Uint8Array(240 * 240).fill(255);
+  for (let y = 183; y < 187; y++) spot.fill(165, 240 * y + 69, 240 * y + 73);
+  if (
+    readInk(spot, 169, "g").paths.length ||
+    readInk(spot, 169, ".").paths.length !== 1
+  )
+    throw Error("guide fragment or punctuation");
+  for (let y = 110; y < 160; y++) spot.fill(165, 240 * y + 110, 240 * y + 120);
+  if (readInk(spot, 169, "ą").paths.length !== 2) throw Error("detached mark");
+  if (readInk(spot, 169, "1").paths.length !== 1)
+    throw Error("guide next to digit");
   for (const [gap, shade, expected] of [
     [5, 173, 1],
     [5, 174, 2],

@@ -312,7 +312,7 @@ export function scan({ width: w, height: h, data }) {
         }
       }
     const threshold = Math.min(172, (sum / amount) * 0.7);
-    const { edge, pale, paths } = readInk(luma, threshold);
+    const { edge, pale, paths } = readInk(luma, threshold, char);
     const reasons = [];
     if (edge) reasons.push("touchingInk");
     if (paths.length > 12) reasons.push("manyContours");

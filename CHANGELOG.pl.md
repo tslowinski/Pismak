@@ -20,6 +20,7 @@
 - Naprawianie pięciopikselowych ubytków po kompresji jasnej kreski przy różnicy do czterech poziomów od progu. Testy pionowych i poziomych przerw.
 - Sprawdzanie nowych paczek przed podmianą działającego programu, testy wersji przenośnej oraz instrukcje beta i prywatności w obu językach.
 - Dodatkowa próba odczytu kodu QR przy 300 × 300 px i test odwróconego arkusza poziomego.
+- Odfiltrowywanie bladych resztek nadruku w pustych polach liter i przy cyfrach 0–9 z ochroną interpunkcji oraz odłączonych akcentów.
 
 ## 0.21.0 · 2026-12-26
 

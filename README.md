@@ -188,6 +188,8 @@ Recheck faint JPEG strokes with `npm run test:scans -- --full --stress --mode=li
 
 A QR code that fails the usual sampling sizes gets one additional attempt at 300 × 300 pixels if the crop resembles a QR code. Keep all four markers and the code visible.
 
+For very small grids, check faint strokes in the scan preview. Automatic cleanup ignores tiny pale traces on printed lines in otherwise blank letter cells and on digits 0–9. Adjust the threshold in the editor to revisit the original crop.
+
 ## Limits
 
 The grid position determines the character. Pismak cannot correct a letter written in the wrong cell. Empty cells are skipped. The preview may use a system font for missing characters. NFC normalization covers decomposed input with precomposed equivalents. Complex scripts and arbitrary combining sequences require additional shaping support. Automatic kerning covers selected pairs. Add manual pairs for other combinations. Automatic strokes connecting lowercase letters are experimental. Alternates and ligatures depend on OpenType support in the receiving application. Test a real print and scan before relying on a final font.

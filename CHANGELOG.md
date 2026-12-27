@@ -20,6 +20,7 @@
 - Repair five-pixel gaps in pale JPEG strokes only when the entire gap is within four levels of the ink threshold. Add horizontal and vertical gap tests.
 - Stage and verify replacement packages before replacing a live launcher. Add portable regression checks and bilingual beta and privacy notes.
 - Retry a difficult QR crop at 300 × 300 pixels and test an upside-down landscape sheet.
+- Suppress tiny pale guide fragments on otherwise blank letter cells and ASCII digits. Preserve punctuation and detached marks on letters.
 
 ## 0.21.0 · 2026-12-26
 

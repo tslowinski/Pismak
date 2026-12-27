@@ -2,7 +2,7 @@ import { trace, markHint } from "./vector";
 
 // Both the scanner and the editor use the same source pixels and margins.
 // Skaner i edytor korzystają z tych samych pikseli i marginesów.
-export function readInk(luma, threshold) {
+export function readInk(luma, threshold, character = "") {
   const n = 240,
     c = new OffscreenCanvas(n, n),
     ctx = c.getContext("2d"),
@@ -78,6 +78,26 @@ export function readInk(luma, threshold) {
       ),
   );
 
+  // At a printed guide a tiny pale block can be JPEG noise. Keep
+  // punctuation and detached marks on letters with a real stem.
+  // Zachowaj interpunkcję oraz akcenty liter mających właściwy trzon.
+  if (
+    pale &&
+    ((paths.length === 1 && /^\p{L}$/u.test(character)) ||
+      /^[0-9]$/.test(character))
+  ) {
+    for (let i = paths.length - 1; i >= 0; i--) {
+      const path = paths[i],
+        left = path[0][0];
+      if (path.some(([x]) => Math.abs(x - left) > 6)) continue;
+      const xs = path.map(([x]) => x);
+      if (Math.max(...xs) - Math.min(...xs) > 6) continue;
+      if (
+        [84, 134, 185].some((y) => path.every(([, h]) => Math.abs(h - y) <= 3))
+      )
+        paths.splice(i, 1);
+    }
+  }
   return { paths, edge, pale, ink };
 }
 

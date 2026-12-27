@@ -31,6 +31,8 @@ jobs:
         run: npm run test:scans -- --full --stress --mode=light --shard=157/1040 --strict-contours
       - name: Check an upside-down low-resolution QR code
         run: npm run test:scans -- --full --stress --mode=small --shard=548/1040 --strict-contours
+      - name: Ignore an isolated guide fragment on a blank letter cell
+        run: npm run test:scans -- --full --stress --mode=darkLines --shard=676/1040 --strict-contours
       - name: Verify packaged files
         working-directory: release
         run: sha256sum --check Pismak-*-SHA256SUMS.txt

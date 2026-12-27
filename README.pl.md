@@ -188,6 +188,8 @@ Sprawdź jasne kreski po kompresji JPEG poleceniem `npm run test:scans -- --full
 
 Jeżeli standardowy odczyt zawiedzie, aplikacja ponawia próbę przy 300 × 300 pikseli dla wycinka przypominającego kod QR. Pozostaw w kadrze wszystkie cztery znaczniki oraz kod.
 
+W małych kratkach sprawdź jasne kreski na podglądzie skanu. Przy pierwszym odczycie Pismak pomija drobne blade ślady na liniach nadruku w pustych polach liter oraz przy cyfrach 0–9. Czułość w edytorze można zmienić, korzystając z oryginalnego wycinka.
+
 ## Ograniczenia
 
 Położenie pola określa znak. Pismak nie poprawi litery wpisanej w złym miejscu. Puste pola są pomijane. W podglądzie brakujące znaki może zastąpić krój systemowy. Normalizacja NFC obejmuje rozłożone znaki mające złożone odpowiedniki. Złożone systemy pisma i dowolne sekwencje znaków łączących wymagają dodatkowej obsługi. Automatyczny kerning obejmuje wybrane pary. Dla innych kombinacji można dodać własne korekty. Automatyczne łączenie małych liter jest eksperymentalne. Warianty i ligatury zależą od obsługi OpenType w programie docelowym. Przed wykorzystaniem gotowego fontu sprawdź rzeczywisty wydruk i skan.
