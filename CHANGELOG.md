@@ -14,6 +14,7 @@
 - Keep joined letter cuts beside a separated punctuation mark and add a period benchmark.
 - Keep import errors and restored copy counts visible after an asynchronous library refresh.
 - Extend portable beta checks, document data handling and publish an optional five-font OCR comparison.
+- Announce both letters of a selected cut and show static single-letter previews without an inactive slider.
 
 ## 0.22.0 · 2026-12-27
 

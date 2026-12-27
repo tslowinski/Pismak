@@ -47,8 +47,7 @@ export function cutControls(t, area, view, state, move, draw) {
     next.disabled = i >= n;
     left.disabled = line.cuts[i] <= line.cuts[i - 1] + 1;
     right.disabled = line.cuts[i] >= line.cuts[i + 1] - 1;
-    const pair = line.chars[i - 1] + " | " + line.chars[i];
-    const value = pair + " · " + view.getAttribute("aria-valuetext");
+    const value = view.getAttribute("aria-valuetext");
     if (label.textContent !== value) label.textContent = value;
   }
   return { toggle, panel, refresh, reveal };

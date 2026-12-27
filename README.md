@@ -129,6 +129,8 @@ Choose **Zoom cuts** below a line to see the selected pair. Use Previous or Next
 
 For a sentence, leave a small gap before a final punctuation mark so the app can isolate it from the last letter. Check both marks when using quotation marks.
 
+On a keyboard, use Up and Down to choose a cut, then Left or Right to adjust it. Hold Shift to move five pixels. The selected pair and position are available to screen readers.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.

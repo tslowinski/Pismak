@@ -523,28 +523,38 @@ export function reviewWriting(
         draw();
         controls.reveal();
       }
-      view.setAttribute("role", "slider");
-      view.setAttribute("aria-label", t("cutKeys"));
-      view.title = t("cutKeys");
       function draw() {
         auto.hidden = !l.fixed?.size;
         position.index = Math.max(
           1,
           Math.min(position.index, l.cuts.length - 2),
         );
-        view.tabIndex = l.cuts.length >= 3 ? 0 : -1;
-        view.setAttribute("aria-valuemin", l.cuts[position.index - 1] + 1 || 0);
-        view.setAttribute("aria-valuemax", l.cuts[position.index + 1] - 1 || 0);
-        view.setAttribute("aria-valuenow", l.cuts[position.index] || 0);
-        view.setAttribute(
-          "aria-valuetext",
-          position.index +
-            " / " +
-            Math.max(0, l.cuts.length - 2) +
-            " · " +
-            (l.cuts[position.index] || 0) +
-            " px",
-        );
+        const adjustable = l.cuts.length >= 3;
+        view.tabIndex = adjustable ? 0 : -1;
+        view.setAttribute("role", adjustable ? "slider" : "img");
+        view.title = adjustable ? t("cutKeys") : t("scanView");
+        view.setAttribute("aria-label", view.title);
+        if (adjustable) {
+          const i = position.index;
+          view.setAttribute("aria-valuemin", l.cuts[i - 1] + 1);
+          view.setAttribute("aria-valuemax", l.cuts[i + 1] - 1);
+          view.setAttribute("aria-valuenow", l.cuts[i]);
+          const pair = l.chars[i - 1] + " | " + l.chars[i];
+          view.setAttribute(
+            "aria-valuetext",
+            pair +
+              " · " +
+              i +
+              " / " +
+              (l.cuts.length - 2) +
+              " · " +
+              l.cuts[i] +
+              " px",
+          );
+        } else {
+          for (const attr of ["min", "max", "now", "text"])
+            view.removeAttribute("aria-value" + attr);
+        }
         controls.refresh(l);
         const ctx = view.getContext("2d");
         ctx.drawImage(l.strip, 0, 0);

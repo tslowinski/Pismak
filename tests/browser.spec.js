@@ -4333,6 +4333,7 @@ test("zoom cuts moves one pixel on narrow screens and keeps the selected pair on
   await expect(panel.getByText("Poprzednia")).toBeDisabled();
   await panel.getByText("Następna").click();
   await expect(panel.locator("output")).toContainText("ą | k");
+  await expect(row).toHaveAttribute("aria-valuetext", /ą \| k/);
   const x = Number(await row.getAttribute("aria-valuenow"));
   await panel.getByText("W prawo").click();
   await expect(row).toHaveAttribute("aria-valuenow", String(x + 1));
@@ -4356,4 +4357,9 @@ test("zoom cuts moves one pixel on narrow screens and keeps the selected pair on
   await expect(panel).toBeHidden();
   await input.fill("m");
   await expect(toggle).toBeHidden();
+  await expect(row).toHaveAttribute("role", "img");
+  expect(await row.getAttribute("aria-valuenow")).toBeNull();
+  await input.fill("ma");
+  await expect(row).toHaveAttribute("role", "slider");
+  await expect(row).toHaveAttribute("aria-valuetext", /m \| a/);
 });

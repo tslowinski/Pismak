@@ -2036,8 +2036,28 @@ footer button {
   overflow-wrap: anywhere;
 }
 .cutControls button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
   min-height: 44px;
   padding: 6px;
   font-size: 14px;
   overflow-wrap: anywhere;
+}
+
+.cutControls button:nth-last-child(-n + 2) {
+  background: #eef0ff;
+  color: #2a39b9;
+  border-color: #b6bffb;
+}
+[data-theme="dark"] .cutControls button:nth-last-child(-n + 2) {
+  background: #30386d;
+  color: #eff1ff;
+  border-color: #7e8ef5;
+}
+.cutControls button:enabled:is(:hover, :focus-visible) {
+  border-color: currentColor;
+  color: var(--ink);
+}
+.cutControls button:enabled:active {
+  transform: translateY(1px);
 }

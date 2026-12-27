@@ -14,6 +14,7 @@
 - Podział liter łączonych obok odrębnego znaku interpunkcyjnego i pomiar granic przed kropką.
 - Zachowanie błędu importu i liczby odtworzonych kopii po odświeżeniu biblioteki w tle.
 - Rozszerzone testy paczki przenośnej, opis prywatności i opcjonalna próba OCR na pięciu krojach.
+- Odczyt obu liter wybranej pary przez czytnik ekranu i statyczny podgląd pojedynczej litery.
 
 ## 0.22.0 · 2026-12-27
 
