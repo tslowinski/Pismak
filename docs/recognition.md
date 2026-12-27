@@ -1,8 +1,16 @@
-# Handwriting recognition in 0.22.0
+# Handwriting recognition in 0.23.0
 
 **English** · [Polski](recognition.pl.md) · [Beta tasks](beta.md)
 
 These measurements use controlled images in Chromium on Linux. They cannot establish accuracy on phone photos or cursive notebooks. Review the transcript and cuts before importing. Keep a project backup when changing versions.
+
+## Connected writing
+
+Use the UCI ZIP described below. Run `npm run test:patterns -- /path/to/character+trajectories.zip --joined`. The test renders 2758 held-out single-stroke letters from one writer in 276 rows. It connects the edges of successive letters with artificial Bézier strokes. The same examples appear in three versions. The thin bridge is 3 px wide, the thick one is 6 px, and the mixed version leaves a gap after every third letter. Each character has five separate reference samples. These are controlled combinations of real pen movements. They do not measure naturally written cursive.
+
+**Recognition** uses only the image and the reference bank. `edits` sums row-level Levenshtein distances. `exact` counts identical rows. `correct` and `topTwo` are positional counts for equal-length rows only, and `unaligned` counts letters in the remaining rows.
+
+**Segmentation** receives the correct transcript but no OCR boxes. `near` counts cuts within 8 px of the bridge midpoint at mid-height out of 2482 `boundaries`. It measures placement, not how the final glyph looks. The 0.22.0 baseline placed 1050, 996 and 796 cuts within tolerance for joined, mixed and thick strokes. Its isolated-glyph reader needed 2736, 2383 and 2733 edits respectively.
 
 ## My glyphs in 0.22.0
 

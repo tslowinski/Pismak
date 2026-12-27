@@ -37,16 +37,16 @@ jobs:
         working-directory: release
         run: sha256sum --check Pismak-*-SHA256SUMS.txt
       - name: Prepare the public beta package
-        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/pismak-0.22.0'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/pismak-0.23.0'
         run: |
           cp LICENSE examples/Start-A4.pdf release/
-          git archive --prefix=Pismak-0.22.0/ --format=zip -o release/Pismak-0.22.0-source.zip HEAD
+          git archive --prefix=Pismak-0.23.0/ --format=zip -o release/Pismak-0.23.0-source.zip HEAD
           cat >release/START.txt <<EOF
-          Pismak 0.22.0 · beta · $GITHUB_SHA
+          Pismak 0.23.0 · beta · $GITHUB_SHA
 
           PL · Rozpakuj paczkę. Do uruchomienia wystarczy Python 3.12.
-          Windows: py Pismak-0.22.0.pyz
-          macOS / Linux: python3 Pismak-0.22.0.pyz
+          Windows: py Pismak-0.23.0.pyz
+          macOS / Linux: python3 Pismak-0.23.0.pyz
           Zatrzymaj program klawiszami Ctrl+C. Zacznij od testu zgodności w Pomocy.
           Wydrukuj Start-A4.pdf w skali 100% lub wybierz Tekst ciągły i Napisz na ekranie.
           Zapisz kopię projektu przed zmianą wersji. Nie publikuj skanów ani podpisów.
@@ -54,17 +54,17 @@ jobs:
           https://github.com/tslowinski/Pismak/blob/$GITHUB_SHA/docs/beta.pl.md
 
           EN · Extract the package. Run with Python 3.12. Stop with Ctrl+C.
-          Windows: py Pismak-0.22.0.pyz --en
-          macOS / Linux: python3 Pismak-0.22.0.pyz --en
+          Windows: py Pismak-0.23.0.pyz --en
+          macOS / Linux: python3 Pismak-0.23.0.pyz --en
           Start with the check in Help. Print Start-A4.pdf at 100% or use Write on screen.
           Back up your work before updating. Keep scans and signatures private.
           Commercial use requires a paid license in advance.
           https://github.com/tslowinski/Pismak/blob/$GITHUB_SHA/docs/beta.md
           EOF
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/pismak-0.22.0'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/codex/pismak-0.23.0'
         with:
-          name: Pismak-0.22.0-beta
+          name: Pismak-0.23.0-beta
           path: release/
           if-no-files-found: error
           compression-level: 0

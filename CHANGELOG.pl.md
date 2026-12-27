@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.23.0 · 2026-12-27
+
+- Dodano powtarzalny pomiar łączeń cienkich, grubych i mieszanych oraz formularz zgłoszeń dla testerów pisma łączonego.
+
 ## 0.22.0 · 2026-12-27
 
 - Dodano zmianę kolejności plików, zapis kartek ekranowych do PNG i ostrzeżenia przed ich usunięciem.

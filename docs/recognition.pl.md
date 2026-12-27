@@ -1,8 +1,16 @@
-# Odczyt pisma w 0.22.0
+# Odczyt pisma w 0.23.0
 
 [English](recognition.md) · **Polski** · [Próby dla testerów](beta.pl.md)
 
 Wyniki poniżej pochodzą z kontrolowanych obrazów w Chromium na Linuksie. Nie określają skuteczności na zdjęciach z telefonu ani na zeszytach z połączonym pismem. Przed importem sprawdź tekst i podział liter. Zapisz kopię projektu przed zmianą wersji.
+
+## Pismo łączone
+
+Użyj archiwum UCI opisanego poniżej. Uruchom `npm run test:patterns -- /ścieżka/do/character+trajectories.zip --joined`. W 276 wierszach umieszczono 2758 liter jednej osoby pisanych jednym pociągnięciem. Końce sąsiadujących kształtów połączono sztucznie krzywymi Béziera. Trzy warianty powtarzają te same próbki. Cienkie łączenie ma 3 px, grube 6 px, a w wariancie mieszanym co trzecia litera kończy się odstępem. Pięć niezależnych próbek każdego znaku służy za wzory. Pomiar dotyczy sztucznego połączenia prawdziwych ruchów rysika. Nie określa skuteczności na naturalnym piśmie łączonym.
+
+**Rozpoznawanie** korzysta wyłącznie z obrazu i wzorów. Pole `edits` sumuje odległości Levenshteina wierszy. Pole `exact` zlicza zgodne wiersze. Pola `correct` i `topTwo` liczą trafienia pozycyjne w wierszach o zgodnej długości, a `unaligned` liczbę liter w pozostałych wierszach.
+
+**Podział** dostaje prawidłowy tekst bez współrzędnych słów z OCR. Pole `near` podaje, ile spośród 2482 granic (`boundaries`) w połowie wysokości wiersza wypada do 8 px od środka łącznika. Mierzymy położenie, bez oceny wyglądu litery w foncie. W 0.22.0 dla łączeń cienkich, mieszanych i grubych wynik wyniósł odpowiednio 1050, 996 i 796 granic. Odczyt osobnych znaków wymagał odpowiednio 2736, 2383 i 2733 zmian.
 
 ## Moje znaki w 0.22.0
 

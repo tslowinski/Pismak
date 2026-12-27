@@ -10,11 +10,11 @@
 
 [Instrukcja testów beta](docs/beta.pl.md) · W **Pomocy** sprawdź odczyt sztucznie narysowanych cyfr. Przed zgłoszeniem błędu możesz obejrzeć i pobrać wyniki.
 
-**Pobieranie bety.** Zaloguj się do GitHuba i otwórz zakończony powodzeniem [test gałęzi 0.22.0 po wysłaniu zmian](https://github.com/tslowinski/Pismak/actions/workflows/repository-check.yml?query=branch%3Acodex%2Fpismak-0.22.0+event%3Apush). W sekcji Artifacts pobierz `Pismak-0.22.0-beta` w ciągu 14 dni od kompilacji. Rozpakuj paczkę i przeczytaj `START.txt`. Pełna dokumentacja jest w archiwum kodu źródłowego.
+**Pobieranie bety.** Zaloguj się do GitHuba i otwórz zakończony powodzeniem [test gałęzi 0.23.0 po wysłaniu zmian](https://github.com/tslowinski/Pismak/actions/workflows/repository-check.yml?query=branch%3Acodex%2Fpismak-0.23.0+event%3Apush). W sekcji Artifacts pobierz `Pismak-0.23.0-beta` w ciągu 14 dni od kompilacji. Rozpakuj paczkę i przeczytaj `START.txt`. Pełna dokumentacja jest w archiwum kodu źródłowego.
 
 ## Wypróbuj wersję beta
 
-Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.22.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.22.0.pyz` (Windows: `py Pismak-0.22.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
+Jeśli masz Pythona 3.12, pobierz z paczki wydania plik `Pismak-0.23.0.pyz` i w jego katalogu uruchom `python3 Pismak-0.23.0.pyz` (Windows: `py Pismak-0.23.0.pyz`). Wystarczy standardowy Python. Przeglądarka otworzy [lokalnego Pismaka](http://127.0.0.1:8765/). Zatrzymaj serwer klawiszami Ctrl+C. Opcja `--en` otwiera angielski interfejs, a `--no-browser` wyłącza automatyczne otwieranie.
 
 Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A4](Pismak-PL.pdf). Zapisz kopię projektu przed zmianą urządzenia, przeglądarki, domeny lub portu. Każdy adres ma oddzielny magazyn danych. Na współdzielonym komputerze po zakończeniu usuń dane witryny i pobrane kopie.
 
@@ -143,7 +143,7 @@ Zaznacz **Tylko znaki z tekstu podglądu**, aby pobrać mniejszy font lub ZIP. J
 
 ## Uruchomienie lokalne
 
-Wersja 0.22.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
+Wersja 0.23.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia
 
 ```bash
 python -m venv .venv
@@ -158,9 +158,9 @@ Otwórz [wersję polską](http://localhost:3000/) albo [angielską](http://local
 
 ## Przygotowanie wydania
 
-Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.22.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła. Numer wersji aplikacji trafia do raportu zgodności podczas kompilacji. Zmiana samych poleceń npm nie wpływa na pamięć offline.
+Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.23.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła. Numer wersji aplikacji trafia do raportu zgodności podczas kompilacji. Zmiana samych poleceń npm nie wpływa na pamięć offline.
 
-Rozpakuj `Pismak-0.22.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
+Rozpakuj `Pismak-0.23.0-web.zip` do katalogu głównego osobnej domeny HTTPS. Serwer musi obsłużyć `_headers` lub mieć równoważną [konfigurację](static/headers.json). Pliki `.mjs` serwuj jako JavaScript, `.wasm` jako `application/wasm`, a `.traineddata.gz` jako pliki gzip bez automatycznego rozpakowania. Zachowaj oryginalne ścieżki, plik licencji i informacje o komponentach. Nie przekierowuj brakujących zasobów do index.html.
 
 Przed otwarciem dostępu sprawdź na docelowej domenie obie wersje językowe, ponowne otwarcie bez sieci, import PDF i eksport TTF. Zweryfikuj prawdziwe skany za zgodą autorów, kanał prywatnych zgłoszeń bezpieczeństwa oraz publiczny kontakt do licencji komercyjnych. Osobno sprawdź historię Git i prawa do materiałów, zanim udostępnisz repozytorium.
 
@@ -189,6 +189,8 @@ Sprawdź jasne kreski po kompresji JPEG poleceniem `npm run test:scans -- --full
 Jeżeli standardowy odczyt zawiedzie, aplikacja ponawia próbę przy 300 × 300 pikseli dla wycinka przypominającego kod QR. Pozostaw w kadrze wszystkie cztery znaczniki oraz kod.
 
 W małych kratkach sprawdź jasne kreski na podglądzie skanu. Przy pierwszym odczycie Pismak pomija drobne blade ślady na liniach nadruku w pustych polach liter oraz przy cyfrach 0–9. Czułość w edytorze można zmienić, korzystając z oryginalnego wycinka.
+
+Podział połączonych liter można sprawdzić po kompilacji poleceniem `npm run test:patterns -- /ścieżka/do/character+trajectories.zip --joined`. [Opis próby](docs/recognition.pl.md) wyjaśnia, co mierzymy na sztucznych połączeniach.
 
 ## Ograniczenia
 

@@ -42,14 +42,33 @@ async function main() {
     await page.route("**/*", (route) => route.abort());
     await page.addScriptTag({ content: script });
     await page.evaluate((arr) => window.preparePatterns(arr), references);
-    for (const mode of ["clear", "close", "thin", "bold"]) {
-      const totals = [1, 3, 5].map((count) => ({
+    const linked = process.argv.includes("--joined");
+    if (linked) {
+      const font = require("node:fs")
+        .readFileSync("dist/Caveat.ttf")
+        .toString("base64");
+      await page.evaluate(
+        async (data) =>
+          document.fonts.add(
+            await new FontFace(
+              "Caveat",
+              Uint8Array.from(atob(data), (c) => c.charCodeAt(0)),
+            ).load(),
+          ),
+        font,
+      );
+    }
+    for (const mode of linked
+      ? ["joined", "mixed", "thick"]
+      : ["clear", "close", "thin", "bold"]) {
+      const totals = (linked ? [5] : [1, 3, 5]).map((count) => ({
         mode,
         count,
         total: test.length,
         correct: 0,
         topTwo: 0,
         unaligned: 0,
+        ...(linked ? { edits: 0, exact: 0, near: 0, boundaries: 0 } : {}),
       }));
       for (let i = 0; i < test.length; i += 150) {
         const batch = await page.evaluate(
@@ -61,10 +80,11 @@ async function main() {
         });
       }
       for (const row of totals) console.log(JSON.stringify(row));
-      assert.ok(
-        totals[2].correct > totals[0].correct,
-        "Five references should improve the result",
-      );
+      if (!linked)
+        assert.ok(
+          totals[2].correct > totals[0].correct,
+          "Five references should improve the result",
+        );
     }
   } finally {
     await browser.close();

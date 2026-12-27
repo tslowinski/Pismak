@@ -15,7 +15,8 @@ Pismak/
 ├── .github/                       # Automation and issue templates / automatyzacja i szablony zgłoszeń
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── bug.md
-│   │   └── feature.md
+│   │   ├── feature.md
+│   │   └── handwriting.md
 │   ├── dependabot.yml
 │   └── workflows/
 │       └── repository-check.yml

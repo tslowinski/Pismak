@@ -10,11 +10,11 @@
 
 [Beta testing guide](docs/beta.md) · Start with a synthetic digit check in **Help**. You can review and download the results before reporting a problem.
 
-**Beta download.** Sign in to GitHub and open a successful [0.22.0 push run](https://github.com/tslowinski/Pismak/actions/workflows/repository-check.yml?query=branch%3Acodex%2Fpismak-0.22.0+event%3Apush). Under Artifacts, download `Pismak-0.22.0-beta` within 14 days of the build. Extract it and read `START.txt`. The included source ZIP contains the full documentation.
+**Beta download.** Sign in to GitHub and open a successful [0.23.0 push run](https://github.com/tslowinski/Pismak/actions/workflows/repository-check.yml?query=branch%3Acodex%2Fpismak-0.23.0+event%3Apush). Under Artifacts, download `Pismak-0.23.0-beta` within 14 days of the build. Extract it and read `START.txt`. The included source ZIP contains the full documentation.
 
 ## Try the beta
 
-With Python 3.12 installed, obtain `Pismak-0.22.0.pyz` from the release package. Run `python3 Pismak-0.22.0.pyz --en` in its folder (Windows: `py Pismak-0.22.0.pyz --en`). Only the standard library is needed. The launcher opens [local Pismak](http://127.0.0.1:8765/en.html). Use Ctrl+C to stop the server. Omit `--en` for Polish or add `--no-browser` to prevent automatic opening.
+With Python 3.12 installed, obtain `Pismak-0.23.0.pyz` from the release package. Run `python3 Pismak-0.23.0.pyz --en` in its folder (Windows: `py Pismak-0.23.0.pyz --en`). Only the standard library is needed. The launcher opens [local Pismak](http://127.0.0.1:8765/en.html). Use Ctrl+C to stop the server. Omit `--en` for Polish or add `--no-browser` to prevent automatic opening.
 
 Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Save a project backup before switching devices, browsers, domains or ports. Browser storage is separate for each origin. On a shared computer, clear site data and remove downloaded copies after use.
 
@@ -143,7 +143,7 @@ Select **Only characters in the preview text** to export a smaller font or archi
 
 ## Run locally
 
-Version 0.22.0 is a beta release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
+Version 0.23.0 is a beta release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run
 
 ```bash
 python -m venv .venv
@@ -158,9 +158,9 @@ Open [English](http://localhost:3000/en.html) or [Polish](http://localhost:3000/
 
 ## Preparing a release
 
-After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.22.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source. The compatibility report receives the app version at build time. Changes to npm scripts alone leave the offline cache intact.
+After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.23.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source. The compatibility report receives the app version at build time. Changes to npm scripts alone leave the offline cache intact.
 
-Extract `Pismak-0.22.0-web.zip` to the root of a dedicated HTTPS origin. Use a host that supports `_headers` or configure [equivalent headers](static/headers.json). Serve `.mjs` as JavaScript, `.wasm` as `application/wasm` and `.traineddata.gz` as gzip files without transparent decoding. Keep original paths, the license and third-party notices. Do not rewrite missing resources to index.html.
+Extract `Pismak-0.23.0-web.zip` to the root of a dedicated HTTPS origin. Use a host that supports `_headers` or configure [equivalent headers](static/headers.json). Serve `.mjs` as JavaScript, `.wasm` as `application/wasm` and `.traineddata.gz` as gzip files without transparent decoding. Keep original paths, the license and third-party notices. Do not rewrite missing resources to index.html.
 
 Before opening access, test both languages, offline reload, PDF import and TTF export on the target domain. Verify real scans with permission, a private security reporting channel and a public commercial license contact. Separately review Git history and distribution rights before making the repository public.
 
@@ -189,6 +189,8 @@ Recheck faint JPEG strokes with `npm run test:scans -- --full --stress --mode=li
 A QR code that fails the usual sampling sizes gets one additional attempt at 300 × 300 pixels if the crop resembles a QR code. Keep all four markers and the code visible.
 
 For very small grids, check faint strokes in the scan preview. Automatic cleanup ignores tiny pale traces on printed lines in otherwise blank letter cells and on digits 0–9. Adjust the threshold in the editor to revisit the original crop.
+
+To measure connected strokes, run `npm run test:patterns -- /path/to/character+trajectories.zip --joined` after building. See [recognition tests](docs/recognition.md) for what the artificial joins measure.
 
 ## Limits
 

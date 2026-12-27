@@ -2,6 +2,10 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.23.0 · 2026-12-27
+
+- Add a repeatable benchmark for joined, mixed and thick strokes and a dedicated beta report template.
+
 ## 0.22.0 · 2026-12-27
 
 - Added input reordering, PNG downloads for on-screen notes and warnings before discarding them.
