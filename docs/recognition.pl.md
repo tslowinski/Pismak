@@ -1,8 +1,14 @@
-# Odczyt pisma w 0.21.0
+# Odczyt pisma w 0.22.0
 
 [English](recognition.md) · **Polski** · [Próby dla testerów](beta.pl.md)
 
 Wyniki poniżej pochodzą z kontrolowanych obrazów w Chromium na Linuksie. Nie określają skuteczności na zdjęciach z telefonu ani na zeszytach z połączonym pismem. Przed importem sprawdź tekst i podział liter. Zapisz kopię projektu przed zmianą wersji.
+
+## Moje znaki w 0.22.0
+
+Ten tryb porównuje osobne znaki z literami i cyframi w projekcie bez ostrzeżeń. Uwzględnia wypełnienie, kierunki krawędzi i proporcje. Podobieństwo w skali do 100 nie oznacza prawdopodobieństwa. Brakująca litera może zostać pomylona z inną, a litery stykające się mogą dać jedną propozycję. Puste wiersze uzupełnij ręcznie. Przed potwierdzeniem sprawdź zamienniki i dopisz spacje.
+
+Próba rozpoznawania na danych [Ben Williams, Character Trajectories, UCI](https://doi.org/10.24432/C58G7V) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Z prędkości i nacisku rysika odtworzyliśmy ruch ręki jednej osoby. Próbki 20 małych liter pisanych jednym pociągnięciem ułożyliśmy w sztuczne wiersze. Po przetasowaniu z ziarnem 42 odłożyliśmy po pięć wzorów każdej litery. Spośród 2758 pozostałych liter pierwsza propozycja była poprawna 2209 razy przy jednym wzorze i 2506 razy przy pięciu. Przy pięciu wzorach jedna z dwóch propozycji była poprawna 2681 razy. Brak odczytu liczyliśmy jako błąd. Na tych próbkach porównywaliśmy metody. Próba nie określa skuteczności dla innych osób, znaków diakrytycznych ani pisma łączonego.
 
 ## Tekst bez kratek
 

@@ -46,7 +46,8 @@ export function reviewWriting(
   for (const l of lines) {
     l.value = l.short
       ? ""
-      : (l.model ?? l.words.map((a) => a.text).join(l.digits ? "" : " "));
+      : (l.model ??
+        l.words.map((a) => a.text).join(l.digits || l.personal ? "" : " "));
     Object.assign(l, segment(l, l.value));
     refineCuts(l);
   }
@@ -206,7 +207,11 @@ export function reviewWriting(
     count();
   }
   $("ocrWarning").textContent = t(
-    lines.some((l) => l.digits) ? "digitsEmpty" : "noOcr",
+    lines.some((l) => l.personal)
+      ? "personalEmpty"
+      : lines.some((l) => l.digits)
+        ? "digitsEmpty"
+        : "noOcr",
   );
   $("ocrWarning").hidden =
     exercise || $("ocr").value === "off" || lines.some((l) => l.words.length);
@@ -252,16 +257,24 @@ export function reviewWriting(
       const suggestions = document.createElement("details");
       suggestions.className = "ocrWords";
       function confidence() {
-        const pending = l.words.filter(
-          (word) => !l.corrected || (l.reviewed && !l.reviewed.has(word)),
-        );
+        const pending = l.confirmed
+          ? []
+          : l.words.filter(
+              (word) => !l.corrected || (l.reviewed && !l.reviewed.has(word)),
+            );
         const options = wordSuggestions(l);
         suggestions.hidden = !options.length;
         suggestions.replaceChildren();
         if (options.length) {
           const summary = document.createElement("summary");
           summary.textContent =
-            t(l.digits ? "digitSuggestions" : "wordSuggestions") +
+            t(
+              l.personal
+                ? "patternSuggestions"
+                : l.digits
+                  ? "digitSuggestions"
+                  : "wordSuggestions",
+            ) +
             " · " +
             options.length;
           suggestions.append(summary);
@@ -305,10 +318,16 @@ export function reviewWriting(
               ? t("tooLong")
               : !pending.length
                 ? ""
-                : t(l.digits ? "digitConfidence" : "confidence") +
+                : t(
+                    l.personal
+                      ? "patternMatch"
+                      : l.digits
+                        ? "digitConfidence"
+                        : "confidence",
+                  ) +
                   " " +
                   Math.round(Math.min(...pending.map((a) => a.confidence))) +
-                  (l.digits ? "/100" : "%");
+                  (l.personal || l.digits ? "/100" : "%");
       }
       confidence();
       const cut = document.createElement("select");
@@ -356,6 +375,21 @@ export function reviewWriting(
       split.textContent = t("split");
       split.onclick = () => change(true);
       tools.append(badge);
+      let checkButton;
+      if (l.personal && l.words.length) {
+        const check = document.createElement("button");
+        check.textContent = t("confirmModel");
+        check.setAttribute("aria-pressed", !!l.confirmed);
+        check.onclick = () => {
+          remember([l]);
+          l.confirmed = !l.confirmed;
+          check.setAttribute("aria-pressed", l.confirmed);
+          confidence();
+          render();
+        };
+        tools.append(check);
+        checkButton = check;
+      }
       if (l.model && !l.short) {
         const verified = document.createElement("button");
         verified.textContent = t("confirmModel");
@@ -512,13 +546,19 @@ export function reviewWriting(
         // Editing one OCR word does not approve every other word in the row.
         // Korekta jednego słowa nie potwierdza pozostałych odczytów.
         if (!bulk && !reviewed && l.words.length) {
-          const words = l.digits
-            ? [...input.value.trim()]
-            : input.value.trim().split(/\s+/u);
+          const words =
+            l.digits || l.personal
+              ? [...input.value.normalize("NFC").replace(/\s/gu, "")]
+              : input.value.trim().split(/\s+/u);
           if (words.length === l.words.length)
             reviewed = new Set(
               l.words.filter((word, i) => word.text !== words[i]),
             );
+        }
+        if (l.personal) {
+          if (!bulk && l.words.length) reviewed ??= new Set();
+          l.confirmed = false;
+          checkButton?.setAttribute("aria-pressed", false);
         }
         l.reviewed = reviewed;
         l.value = input.value;
@@ -643,11 +683,13 @@ export function reviewWriting(
   $("acceptSamples").onclick = async () => {
     render();
     const glyphs = [],
+      pending = new Set(),
       invalid = [];
     for (const [char, items] of groups)
       if (!skip.has(char)) {
         for (const [v, index] of selected.get(char).entries()) {
           const { l, i } = items[index];
+          if (l.personal && assess(l, i).pendingPattern) pending.add(char);
           const g = sample(l, i);
           if (g) glyphs.push({ ...g, v, sheet: l.sheet });
           else invalid.push(char);
@@ -657,6 +699,11 @@ export function reviewWriting(
       alert(t("emptySamples") + " " + invalid.join(" "));
       return;
     }
+    if (
+      pending.size &&
+      !confirm(t("confirmPatterns") + " " + [...pending].join(" "))
+    )
+      return;
     if (await commit(glyphs)) dialog.close();
   };
   dialog.onclose = () => {

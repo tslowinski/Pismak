@@ -1,4 +1,11 @@
 {
+  "confirmPatterns": "Import unconfirmed suggestions? Check these characters against their samples first.",
+  "personalMode": "My glyphs (experimental)",
+  "personalHelp": "Write separated letters and digits already saved in this project. Add word spaces by hand. Review suggestions before accepting. Distinct reference characters",
+  "needPatterns": "Save reviewed letters or digits in the editor first. Without reference glyphs, transcribe manually.",
+  "personalEmpty": "No sufficiently similar samples. Transcribe manually or separate the letters.",
+  "patternSuggestions": "Other similar glyphs",
+  "patternMatch": "Lowest similarity",
   "backupShelf": "Download library",
   "restoreShelf": "Import library",
   "shelfHint": "The .pismak-library file contains named copies only. Save the current project as a copy first. The file limit is 64 MB.",

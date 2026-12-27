@@ -40,6 +40,7 @@ Pismak/
 │   │   ├── digits.js
 │   │   ├── ink.js
 │   │   ├── input.js
+│   │   ├── personal.js
 │   │   ├── scan.js
 │   │   ├── vector.js
 │   │   ├── worker.js

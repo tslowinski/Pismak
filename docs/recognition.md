@@ -1,8 +1,14 @@
-# Handwriting recognition in 0.21.0
+# Handwriting recognition in 0.22.0
 
 **English** · [Polski](recognition.pl.md) · [Beta tasks](beta.md)
 
 These measurements use controlled images in Chromium on Linux. They cannot establish accuracy on phone photos or cursive notebooks. Review the transcript and cuts before importing. Keep a project backup when changing versions.
+
+## My glyphs in 0.22.0
+
+This optional mode matches separate marks against existing project letters and digits without warning flags. It compares ink coverage, edge directions and aspect ratio. Similarity out of 100 is not a probability. A character absent from the reference set can be mistaken for another. Touching letters can become one suggestion. An empty result can be transcribed manually. Check alternatives and add word spaces before confirming.
+
+Exploratory test using [Ben Williams, Character Trajectories, UCI](https://doi.org/10.24432/C58G7V) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). We integrated stylus velocities, cropped by pressure and rendered the 20 single-stroke lowercase letter classes from one writer in artificial rows. With shuffle seed 42, five examples per letter were reserved as templates. Of the 2758 other letters, the first suggestion was correct 2209 times with one template per letter and 2506 times with five. In the latter case one of the first two suggestions was correct 2681 times. Unread rows count as errors. We used these examples to compare methods. They cannot establish accuracy for other writers, diacritics or connected script.
 
 ## Free handwriting
 

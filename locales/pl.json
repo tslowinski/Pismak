@@ -1,4 +1,11 @@
 {
+  "confirmPatterns": "Zaimportować znaki bez potwierdzenia odczytu? Sprawdź przypisanie tych znaków do wycinków.",
+  "personalMode": "Moje znaki (eksperymentalne)",
+  "personalHelp": "Pisz osobno tylko litery i cyfry zapisane w tym projekcie. Pomiń odstępy między słowami lub dodaj je ręcznie. Sprawdź propozycje przed zatwierdzeniem. Liczba różnych wzorów",
+  "needPatterns": "Najpierw zapisz w edytorze wzory liter lub cyfr bez ostrzeżeń. Bez wzorów przepisz tekst ręcznie.",
+  "personalEmpty": "Nie znaleziono wystarczająco podobnych wzorów. Przepisz wiersze lub rozsuń litery.",
+  "patternSuggestions": "Inne podobne znaki",
+  "patternMatch": "Najmniejsze podobieństwo",
   "backupShelf": "Pobierz bibliotekę",
   "restoreShelf": "Wczytaj bibliotekę",
   "shelfHint": "Plik .pismak-library zawiera tylko nazwane kopie. Najpierw zapisz bieżący projekt jako kopię. Limit pliku to 64 MB.",

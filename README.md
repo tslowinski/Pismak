@@ -101,6 +101,8 @@ If the browser interrupts a drawing or a boundary drag, the editor cancels that 
 
 Large projects keep the full keyboard order in the editor. Thumbnails load as you scroll. Filtering a character leaves its original variants available.
 
+**My glyphs** is an experimental option for a second sheet from the same writer. Save clear, reviewed letters and digits first. In continuous text mode, choose this option and leave a horizontal gap between characters. Only characters in the project can be suggested. Insert spaces and correct labels, then confirm each row before importing. [Method and limits](docs/recognition.md).
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.

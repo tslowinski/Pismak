@@ -3617,3 +3617,70 @@ test("starting a new project drops old thumbnails and the previous preview font"
   ).toHaveCount(0);
   await expect(page.locator("#test")).toHaveValue("");
 });
+
+test("project patterns require review and preserve unrelated warnings", async ({
+  page,
+}) => {
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "personal");
+  await expect(page.locator("#personalHint")).toBeVisible();
+  await loadDemo(page);
+  const { ink } = await record(page);
+  const image = await page.evaluate((ink) => {
+    const c = document.createElement("canvas");
+    c.width = 1100;
+    c.height = 560;
+    const d = c.getContext("2d");
+    d.fillStyle = "white";
+    d.fillRect(0, 0, c.width, c.height);
+    d.fillStyle = "#13214f";
+    [..."PąŻ"].forEach((ch, i) => {
+      d.save();
+      d.translate(60 + i * 285, 100);
+      d.beginPath();
+      for (const path of ink[JSON.stringify([ch, 0])].paths) {
+        d.moveTo(...path[0]);
+        for (const pt of path.slice(1)) d.lineTo(...pt);
+        d.closePath();
+      }
+      d.fill("evenodd");
+      d.restore();
+    });
+    return c.toDataURL().split(",")[1];
+  }, ink);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "personal");
+  await expect(page.locator("#personalHint")).toContainText("11");
+  await page.setInputFiles("#files", {
+    name: "patterns.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(image, "base64"),
+  });
+  await page.click("#read");
+  const row = page.locator("#lines input");
+  await expect(row).toHaveValue("PąŻ");
+  const warn = page.locator("#sampleGrid").getByText(/Niepewny odczyt/);
+  await expect(warn).toHaveCount(3);
+  let message;
+  page.once("dialog", async (dialog) => {
+    message = dialog.message();
+    await dialog.dismiss();
+  });
+  await page.click("#acceptSamples");
+  expect(message).toContain("P ą Ż");
+  await expect(row).toBeVisible();
+  await page.click("#lines summary");
+  await expect(page.locator("#lines details button")).toHaveCount(3);
+  await row.fill("Pa Ż");
+  await expect(warn).toHaveCount(2);
+  await page.getByRole("button", { name: "Potwierdź tekst" }).click();
+  await expect(warn).toHaveCount(0);
+  await page.click("#undoLines");
+  await expect(warn).toHaveCount(2);
+  await row.fill("Pa");
+  await expect(page.locator("#sampleCount")).toHaveText("2 / 2");
+  await expect(warn).toHaveCount(2);
+});

@@ -534,28 +534,25 @@ function overlaps(word, other) {
 // Offer an individual replacement only if the boxes match in both directions.
 // Wymagaj jednoznacznego dopasowania słów w obu odczytach.
 export function wordSuggestions(line) {
-  if (line.digits) {
-    if (
-      !/^[0-9]+$/u.test(line.value) ||
-      line.value.length !== line.words.length
-    )
-      return [];
-    return line.words.flatMap(({ text, runnerUp, confidence }, index) =>
-      confidence < 75 && runnerUp && line.value[index] === text
-        ? [
-            {
-              index,
-              start: index,
-              word: text,
-              alternative: runnerUp,
-              replacement:
-                line.value.slice(0, index) +
-                runnerUp +
-                line.value.slice(index + 1),
-            },
-          ]
-        : [],
-    );
+  if (line.digits || line.personal) {
+    const chars = [...line.value.matchAll(/\S/gu)];
+    if (chars.length !== line.words.length) return [];
+    return line.words.flatMap(({ text, runnerUp, confidence }, index) => {
+      if (
+        !runnerUp ||
+        chars[index][0] !== text ||
+        (!line.personal && confidence >= 75)
+      )
+        return [];
+      const start = chars[index].index;
+      const replacement =
+        line.value.slice(0, start) +
+        runnerUp +
+        line.value.slice(start + text.length);
+      return replacement.length <= 180
+        ? [{ index, start, word: text, alternative: runnerUp, replacement }]
+        : [];
+    });
   }
   const tokens = [...line.value.matchAll(/\S+/gu)];
   if (tokens.length !== line.words.length || !line.alternatives?.length)
@@ -1018,14 +1015,16 @@ export function assess(line, i) {
     char = line.chars[i];
   const mid = (line.cuts[i] + line.cuts[i + 1]) / 2;
   const word =
-    line.digits && line.chars.length === line.words.length
+    (line.digits || line.personal) && line.chars.length === line.words.length
       ? line.words[i]
       : line.words.find((a) => a.x <= mid && mid <= a.x + a.w);
   const confidence =
     line.confirmed ||
     (line.corrected && (!line.reviewed || line.reviewed.has(word)))
       ? 100
-      : (word?.confidence ?? 0);
+      : line.personal
+        ? 0
+        : (word?.confidence ?? 0);
   const dot = /^[ijżŻİ]$/u.test(char);
   const reasons = [];
   if (ink < 4) reasons.push("weakInk");
@@ -1040,7 +1039,11 @@ export function assess(line, i) {
     (dot && !gap ? 0.28 : 0) +
     Math.abs(w / h - 0.55) * 0.1 +
     (100 - confidence) * 0.002;
-  return { reasons, score };
+  return {
+    reasons,
+    score,
+    pendingPattern: !!line.personal && confidence === 0,
+  };
 }
 export function drawSample(ctx, line, i) {
   const { strip, slant } = line;

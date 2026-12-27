@@ -1,3 +1,4 @@
+import { matcher, usable } from "../../app/processing/personal";
 import { download } from "./download";
 import { notebook } from "./notebook";
 import { diagnostics } from "./diagnostics";
@@ -761,6 +762,18 @@ $("drop").ondrop = (e) => {
 let continuous = false;
 $("ocr").onchange = () => {
   $("digitHint").hidden = $("ocr").value !== "digits";
+  const personal = $("ocr").value === "personal";
+  $("personalHint").hidden = !personal;
+  if (personal) {
+    const count = new Set(
+      ready()
+        .filter(usable)
+        .map(([ch]) => ch),
+    ).size;
+    $("personalHint").textContent = count
+      ? t("personalHelp") + " " + count
+      : t("needPatterns");
+  }
 };
 $("ocr").value = ui === "pl" ? "pol" : "eng";
 function setMode(on) {
@@ -768,6 +781,7 @@ function setMode(on) {
   $("sheets").setAttribute("aria-pressed", !on);
   $("writing").setAttribute("aria-pressed", on);
   $("plainOptions").hidden = !on;
+  if (on) $("ocr").onchange();
   $("sheetHelp").hidden = on;
   $("read").textContent = t(on ? "findSamples" : "read_scans");
 }
@@ -820,17 +834,26 @@ $("read").onclick = run(async () => {
   const skipped = [];
   const onSkip = (failure) => skipped.push(failure);
   if (continuous) {
+    const personal = $("ocr").value === "personal";
+    let match;
     let pixels = 0;
     const batch = await scanFiles(async (c, signal) => {
       try {
         const rows = await inspect(
           c,
-          $("ocr").value,
+          personal ? "off" : $("ocr").value,
           $("rules").checked,
           signal,
         );
         for (const row of rows) pixels += row.strip.width * row.strip.height;
         if (pixels > 44000000) throw Error("limit");
+        if (personal) {
+          match ??= await matcher(ready(), paint, signal);
+          for (const row of rows) {
+            row.personal = true;
+            row.words = await match(row);
+          }
+        }
         return rows;
       } finally {
         c.width = 0;
@@ -1317,6 +1340,7 @@ $("filter").onchange = $("findGlyph").oninput = () => {
 function step(n) {
   active = n;
   if (n !== 2) review();
+  if (n === 1 && continuous) $("ocr").onchange();
   all(".stage").forEach((s, i) => (s.hidden = n !== i));
   all("nav button").forEach((b, i) => {
     b.classList.toggle("active", i === n);
