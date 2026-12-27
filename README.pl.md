@@ -42,6 +42,8 @@ Kopie są lokalne dla adresu strony, portu i profilu przeglądarki. Przed wyczys
 
 Jeśli przeglądarka blokuje zapis, nadal możesz rysować i eksportować font. Przed zamknięciem karty pobierz plik przyciskiem **Zapisz projekt .pismak** w komunikacie ostrzegawczym. Zmiana motywu działa w otwartej karcie.
 
+Podczas zapisu lokalnego czeka tylko najnowszy stan projektu. Zmiana języka interfejsu czeka na zapis. Jeśli przeglądarka blokuje pamięć lub inna karta ma nowszą wersję projektu, pobierz plik projektu przed zamknięciem.
+
 ## Dopasowanie arkusza
 
 Wybierz gotowy profil lub dowolną liczbę całkowitą od 4 do 16 (domyślnie 16). Jeśli na ostatniej stronie zostałyby mniej niż cztery znaki, Pismak przeniesie wcześniejsze znaki, gdy to możliwe. Pola bez etykiety pozostaw puste. Skaner je pomija. **Własny bok pola** pozwala ustawić 10–35 mm co 0,5 mm niezależnie od liczby pól. Starsze skany zachowują układ przy odczycie. Po imporcie Pismak przelicza układ do wydruku na A4.

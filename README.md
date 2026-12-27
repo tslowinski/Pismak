@@ -42,6 +42,8 @@ Copies belong to this site, port and browser profile. Download important project
 
 If browser storage is blocked, you can still draw and export fonts. Use **Save project .pismak** in the warning before closing the tab. Theme changes apply in the current tab.
 
+While a local save is running, only the most recent pending state is kept. Use the interface language selector to save before switching languages. If a browser blocks storage or another tab owns a newer version, download a project file before closing.
+
 ## Sheet layout
 
 Choose a preset or any integer from 4 to 16 (default 16). If fewer than four characters would remain on the last page, Pismak moves characters from earlier pages where possible. Leave unlabeled cells blank. The scanner skips them. **Custom cell size** supports 10–35 mm in 0.5 mm steps independently of the cell count. Older scans retain their original layout during recognition. After import, Pismak recalculates the print layout for A4.

@@ -12,6 +12,7 @@
 - Large galleries now render nearby thumbnails on demand and release previous previews on project changes.
 - Compare separated handwriting locally with project variants and flag unverified suggestions before import.
 - Export only glyphs used by the preview text. Check missing characters and retain variants, ligatures and spacing.
+- Coalesce rapid changes during autosave while retaining conflict recovery between tabs.
 
 ## 0.21.0 · 2026-12-26
 

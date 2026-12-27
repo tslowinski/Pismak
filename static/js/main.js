@@ -121,12 +121,18 @@ function notify(code) {
   $("alert").hidden = false;
 }
 $("alert").onclick = () => ($("alert").hidden = true);
+// Keep at most one write in flight and one queued. Snapshot when the
+// transaction can start so rapid changes do not retain entire old projects.
+// Podczas zapisu czeka tylko najnowszy stan, bez kopii po każdym ruchu suwaka.
+let saveQueued = false;
 function persist() {
   if (starting || blocked) return Promise.resolve(false);
-  const state = structuredClone(p);
+  if (saveQueued) return queue;
+  saveQueued = true;
   queue = queue
     .then(async () => {
-      const current = await saveProject(state);
+      saveQueued = false;
+      const current = await saveProject(structuredClone(p));
       if (!current) storageMessage("conflict");
       else $("storageNotice").hidden = true;
       return current;

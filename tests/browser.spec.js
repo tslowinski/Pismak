@@ -3731,3 +3731,48 @@ test("subset export handles NFC, preview caching, missing glyphs and web fonts",
   expect((await download(page, "#save")).equals(full)).toBe(true);
   expect(Object.keys((await record(page)).ink)).toHaveLength(11);
 });
+
+test("rapid edits share pending saves and flush the last change when switching languages", async ({
+  page,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    window.written = [];
+    const burst = (start, end) => {
+      const field = document.querySelector("#name");
+      for (let i = start; i <= end; i++) {
+        field.value = "Pismo " + i;
+        field.dispatchEvent(new Event("input"));
+      }
+    };
+    IDBObjectStore.prototype.put = function (value, key) {
+      const result = put.apply(this, arguments);
+      if (key === "current") {
+        window.written.push(value.options.name);
+        if (window.written.length === 1) burst(101, 200);
+      }
+      return result;
+    };
+    burst(1, 100);
+  });
+  await expect
+    .poll(async () => (await record(page))?.options.name)
+    .toBe("Pismo 200");
+  expect(await page.evaluate(() => window.written)).toEqual([
+    "Pismo 100",
+    "Pismo 200",
+  ]);
+  await page.evaluate(() => {
+    const field = document.querySelector("#name");
+    field.value = "Żółw";
+    field.dispatchEvent(new Event("input"));
+    const ui = document.querySelector("#ui");
+    ui.value = "en";
+    ui.dispatchEvent(new Event("change"));
+  });
+  await expect(page).toHaveURL(/en\.html$/);
+  await expect(page.locator("#name")).toHaveValue("Żółw");
+  expect(Object.keys((await record(page)).ink)).toHaveLength(11);
+});
