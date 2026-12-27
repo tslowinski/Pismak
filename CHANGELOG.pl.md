@@ -10,6 +10,7 @@
 - Ponowne wykorzystanie granic tuszu i pomijanie wzorów, które nie mogą wejść do pierwszej dwójki. Testy anulowania, wariantów i wykluczonych próbek.
 - Zachowanie ręcznych granic poza poprawianym fragmentem po zmianie liczby znaków.
 - Opcjonalne odczyty trudnych wierszy z korektą grubości kreski, szerokości i pochylenia oraz porównaniem słów w tym samym miejscu.
+- Powiększenie i przyciski przesuwania granicy sąsiednich liter o piksel na małym ekranie.
 
 ## 0.22.0 · 2026-12-27
 

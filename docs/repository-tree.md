@@ -168,6 +168,7 @@ Pismak/
 │   ├── index.html                 # Page layout / układ strony
 │   ├── js/
 │   │   ├── base.js
+│   │   ├── cut-controls.js
 │   │   ├── diagnostics.js
 │   │   ├── download.js
 │   │   ├── draw.js

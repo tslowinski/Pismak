@@ -1,3 +1,4 @@
+import { cutControls } from "./cut-controls";
 import { transcriptTools } from "./transcript";
 import { lineHistory, retainCuts } from "./line-history";
 import {
@@ -246,6 +247,7 @@ export function reviewWriting(
     },
   );
   const editors = new Map();
+  const positions = new WeakMap();
   function showPage() {
     editors.clear();
     list.replaceChildren();
@@ -496,33 +498,63 @@ export function reviewWriting(
         render();
       };
       tools.append(auto);
-      let boundary = 1;
+      const area = document.createElement("div");
+      area.className = "strip";
+      view.style.minWidth = Math.round((36 * view.width) / view.height) + "px";
+      area.append(view);
+      let moving, original, pointer;
+      const position = positions.get(l) ?? { index: 1, zoom: false };
+      positions.set(l, position);
+      const controls = cutControls(t, area, view, position, moveCut, draw);
+      tools.append(controls.toggle);
+      function moveCut(delta) {
+        if (moving || l.cuts.length < 3) return;
+        const i = position.index;
+        const x = Math.max(
+          l.cuts[i - 1] + 1,
+          Math.min(l.cuts[i + 1] - 1, l.cuts[i] + delta),
+        );
+        if (x === l.cuts[i]) return;
+        remember([l]);
+        l.cuts[i] = x;
+        (l.fixed ??= new Set()).add(i);
+        refineCuts(l);
+        render();
+        draw();
+        controls.reveal();
+      }
       view.setAttribute("role", "slider");
       view.setAttribute("aria-label", t("cutKeys"));
       view.title = t("cutKeys");
       function draw() {
         auto.hidden = !l.fixed?.size;
-        boundary = Math.max(1, Math.min(boundary, l.cuts.length - 2));
+        position.index = Math.max(
+          1,
+          Math.min(position.index, l.cuts.length - 2),
+        );
         view.tabIndex = l.cuts.length >= 3 ? 0 : -1;
-        view.setAttribute("aria-valuemin", l.cuts[boundary - 1] + 1 || 0);
-        view.setAttribute("aria-valuemax", l.cuts[boundary + 1] - 1 || 0);
-        view.setAttribute("aria-valuenow", l.cuts[boundary] || 0);
+        view.setAttribute("aria-valuemin", l.cuts[position.index - 1] + 1 || 0);
+        view.setAttribute("aria-valuemax", l.cuts[position.index + 1] - 1 || 0);
+        view.setAttribute("aria-valuenow", l.cuts[position.index] || 0);
         view.setAttribute(
           "aria-valuetext",
-          boundary +
+          position.index +
             " / " +
             Math.max(0, l.cuts.length - 2) +
             " · " +
-            (l.cuts[boundary] || 0) +
+            (l.cuts[position.index] || 0) +
             " px",
         );
+        controls.refresh(l);
         const ctx = view.getContext("2d");
         ctx.drawImage(l.strip, 0, 0);
         ctx.fillStyle = "#374fea";
         const thick = Math.max(1, Math.round(view.width / 650));
         for (let i = 1; i < l.cuts.length - 1; i++) {
           const path = l.seams.get(i),
-            active = document.activeElement === view && i === boundary;
+            active =
+              (document.activeElement === view || !controls.panel.hidden) &&
+              i === position.index;
           ctx.strokeStyle = active ? "#be3500" : "#374fea";
           ctx.lineWidth = active ? thick * 2 : thick;
           ctx.beginPath();
@@ -544,19 +576,13 @@ export function reviewWriting(
           return;
         e.preventDefault();
         if (e.key === "ArrowUp" || e.key === "ArrowDown")
-          boundary += e.key === "ArrowUp" ? -1 : 1;
+          position.index += e.key === "ArrowUp" ? -1 : 1;
         else {
-          remember([l]);
-          const delta = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 5 : 1);
-          l.cuts[boundary] = Math.max(
-            l.cuts[boundary - 1] + 1,
-            Math.min(l.cuts[boundary + 1] - 1, l.cuts[boundary] + delta),
-          );
-          (l.fixed ??= new Set()).add(boundary);
-          refineCuts(l);
-          render();
+          moveCut((e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 5 : 1));
+          return;
         }
         draw();
+        controls.reveal();
       };
       function update(reviewed, keepCuts = true) {
         // Editing one OCR word does not approve every other word in the row.
@@ -599,7 +625,6 @@ export function reviewWriting(
         $("acceptSamples").disabled = true;
         timer = setTimeout(render, 180);
       };
-      let moving, original, pointer;
       const coord = (e) =>
         Math.round(
           ((e.clientX - view.getBoundingClientRect().left) * view.width) /
@@ -615,7 +640,8 @@ export function reviewWriting(
         for (let i = 2; i < l.cuts.length - 1; i++)
           if (Math.abs(x - l.cuts[i]) < Math.abs(x - l.cuts[moving]))
             moving = i;
-        boundary = moving;
+        position.index = moving;
+        draw();
         view.setPointerCapture(e.pointerId);
       };
       view.onpointermove = (e) => {
@@ -648,10 +674,6 @@ export function reviewWriting(
       view.onpointercancel = view.onlostpointercapture = (e) =>
         finishCut(e, false);
       draw();
-      const area = document.createElement("div");
-      area.className = "strip";
-      view.style.minWidth = Math.round((36 * view.width) / view.height) + "px";
-      area.append(view);
       editors.set(l, (j) => {
         // Map normalized code points back to UTF-16 offsets in the original input.
         // Zaznacz cały znak razem z jego akcentami w oryginalnym tekście.
@@ -672,11 +694,12 @@ export function reviewWriting(
         const mid = (l.cuts[requested] + l.cuts[requested + 1]) / 2;
         area.scrollLeft =
           (mid * view.clientWidth) / view.width - area.clientWidth / 2;
-        boundary = requested + 1;
+        position.index = requested + 1;
         draw();
       });
-      wrap.append(area, input, tools, suggestions);
+      wrap.append(area, controls.panel, input, tools, suggestions);
       list.append(wrap);
+      if (position.zoom) requestAnimationFrame(controls.reveal);
     }
     const inputs = [...list.querySelectorAll("input")];
     transcriptTools($, t, inputs, Number(activePage) + 1, (text) => {

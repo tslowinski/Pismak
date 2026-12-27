@@ -4278,3 +4278,47 @@ test("extra OCR readings keep original confidence, alternatives and language con
   });
   expect(result).toEqual(["Kąt łąki", 81, "laki", ["Kąt laki"], ["zielona"]]);
 });
+
+test("zoom cuts moves one pixel on narrow screens and keeps the selected pair on undo", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  await handwrittenPage(page, ["Łąka pełna kwiatów"]);
+  const row = page.locator("#lines canvas");
+  const input = page.locator("#lines input");
+  await input.fill("Łąka pełna kwiatów");
+  const panel = page.locator(".cutControls");
+  const toggle = page.getByRole("button", { name: "Powiększ podział" });
+  await toggle.click();
+  await expect(panel.locator("output")).toContainText("Ł | ą");
+  await expect(panel.getByText("Poprzednia")).toBeDisabled();
+  await panel.getByText("Następna").click();
+  await expect(panel.locator("output")).toContainText("ą | k");
+  const x = Number(await row.getAttribute("aria-valuenow"));
+  await panel.getByText("W prawo").click();
+  await expect(row).toHaveAttribute("aria-valuenow", String(x + 1));
+  await page.click("#undoLines");
+  await expect(row).toHaveAttribute("aria-valuenow", String(x));
+  await expect(panel.locator("output")).toContainText("ą | k");
+  await page.click("#redoLines");
+  await panel.getByText("W lewo").click();
+  await expect(row).toHaveAttribute("aria-valuenow", String(x));
+  await row.press("ArrowDown");
+  await expect(panel.locator("output")).toContainText("k | a");
+  await expect
+    .poll(() => page.locator("#lines .strip").evaluate((e) => e.scrollLeft))
+    .toBeGreaterThan(0);
+  expect(
+    await page
+      .locator("#samples")
+      .evaluate((e) => e.scrollWidth - e.clientWidth),
+  ).toBeLessThanOrEqual(1);
+  await toggle.click();
+  await expect(panel).toBeHidden();
+  await input.fill("m");
+  await expect(toggle).toBeHidden();
+});

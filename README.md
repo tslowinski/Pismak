@@ -121,6 +121,8 @@ Editing a transcript keeps manual boundaries outside the changed span when there
 
 For a language OCR model, enable two extra readings before scanning to try a thinner stroke and a wider, slant-corrected copy. Only uncertain rows get these slower passes. The source glyphs stay intact. For Ukrainian, additional readings of nonempty rows are suggestions only. Compare the alternatives and check the accents.
 
+Choose **Zoom cuts** below a line to see the selected pair. Use Previous or Next to move along the word and Left or Right to shift its boundary by one source pixel. Undo and redo retain the selection.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.

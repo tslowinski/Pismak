@@ -10,6 +10,7 @@
 - Reuse per-column bounds and skip references that cannot reach the first two positions. Test cancellation, duplicate variants and excluded samples.
 - Keep manual cuts outside a corrected span when the number of characters changes.
 - Add optional OCR passes for uncertain lines with stroke thinning, width and slant adjustment, and comparison of matching word boxes.
+- Add zoom and one-pixel controls for neighboring letters on narrow screens.
 
 ## 0.22.0 · 2026-12-27
 
