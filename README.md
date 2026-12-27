@@ -44,6 +44,8 @@ If browser storage is blocked, you can still draw and export fonts. Use **Save p
 
 While a local save is running, only the most recent pending state is kept. Use the interface language selector to save before switching languages. If a browser blocks storage or another tab owns a newer version, download a project file before closing.
 
+In **Project → Add glyphs from another project**, select another `.pismak` and check the counts. Only active drawings are copied. The same character and variant number identify the same slot. Excluded characters and occupied slots are skipped. The target keeps its settings, name and spacing pairs. Undo before the next glyph change if necessary.
+
 ## Sheet layout
 
 Choose a preset or any integer from 4 to 16 (default 16). If fewer than four characters would remain on the last page, Pismak moves characters from earlier pages where possible. Leave unlabeled cells blank. The scanner skips them. **Custom cell size** supports 10–35 mm in 0.5 mm steps independently of the cell count. Older scans retain their original layout during recognition. After import, Pismak recalculates the print layout for A4.

@@ -42,6 +42,7 @@ import {
   valid,
   settings,
   fromSheet,
+  fillGaps,
 } from "./project";
 import en from "../../locales/en.json";
 import pl from "../../locales/pl.json";
@@ -660,15 +661,39 @@ $("undoProject").onclick = () => {
 $("reset").onclick = () => replace(fresh($("preset").value));
 $("emergencyBackup").onclick = $("backup").onclick = () =>
   download(JSON.stringify(p), p.id + ".pismak", "application/json");
-$("open").onchange = async (e) => {
-  const f = e.target.files[0];
+$("open").onchange = $("mergeFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  const merge = e.target === $("mergeFile");
   e.target.value = "";
-  if (!f) return;
+  if (!file) return;
+  const before = version;
   try {
-    if (f.size > 64 * 1024 ** 2) throw Error();
-    replace(validate(JSON.parse(await f.text())));
-  } catch {
-    alert(t("badfile"));
+    if (file.size > 64 * 1024 ** 2) throw Error("limit");
+    const source = validate(JSON.parse(await file.text()));
+    if (before !== version || !$("manage").open) return;
+    if (!merge) return replace(source);
+    const { next, added, skipped } = fillGaps(p, source);
+    if (!added) return alert(t("mergeNone"));
+    if (
+      !confirm(
+        t("mergeCount") +
+          " " +
+          added +
+          ". " +
+          t("mergeSkipped") +
+          " " +
+          skipped +
+          ".",
+      )
+    )
+      return;
+    snapshot();
+    p = next;
+    $("manage").close();
+    sync();
+    step(2);
+  } catch (error) {
+    alert(t(error.message === "limit" ? "limit" : "badfile"));
   }
 };
 const writtenPages = new WeakSet();

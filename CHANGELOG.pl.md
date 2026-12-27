@@ -13,6 +13,7 @@
 - Porównywanie rozdzielonych liter z wariantami w projekcie, propozycje zamienne i ostrzeżenie przed importem bez potwierdzenia.
 - Eksport znaków z podglądu z kontrolą braków oraz zachowaniem wariantów, ligatur i odstępów.
 - Grupowanie szybkich zmian w autozapisie z zachowaniem odzyskiwania pracy przy konflikcie kart.
+- Uzupełnianie brakujących znaków z drugiego pliku z podliczeniem zmian i możliwością cofnięcia.
 
 ## 0.21.0 · 2026-12-26
 

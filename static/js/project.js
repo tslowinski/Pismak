@@ -242,6 +242,37 @@ export function validate(data) {
   }
   return p;
 }
+// Copy active slots only. Never reactivate an excluded character or
+// overwrite hidden work from the target. No source project metadata is copied.
+// Dodajemy tylko aktywne wzory. Zachowujemy wykluczenia i ukryte warianty.
+export function fillGaps(target, source) {
+  const active = new Set(list(target).items.map(key));
+  const excluded = new Set(target.excluded);
+  const imported = new Set(target.imported);
+  const ink = { ...target.ink };
+  let added = 0,
+    skipped = 0;
+  for (const item of list(source).items) {
+    const k = key(item);
+    const glyph = source.ink[k];
+    if (!glyph) continue;
+    if (ink[k] || excluded.has(item[0])) {
+      skipped++;
+      continue;
+    }
+    ink[k] = glyph;
+    if (!active.has(k)) imported.add(k);
+    added++;
+  }
+  const next = { ...target, ink, imported: [...imported] };
+  if (
+    Object.keys(ink).length > 8000 ||
+    imported.size > 8000 ||
+    (added && new Blob([JSON.stringify(next)]).size > libraryLimit)
+  )
+    throw Error("limit");
+  return { next, added, skipped };
+}
 export function list(p) {
   let upper = [],
     lower = [],

@@ -13,6 +13,7 @@
 - Compare separated handwriting locally with project variants and flag unverified suggestions before import.
 - Export only glyphs used by the preview text. Check missing characters and retain variants, ligatures and spacing.
 - Coalesce rapid changes during autosave while retaining conflict recovery between tabs.
+- Fill empty project slots from another file with a count before import and a single undo.
 
 ## 0.21.0 · 2026-12-26
 

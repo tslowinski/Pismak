@@ -3776,3 +3776,65 @@ test("rapid edits share pending saves and flush the last change when switching l
   await expect(page.locator("#name")).toHaveValue("Żółw");
   expect(Object.keys((await record(page)).ink)).toHaveLength(11);
 });
+
+test("merging a project fills empty slots only and can be cancelled or undone", async ({
+  page,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  const orig = await record(page);
+  const source = structuredClone(orig);
+  source.options.name = "Inny";
+  source.options.custom = "PΩŹ";
+  source.options.variants = "2";
+  source.excluded = ["Ź"];
+  const glyph = orig.ink['["ą",0]'];
+  source.ink = {
+    '["P",0]': glyph,
+    '["P",1]': glyph,
+    '["Ω",0]': glyph,
+    '["Ź",0]': glyph,
+  };
+  await page.click("#project");
+  await page
+    .locator("#manage details")
+    .filter({ has: page.locator("#mergeFile") })
+    .locator("summary")
+    .click();
+  async function merge(project, accept) {
+    const dialog = page.waitForEvent("dialog");
+    const pending = page.setInputFiles("#mergeFile", {
+      name: "additional.pismak",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(project)),
+    });
+    const d = await dialog;
+    if (accept) await d.accept();
+    else await d.dismiss();
+    await pending;
+    return d.message();
+  }
+  expect(await merge({ ...source, id: "invalid id" }, true)).toContain(
+    "Nie można",
+  );
+  expect(await merge(source, false)).toContain("2. Pominięte wzory 1");
+  expect((await record(page)).ink).toEqual(orig.ink);
+  await merge(source, true);
+  await expect(page.locator("#manage")).toBeHidden();
+  await expect
+    .poll(async () => Object.keys((await record(page)).ink).length)
+    .toBe(13);
+  const after = await record(page);
+  expect(after.options).toEqual(orig.options);
+  expect(after.id).toBe(orig.id);
+  expect(after.ink).toEqual({
+    ...orig.ink,
+    '["P",1]': glyph,
+    '["Ω",0]': glyph,
+  });
+  await page.click("#project");
+  expect(await merge(source, true)).toContain("Nie znaleziono");
+  await page.click("#undoProject");
+  await expect.poll(async () => (await record(page)).ink).toEqual(orig.ink);
+  expect((await record(page)).imported).toEqual(orig.imported);
+});
