@@ -16,6 +16,7 @@
 - Rozszerzone testy paczki przenośnej, opis prywatności i opcjonalna próba OCR na pięciu krojach.
 - Odczyt obu liter wybranej pary przez czytnik ekranu i statyczny podgląd pojedynczej litery.
 - Dodanie pustego projektu do arkusza A4 i czterostronicowego poradnika do paczki beta.
+- Wysyłanie zasobów paczki porcjami po 64 KiB i obsługa rozłączenia przeglądarki bez ukrywania pozostałych błędów odczytu.
 
 ## 0.22.0 · 2026-12-27
 

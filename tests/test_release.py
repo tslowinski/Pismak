@@ -1,11 +1,14 @@
-"""Regression checks for a rebuild while an older launcher is serving files."""
+"""Regression checks for the portable launcher and repeatable packaging."""
 
 import os
+import unittest
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
+from scripts import portable
 from scripts.release import package
 
 
@@ -42,3 +45,38 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(old.read("web/index.html"), b"first")
             with ZipFile(launcher) as new:
                 self.assertEqual(new.read("web/index.html"), b"new content")
+
+    def test_streams_assets_in_chunks_and_skips_body_on_head(self):
+        payload = bytes(range(256)) * 2049
+        (self.site / "Pismak-PL.pdf").write_bytes(payload)
+        self.build()
+        with ZipFile(self.output / "Pismak-test.pyz") as bundle:
+            path = "/Pismak-PL.pdf"
+            info = bundle.getinfo("web" + path)
+            handler = portable.Handler.__new__(portable.Handler)
+            handler.path = path
+            handler.headers = {"Host": "127.0.0.1:8765"}
+            handler.request_version = "HTTP/1.1"
+            handler.requestline = "GET /Pismak-PL.pdf HTTP/1.1"
+            with patch.multiple(portable, create=True, bundle=bundle, assets={path: info},
+                                headers={}, address=handler.headers["Host"]):
+                for command in ["GET", "HEAD"]:
+                    handler.command = command
+                    handler.wfile = BytesIO()
+                    with patch.object(handler.wfile, "write", wraps=handler.wfile.write) as write:
+                        handler.do_GET()
+                        self.assertLessEqual(max(len(call.args[0]) for call in write.call_args_list), 65536)
+                    header, body = handler.wfile.getvalue().split(b"\r\n\r\n", 1)
+                    self.assertIn(f"Content-Length: {len(payload)}".encode(), header)
+                    self.assertEqual(body, payload if command == "GET" else b"")
+
+    def test_interrupted_download_only_silences_transport_errors(self):
+        handler = portable.Handler.__new__(portable.Handler)
+        for error in (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            handler.close_connection = False
+            with patch.object(handler, "handle_one_request", side_effect=error):
+                handler.handle()
+            self.assertTrue(handler.close_connection)
+        with patch.object(handler, "handle_one_request", side_effect=OSError("read failed")):
+            with self.assertRaisesRegex(OSError, "read failed"):
+                handler.handle()

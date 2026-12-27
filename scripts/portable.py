@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import shutil
 import sys
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,6 +21,14 @@ TYPES = {
 
 
 class Handler(BaseHTTPRequestHandler):
+    def handle(self):
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            # The browser can cancel assets while closing a tab or restarting offline.
+            # Zamknięcie karty może przerwać trwające pobieranie zasobów.
+            self.close_connection = True
+
     def end_headers(self):
         for key, value in headers.items():
             self.send_header(key, value)
@@ -40,7 +49,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(item.file_size))
         self.end_headers()
         if self.command == "GET":
-            self.wfile.write(bundle.read(item))
+            with bundle.open(item) as source:
+                shutil.copyfileobj(source, self.wfile, length=64 * 1024)
 
     do_HEAD = do_GET
 

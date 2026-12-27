@@ -178,6 +178,8 @@ python app.py
 
 Open [English](http://localhost:3000/en.html) or [Polish](http://localhost:3000/). The development server listens on all interfaces. Use a trusted network. Wait for **Ready offline** before disconnecting. A new build takes effect after closing all open Pismak tabs and reopening the app.
 
+The portable launcher streams assets in 64 KiB chunks. Closing a tab during a download leaves the local server running. Stop it with Ctrl+C.
+
 ## Preparing a release
 
 After installing dependencies, run `npm run release`. The script builds in a fresh temporary directory and compares both packages. The `release/` directory contains the PYZ launcher, web archive and SHA-256 checksums. On Linux, run `sha256sum -c Pismak-0.23.0-SHA256SUMS.txt` in that directory. Use a checksum file obtained from a trusted source. The compatibility report receives the app version at build time. Changes to npm scripts alone leave the offline cache intact.

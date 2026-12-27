@@ -178,6 +178,8 @@ python app.py
 
 Otwórz [wersję polską](http://localhost:3000/) albo [angielską](http://localhost:3000/en.html). Serwer deweloperski nasłuchuje na wszystkich interfejsach. Używaj zaufanej sieci. Przed rozłączeniem poczekaj na komunikat **Gotowe do pracy offline**. Po aktualizacji zamknij wszystkie karty Pismaka i otwórz go ponownie.
 
+Wersja przenośna wysyła pliki porcjami po 64 KiB. Możesz zamknąć kartę w trakcie pobierania. Lokalny serwer nadal działa, dopóki nie zatrzymasz go skrótem Ctrl+C.
+
 ## Przygotowanie wydania
 
 Po instalacji zależności uruchom `npm run release`. Skrypt buduje od podstaw w katalogu tymczasowym i porównuje pliki obu paczek. Katalog `release/` zawiera program lokalny PYZ, archiwum WWW i plik z sumami SHA-256. W katalogu wydania uruchom `sha256sum -c Pismak-0.23.0-SHA256SUMS.txt` na Linuksie. Porównuj z sumami otrzymanymi z zaufanego źródła. Numer wersji aplikacji trafia do raportu zgodności podczas kompilacji. Zmiana samych poleceń npm nie wpływa na pamięć offline.
