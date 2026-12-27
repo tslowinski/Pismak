@@ -166,6 +166,8 @@ Before opening access, test both languages, offline reload, PDF import and TTF e
 
 [Recognition results and methodology](docs/recognition.md) · Run `npm run test:ocr` after `npm run release`. With the original UCI ZIP, use `npm run test:digits -- /path/to/pen.zip`. Append `--photos` after the ZIP path to measure digit recognition with JPEG compression, blur, shadow and rotation. Both runs report aggregate counts.
 
+Both packages are built in a temporary directory, checked together and replaced one file at a time. Restart an existing launcher to use the new release. Close it before rebuilding on systems that lock open files. The checksums are published last.
+
 ## Verify
 
 ```bash

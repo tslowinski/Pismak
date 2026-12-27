@@ -18,6 +18,14 @@ Wybierz jedną próbę. Zacznij w osobnym profilu przeglądarki lub zapisz bież
 - **Cyfry.** Napisz 017 i 9856243 w osobnych wierszach. Zostaw odstępy między cyframi. Wybierz **Tylko cyfry 0–9**. Sprawdź obie sekwencje i początkowe zero. Nie używaj prawdziwych numerów. Niewyraźny wiersz może wymagać przepisania.
 - **Telefon.** Powtórz jedną próbę pionowo i poziomo. Z otwartą klawiaturą sprawdź, czy można przewinąć do wybranego wiersza, poprawić tekst i zatwierdzić wynik.
 
+## Sprawdź zmiany w 0.22.0
+
+- **Języki i wydruk.** Odznacz język domyślny. Wyszukaj `Cymraeg`, potem `de`. Zmień język interfejsu. Walijski powinien pozostać pierwszy. Sprawdź litery Ŵ, ŵ, Ŷ i ŷ w ćwiczeniu. Wydrukuj w skali 100% na A4.
+- **Próbki własnego pisma.** Zapisz kilka różnych liter. W trybie **Moje znaki** napisz je osobno na ekranie. Otwórz zamienniki pod wierszem. Skoryguj jedną literę. Pozostałe propozycje nadal powinny wymagać sprawdzenia. Porównaj je z kartką, zanim potwierdzisz tekst.
+- **Kolejność i korekta.** Dodaj dwie kartki, zmień kolejność i pobierz pierwszą jako PNG, jeśli powstała na ekranie. Po odczycie pobierz TXT. Pozostaw pustą linię dla pomijanego wiersza, wczytaj szkic i cofnij zmianę. W edytorze przesuń znak poza ramkę i użyj **Wyśrodkuj i zmieść znak**. Sprawdź też cofanie.
+- **Pliki.** Zachowaj dwie nazwane kopie i pobierz bibliotekę. Wczytaj plik w innym profilu. Powtórny import nie powinien powielić kopii. Uzupełnij projekt innym plikiem `.pismak`, porównaj istniejące litery i cofnij import.
+- **Eksport.** W demonstracji wpisz „Pą” i wybierz tylko znaki z podglądu. W pliku ZIP powinny być dwa pliki SVG oraz cztery formaty fontu. Po wyłączeniu tej opcji dostępny powinien być cały zestaw.
+
 ## Zgłoszenie
 
 [Otwórz publiczny formularz na GitHubie](https://github.com/tslowinski/Pismak/issues/new?template=bug.md). Opisz jedną usterkę, kroki, oczekiwany i rzeczywisty wynik. Podaj wersję, przeglądarkę, system i tryb. Przy odczycie podaj liczbę wierszy i błędów. Opcjonalnie skopiuj sprawdzony raport z Pomocy. Nie publikuj skanów, podpisów, kodów QR, zapisów projektu ani danych osobowych. W sprawach bezpieczeństwa postępuj zgodnie z [zasadami zgłaszania](../SECURITY.pl.md).

@@ -166,6 +166,8 @@ Przed otwarciem dostępu sprawdź na docelowej domenie obie wersje językowe, po
 
 [Wyniki i sposób pomiaru rozpoznawania](docs/recognition.pl.md) · Po `npm run release` uruchom `npm run test:ocr`. Z oryginalnym ZIP z UCI użyj `npm run test:digits -- /ścieżka/pen.zip`. Dodaj `--photos` po ścieżce do ZIP, aby sprawdzić cyfry po kompresji JPEG, rozmyciu, zacienieniu i obrocie. Oba testy zwracają zbiorcze wyniki.
 
+Obie paczki powstają w katalogu tymczasowym. Po wspólnej weryfikacji generator podmienia każdy plik osobno, a sumy kontrolne zapisuje na końcu. Uruchom program ponownie, aby użyć nowej wersji. Jeśli system blokuje otwarte pliki, zamknij program przed budowaniem.
+
 ## Weryfikacja
 
 ```bash

@@ -18,6 +18,14 @@ Pick one task. Use a separate browser profile or back up your project as a .pism
 - **Digits.** Write 017 and 9856243 on separate lines. Leave gaps between digits. Choose **Digits only 0–9**. Check both sequences and the leading zero. Avoid real identifiers. Unclear lines may require manual transcription.
 - **Phone.** Repeat a task in portrait and landscape. With the keyboard open, check that you can scroll to a line, edit and confirm it.
 
+## Check the changes in 0.22.0
+
+- **Languages and print.** Clear the default language. Search for `Cymraeg`, then `de`. Switch the interface language. Welsh should remain first. Look for Ŵ, ŵ, Ŷ and ŷ on the practice sheet. Print on A4 at 100%.
+- **Personal samples.** Save several different glyphs. Select **My glyphs** and write them separately on screen. Open the alternatives below the row. Correct one letter. Other suggestions should still need review. Compare them to the original before confirming.
+- **Order and corrections.** Add two pages, change their order and save the first page as a PNG if it was written on screen. After recognition, download the TXT file. Leave one line blank to skip it, import the draft and undo. In the editor, move a glyph outside the frame, fit it back inside and undo.
+- **Files.** Save two named copies, download the library and restore it in a different profile. Importing it twice should not duplicate the copies. Add missing glyphs from another `.pismak` file, compare existing drawings and undo the import.
+- **Export.** Load the demo, enter “Pą” in the preview and export only the characters in the text. Expect two SVGs and four font formats in the ZIP. Turning off this option should restore the full set.
+
 ## Feedback
 
 [Open a public GitHub issue](https://github.com/tslowinski/Pismak/issues/new?template=bug.md). Describe one problem, the steps, expected result and actual result. Include the version, browser, OS and mode. For recognition problems include line and error counts. Optionally paste the reviewed report from Help. Keep scans, signatures, QR codes, project files and personal information private. Follow the [security policy](../SECURITY.md) for security issues.

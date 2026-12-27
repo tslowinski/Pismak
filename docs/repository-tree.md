@@ -187,5 +187,6 @@ Pismak/
     ├── synthetic-digits.js
     ├── synthetic-font.js
     ├── synthetic-sheet.js
-    └── test_fonts.py
+    ├── test_fonts.py
+    └── test_release.py
 ```

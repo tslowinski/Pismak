@@ -17,3 +17,7 @@ Test zgodności w Pomocy używa cyfr rysowanych przez aplikację. Raport TXT zaw
 Pobranie kartki PNG lub tekstu TXT tworzy osobny, niezaszyfrowany plik na Twoim urządzeniu. Zawiera odpowiednio pismo albo transkrypcję strony. Usuń plik osobno, jeśli korzystasz ze współdzielonego urządzenia. Zamknięcie korekty usuwa szkice TXT z okna aplikacji.
 
 Plik .pismak-library zawiera wszystkie nazwane kopie wraz z konturami liter, nazwami i danymi autora. Nie obejmuje automatycznych kopii odzyskiwania. Przenieś go bezpiecznie między swoimi urządzeniami. Nie dołączaj go do publicznych zgłoszeń.
+
+Pobrane pliki PNG mogą zawierać całą odręczną stronę. TXT może ujawnić treść wierszy. Plik `.pismak-library` zawiera nazwane kopie projektów, rysunki i dane autorów. Import wzorów z drugiego pliku przenosi rysunki, bez danych jego autora. Upewnij się, że masz zgodę na ich wykorzystanie. Usunięcie projektu w aplikacji nie usuwa pobranych kopii. Nie dołączaj tych plików do publicznych zgłoszeń.
+
+Tryb **Moje znaki** tworzy wzory porównawcze w pamięci na czas odczytu. Eksport znaków z podglądu ogranicza zakres fontu. Na podstawie takiego pliku można ustalić, których liter użyto.

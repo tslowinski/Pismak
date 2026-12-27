@@ -24,9 +24,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - run: npm run release
-      - run: npx playwright test -g 'release serves|offline export|free handwriting offline|offline preparation|digit mode|screen notebook|beta report'
+      - run: npx playwright test -g 'release serves|offline export|free handwriting offline|offline preparation|digit mode|screen notebook|beta report|reorder input|TXT drafts|fitting a cropped|cancelled pointer|library backup|large projects|project patterns|subset export|rapid edits|merging a project|additional sheet languages|language search'
         env:
           PISMAK_PORTABLE: '1'
+      - name: Check faint strokes and detached marks
+        run: npm run test:scans -- --full --stress --mode=light --shard=157/1040 --strict-contours
       - name: Verify packaged files
         working-directory: release
         run: sha256sum --check Pismak-*-SHA256SUMS.txt

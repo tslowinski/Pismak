@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
@@ -14,9 +15,19 @@ def write(archive, key, data):
     archive.writestr(item, data, compress_type=ZIP_DEFLATED)
 
 
-def package(site, version, paths):
-    output = Path("release")
+def package(site, version, paths, output=Path("release")):
     output.mkdir(exist_ok=True)
+    # Never truncate a running launcher. Keep the staging area on the same
+    # filesystem and replace each validated file, publishing checksums last.
+    # Nie nadpisuj działającego serwera. Najpierw sprawdź oba archiwa.
+    with TemporaryDirectory(dir=output) as temp:
+        files = build_archives(site, version, paths, Path(temp))
+        for file in files:
+            file.replace(output / file.name)
+        print(*(output / file.name for file in files))
+
+
+def build_archives(site, version, paths, output):
     name = f"Pismak-{version}"
     web_file = output / f"{name}-web.zip"
     local_file = output / f"{name}.pyz"
@@ -47,4 +58,4 @@ def package(site, version, paths):
         f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
         for p in (web_file, local_file)
     ))
-    print(web_file, local_file, checksums)
+    return local_file, web_file, checksums

@@ -18,6 +18,7 @@
 - Wyszukiwanie języków według nazw rodzimych, angielskich, polskich oraz kodów. Zachowanie kolejności przy zmianie interfejsu.
 - Powtarzalny test własnych wzorów z użyciem archiwum UCI dostarczonego oddzielnie.
 - Naprawianie pięciopikselowych ubytków po kompresji jasnej kreski przy różnicy do czterech poziomów od progu. Testy pionowych i poziomych przerw.
+- Sprawdzanie nowych paczek przed podmianą działającego programu, testy wersji przenośnej oraz instrukcje beta i prywatności w obu językach.
 
 ## 0.21.0 · 2026-12-26
 

@@ -80,7 +80,14 @@ async function main() {
           stats.missingDot += result.dot;
           stats.extra += result.extra;
         }
-        if (result.error || result.loss || result.ghost || result.dot) failed++;
+        if (
+          result.error ||
+          result.loss ||
+          result.ghost ||
+          result.dot ||
+          (result.extra && process.argv.includes("--strict-contours"))
+        )
+          failed++;
         if (
           process.argv.includes("--json") ||
           result.error ||

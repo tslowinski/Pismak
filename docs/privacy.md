@@ -17,3 +17,7 @@ The Help compatibility check uses digits drawn by the app. Its TXT report contai
 Downloading a PNG page or TXT transcript creates a separate unencrypted file on your device. It contains the handwriting or the page transcript respectively. Delete downloaded files separately on shared devices. Closing review clears the TXT drafts from the dialog.
 
 A .pismak-library file contains all named copies including glyph outlines, copy names and author information. Automatic recovery records are excluded. Transfer this file securely between your devices. Keep it out of public issues.
+
+A downloaded PNG may contain the entire handwritten page. A TXT file may reveal the original words. A `.pismak-library` file contains named copies with drawings and author information. Adding glyphs from another project copies drawings without the author data. Get permission before using them. Removing a local project does not remove downloaded copies. Keep these files out of public issues.
+
+**My glyphs** creates temporary reference patterns in memory for recognition. Exporting only characters in the preview can reveal which letters were used.
