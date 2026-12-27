@@ -545,16 +545,17 @@ export function reviewWriting(
         $("acceptSamples").disabled = true;
         timer = setTimeout(render, 180);
       };
-      let moving, dragged, pointer;
+      let moving, original, pointer;
       const coord = (e) =>
         Math.round(
           ((e.clientX - view.getBoundingClientRect().left) * view.width) /
             view.getBoundingClientRect().width,
         );
       view.onpointerdown = (e) => {
-        if (l.cuts.length < 3 || moving || !e.isPrimary) return;
+        if (l.cuts.length < 3 || moving || !e.isPrimary || e.button !== 0)
+          return;
         pointer = e.pointerId;
-        dragged = false;
+        original = null;
         const x = coord(e);
         moving = 1;
         for (let i = 2; i < l.cuts.length - 1; i++)
@@ -565,9 +566,7 @@ export function reviewWriting(
       };
       view.onpointermove = (e) => {
         if (!moving || pointer !== e.pointerId || !e.buttons) return;
-        if (!dragged) remember([l]);
-        dragged = true;
-        (l.fixed ??= new Set()).add(moving);
+        original ??= l.cuts[moving];
         l.seams.clear();
         l.cuts[moving] = Math.max(
           l.cuts[moving - 1] + 1,
@@ -575,13 +574,25 @@ export function reviewWriting(
         );
         draw();
       };
-      view.onlostpointercapture = (e) => {
+      function finishCut(e, commit) {
         if (!moving || pointer !== e.pointerId) return;
+        const index = moving;
         moving = 0;
+        if (original == null) return;
+        const next = l.cuts[index];
+        l.cuts[index] = original;
+        if (commit && next !== original) {
+          remember([l]);
+          (l.fixed ??= new Set()).add(index);
+          l.cuts[index] = next;
+        }
         refineCuts(l);
         draw();
         render();
-      };
+      }
+      view.onpointerup = (e) => finishCut(e, true);
+      view.onpointercancel = view.onlostpointercapture = (e) =>
+        finishCut(e, false);
       draw();
       const area = document.createElement("div");
       area.className = "strip";

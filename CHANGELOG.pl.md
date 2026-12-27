@@ -7,6 +7,7 @@
 - Dodano zmianę kolejności plików, zapis kartek ekranowych do PNG i ostrzeżenia przed ich usunięciem.
 - Wprowadzono zapis i odczyt transkrypcji strony w TXT z podglądem szkicu, kontrolą długości i cofaniem.
 - Edytor ostrzega o obcięciu i pozwala zmieścić cały znak z akcentami po obrocie lub skalowaniu.
+- Przerwany gest przywraca rysunek, widok, historię ponawiania i podział liter. Gumka rysika działa bez przełączania narzędzia.
 
 ## 0.21.0 · 2026-12-26
 

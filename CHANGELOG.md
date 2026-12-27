@@ -7,6 +7,7 @@
 - Added input reordering, PNG downloads for on-screen notes and warnings before discarding them.
 - Page transcripts now round-trip through UTF-8 TXT with a draft preview, length checks and one-step undo.
 - The editor detects clipping and can center and fit the original ink, including detached marks, after rotation or scaling.
+- Cancelled gestures restore strokes, pan position, redo history and manual letter boundaries. A pen eraser works without switching the drawing tool.
 
 ## 0.21.0 · 2026-12-26
 

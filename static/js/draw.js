@@ -266,7 +266,9 @@ export function editor($, t, commit) {
   function replay(from, to) {
     if (!from.length || activePointer != null) return;
     to.push(state());
-    const previous = from.pop();
+    restore(from.pop());
+  }
+  function restore(previous) {
     ctx.putImageData(previous.image, 0, 0);
     cleared = previous.cleared;
     metrics = previous.metrics;
@@ -384,10 +386,12 @@ export function editor($, t, commit) {
   dialog.querySelector(".close").onclick = () => {
     if (canDiscard()) dialog.close();
   };
+  let gesture;
   function stroke(pt) {
     ctx.lineWidth = +$("brush").value;
     ctx.lineCap = "round";
-    ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
+    ctx.globalCompositeOperation =
+      erase || gesture?.rubber ? "destination-out" : "source-over";
     ctx.beginPath();
     if (!last || (last[0] === pt[0] && last[1] === pt[1])) {
       ctx.arc(...pt, ctx.lineWidth / 2, 0, Math.PI * 2);
@@ -408,14 +412,20 @@ export function editor($, t, commit) {
     ];
   }
   pad.onpointerdown = (e) => {
-    if (activePointer != null || !e.isPrimary || e.button !== 0) return;
+    const rubber = e.pointerType === "pen" && e.button === 5;
+    if (activePointer != null || !e.isPrimary || (e.button !== 0 && !rubber))
+      return;
     pad.setPointerCapture(e.pointerId);
     activePointer = e.pointerId;
+    // Keep references only. The first save already captures the bitmap.
+    // Przerwany gest nie może wyczyścić stosu ponawiania.
+    gesture = { rubber, panX, panY, undo: undo.slice(), redo };
     if (panning) {
       last = [e.clientX, e.clientY];
       return;
     }
     save();
+    gesture.before = undo.at(-1);
     stroke(point(e));
   };
   pad.onpointermove = (e) => {
@@ -431,15 +441,26 @@ export function editor($, t, commit) {
     const samples = e.getCoalescedEvents?.();
     for (const sample of samples?.length ? samples : [e]) stroke(point(sample));
   };
-  pad.onlostpointercapture =
-    pad.onpointercancel =
-    pad.onpointerup =
-      (e) => {
-        if (activePointer !== e.pointerId) return;
-        activePointer = null;
-        redraw();
-        last = null;
-      };
+  pad.onpointerup = (e) => {
+    if (activePointer !== e.pointerId) return;
+    if (!panning && last) {
+      const end = point(e);
+      if (Math.hypot(end[0] - last[0], end[1] - last[1]) > 0.25) stroke(end);
+    }
+    activePointer = last = gesture = null;
+    redraw();
+  };
+  pad.onpointercancel = pad.onlostpointercapture = (e) => {
+    if (activePointer !== e.pointerId) return;
+    activePointer = last = null;
+    if (panning) setView(gesture.panX, gesture.panY);
+    else {
+      undo = gesture.undo;
+      redo = gesture.redo;
+      restore(gesture.before);
+    }
+    gesture = null;
+  };
   let cursor = [120, 120];
   pad.onkeydown = (e) => {
     if (activePointer != null) return;
@@ -668,6 +689,7 @@ export function editor($, t, commit) {
       if (dialog.open) return;
       $("useBase").onclick = null;
       initial = next = snapshot = savedGlyph = baseImage = null;
+      activePointer = last = gesture = null;
       undo = [];
       redo = [];
       $("threshold").onchange = null;
@@ -675,7 +697,7 @@ export function editor($, t, commit) {
       $("threshold").oninput = null;
       $("raw").width = 120;
     };
-    activePointer = last = null;
+    activePointer = last = gesture = null;
     $("padZoom").value = "1";
     changeZoom();
     chooseTool(false);

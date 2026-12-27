@@ -3403,3 +3403,65 @@ test("fitting a cropped, rotated glyph recovers ink from its source and supports
   await page.click("#apply");
   await expect(page.locator("#editor")).toBeHidden();
 });
+
+test("cancelled pointer moves preserve glyph redo and line boundaries", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await start(page);
+  async function cancelDrag(target) {
+    await target.scrollIntoViewIfNeeded();
+    await target.evaluate((c) =>
+      c.addEventListener(
+        "pointerdown",
+        (e) => (c.dataset.active = e.pointerId),
+        { once: true },
+      ),
+    );
+    const r = await target.boundingBox();
+    await page.mouse.move(r.x + r.width * 0.5, r.y + r.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(r.x + r.width * 0.6, r.y + r.height * 0.55, {
+      steps: 5,
+    });
+    const during = await target.evaluate((c) => c.toDataURL());
+    await target.evaluate((c) =>
+      c.dispatchEvent(
+        new PointerEvent("pointercancel", {
+          pointerId: Number(c.dataset.active),
+        }),
+      ),
+    );
+    await page.mouse.up();
+    return during;
+  }
+  await page.click('nav [data-step="2"]');
+  await page.locator("#glyphs button").first().click();
+  const pad = page.locator("#pad");
+  const image = () => pad.evaluate((c) => c.toDataURL());
+  const blank = await image();
+  await pad.press("Space");
+  const dot = await image();
+  await page.click("#undo");
+  expect(await image()).toBe(blank);
+  expect(await cancelDrag(pad)).not.toBe(blank);
+  expect(await image()).toBe(blank);
+  await expect(page.locator("#undo")).toBeDisabled();
+  await page.click("#redo");
+  expect(await image()).toBe(dot);
+  await page.click("#undo");
+  await page.click("#editor .close");
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  await handwrittenPage(page, ["ma"]);
+  const input = page.locator("#lines input");
+  await input.fill("ma");
+  const row = page.locator("#lines canvas");
+  const cut = await row.getAttribute("aria-valuenow");
+  const original = await row.evaluate((c) => c.toDataURL());
+  expect(await cancelDrag(row)).not.toBe(original);
+  await expect(row).toHaveAttribute("aria-valuenow", cut);
+  await page.click("#undoLines");
+  await expect(input).toHaveValue("");
+});
