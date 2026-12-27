@@ -1,5 +1,9 @@
 {
   "confirmPatterns": "Zaimportować znaki bez potwierdzenia odczytu? Sprawdź przypisanie tych znaków do wycinków.",
+  "subset": "Tylko znaki z tekstu podglądu",
+  "subsetCount": "Liczba wzorów do eksportu",
+  "subsetMissing": "Uzupełnij brakujące znaki lub zmień tekst podglądu.",
+  "subsetEmpty": "Wpisz tekst podglądu, aby wybrać znaki do eksportu.",
   "personalMode": "Moje znaki (eksperymentalne)",
   "personalHelp": "Pisz osobno tylko litery i cyfry zapisane w tym projekcie. Pomiń odstępy między słowami lub dodaj je ręcznie. Sprawdź propozycje przed zatwierdzeniem. Liczba różnych wzorów",
   "needPatterns": "Najpierw zapisz w edytorze wzory liter lub cyfr bez ostrzeżeń. Bez wzorów przepisz tekst ręcznie.",

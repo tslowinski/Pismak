@@ -131,6 +131,8 @@ Under **Typography and metadata**, choose **Default letter variant**. **Alternat
 
 For your website select **ZIP · web kit**. Host the two font files next to `font.css` and include it on your page. The `.pismak-hand` class applies the font. Serve `index.html` over HTTP to try it. The example uses exported characters. The fonts include the metadata you provided, so check it before publishing.
 
+Select **Only characters in the preview text** to export a smaller font or archive. Missing characters block that export. The file name includes `-subset`. The project and full preview stay intact. PDF always prints the preview text. Anyone receiving a subset may infer which characters were used.
+
 ## Run locally
 
 Version 0.22.0 is a beta release. The default branch is `main`. Use Python 3.12 and Node.js 24. From the repository root on Linux or macOS run

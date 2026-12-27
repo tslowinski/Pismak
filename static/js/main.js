@@ -627,6 +627,8 @@ function replace(next, ask = false) {
   available = new Set();
   showPairs([]);
   $("test").value = "";
+  $("subset").checked = false;
+  $("save").disabled = false;
   $("findGlyph").value = "";
   $("outsideChars").textContent = $("textGaps").textContent = "";
   $("proof").open = false;
@@ -1484,6 +1486,35 @@ for (const [id, direction] of [
     $("proofGrid").firstElementChild?.focus();
   };
 }
+// Include every variant and only ligatures that can occur in the sample.
+// Zachowujemy warianty i ligatury występujące w tekście próbnym.
+function subsetEntries(entries) {
+  const text = $("test").value.normalize("NFC");
+  const chars = new Set([...text].filter(valid));
+  return entries.filter(
+    ([ch]) =>
+      chars.has(presentation[ch] ?? ch) ||
+      (presentation[ch] && text.includes(ch)),
+  );
+}
+function updateSubset() {
+  const pdf = $("format").value === "PDF";
+  const active = !pdf && $("subset").checked;
+  $("subsetOptions").hidden = pdf;
+  $("subsetReport").hidden = !active;
+  $("save").disabled = false;
+  if (!active) return;
+  const entries = ready(),
+    count = subsetEntries(entries).length;
+  const missing = !$("textCheck").hidden;
+  $("subsetReport").textContent = missing
+    ? t("subsetMissing")
+    : !count
+      ? t("subsetEmpty")
+      : t("subsetCount") + " " + count + " / " + entries.length;
+  $("save").disabled = missing || !count;
+}
+$("format").onchange = $("subset").onchange = updateSubset;
 function checkText() {
   showProof();
   const requested = new Set(
@@ -1491,6 +1522,7 @@ function checkText() {
   );
   const missing = [...requested].filter((char) => !available.has(char));
   $("textCheck").hidden = !missing.length;
+  updateSubset();
   $("textReport").textContent = t("textReport") + " " + missing.length;
   const selected = new Map();
   for (const item of items)
@@ -1585,10 +1617,14 @@ $("save").onclick = run(async () => {
   }
   const web = fmt === "web zip";
   const archive = fmt.endsWith("zip") && !web;
-  let ttf = previewVersion === version ? previewBytes : null;
+  const subset = $("subset").checked;
+  const entries = subset ? subsetEntries(ready()) : ready();
+  const filename = name + (subset ? "-subset" : "");
+  // The preview always represents the entire project.
+  let ttf = !subset && previewVersion === version ? previewBytes : null;
   const { glyphs, files } =
     archive || fmt === "otf" || !ttf
-      ? prepare(ready(), p.options, archive)
+      ? prepare(entries, p.options, archive)
       : {};
   async function encode(ext) {
     if (ext === "otf") return generate(ext, glyphs);
@@ -1601,14 +1637,14 @@ $("save").onclick = run(async () => {
       ui,
       t,
       p.options.name,
-      ready().map(([ch]) => presentation[ch] ?? ch),
+      entries.map(([ch]) => presentation[ch] ?? ch),
     );
     ttf ??= await generate("ttf", glyphs);
     for (const [index, ext] of ["woff2", "woff"].entries()) {
       await progress(index + 1, 2);
       files["hand." + ext] = await encode(ext);
     }
-    download(zipSync(files), name + "-web.zip", "application/zip");
+    download(zipSync(files), filename + "-web.zip", "application/zip");
   } else if (archive) {
     if (fmt === "zip") {
       const formats = ["ttf", "otf", "woff", "woff2"];
@@ -1617,8 +1653,8 @@ $("save").onclick = run(async () => {
         files[name + "." + ext] = await encode(ext);
       }
     }
-    download(zipSync(files), name + ".zip", "application/zip");
-  } else download(await encode(fmt), name + "." + fmt, "font/" + fmt);
+    download(zipSync(files), filename + ".zip", "application/zip");
+  } else download(await encode(fmt), filename + "." + fmt, "font/" + fmt);
 });
 await Promise.all([
   document.fonts.load("16px Sheet"),

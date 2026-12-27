@@ -11,6 +11,7 @@
 - Dodano przenoszenie nazwanych kopii biblioteki jednym plikiem, kontrolę powtórzeń i zapis w jednej transakcji.
 - Galeria dużego projektu rysuje tylko pobliskie miniatury. Zmiana projektu zwalnia poprzedni podgląd.
 - Porównywanie rozdzielonych liter z wariantami w projekcie, propozycje zamienne i ostrzeżenie przed importem bez potwierdzenia.
+- Eksport znaków z podglądu z kontrolą braków oraz zachowaniem wariantów, ligatur i odstępów.
 
 ## 0.21.0 · 2026-12-26
 

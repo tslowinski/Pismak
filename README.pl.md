@@ -131,6 +131,8 @@ W ustawieniach typografii wybierz **Domyślny wariant litery**. Opcja **Stosuj n
 
 Na własną stronę wybierz **ZIP · na stronę WWW**. Umieść oba pliki fontu obok `font.css` i dołącz ten arkusz do strony. Klasą `.pismak-hand` oznaczysz własny tekst. Otwórz `index.html` przez HTTP, aby wypróbować font. Przykład korzysta z eksportowanych znaków. Fonty zawierają wpisane metadane, więc sprawdź je przed publikacją.
 
+Zaznacz **Tylko znaki z tekstu podglądu**, aby pobrać mniejszy font lub ZIP. Jeśli brakuje liter, uzupełnij je przed pobraniem. Nazwa pliku zawiera `-subset`. Pełny projekt i podgląd pozostają bez zmian. PDF zawsze drukuje tekst podglądu. Odbiorca fontu może odtworzyć listę użytych znaków.
+
 ## Uruchomienie lokalne
 
 Wersja 0.22.0 jest wersją beta. Domyślna gałąź to `main`. Użyj Pythona 3.12 i Node.js 24. W katalogu głównym projektu na Linuksie lub macOS wykonaj polecenia

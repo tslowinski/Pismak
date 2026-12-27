@@ -3684,3 +3684,50 @@ test("project patterns require review and preserve unrelated warnings", async ({
   await expect(page.locator("#sampleCount")).toHaveText("2 / 2");
   await expect(warn).toHaveCount(2);
 });
+
+test("subset export handles NFC, preview caching, missing glyphs and web fonts", async ({
+  page,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  await page.click('nav [data-step="3"]');
+  await expect(page.locator("#save")).toBeVisible({ timeout: 25000 });
+  const full = await download(page, "#save");
+  await page.check("#subset");
+  await page.fill("#test", " ");
+  await expect(page.locator("#save")).toBeDisabled();
+  await page.fill("#test", "Pę");
+  await expect(page.locator("#save")).toBeDisabled();
+  await page.selectOption("#format", "PDF");
+  await expect(page.locator("#save")).toBeEnabled();
+  await expect(page.locator("#subset")).toBeHidden();
+  await page.selectOption("#format", "ZIP");
+  await expect(page.locator("#save")).toBeDisabled();
+  await page.fill("#test", "P a\u0328 P");
+  await expect(page.locator("#subsetReport")).toContainText("2 / 11");
+  const zip = unzipSync(await download(page, "#save"));
+  expect(
+    Object.keys(zip)
+      .filter((k) => k.endsWith(".svg"))
+      .sort(),
+  ).toEqual(["svg/U+105-1.svg", "svg/U+50-1.svg"]);
+  expect(zip["Pismak.ttf"].length).toBeLessThan(full.length);
+  for (const ext of ["ttf", "otf", "woff", "woff2"]) {
+    const bytes = zip["Pismak." + ext];
+    expect(
+      await page.evaluate(
+        async (data) =>
+          (await new FontFace("subset", new Uint8Array(data)).load()).status,
+        Array.from(bytes),
+      ),
+    ).toBe("loaded");
+  }
+  await page.selectOption("#format", "WEB ZIP");
+  const web = unzipSync(await download(page, "#save"));
+  expect(Buffer.from(web["index.html"]).toString()).toContain("ą");
+  expect(Buffer.from(web["index.html"]).toString()).not.toContain("Ż");
+  await page.uncheck("#subset");
+  await page.selectOption("#format", "TTF");
+  expect((await download(page, "#save")).equals(full)).toBe(true);
+  expect(Object.keys((await record(page)).ink)).toHaveLength(11);
+});

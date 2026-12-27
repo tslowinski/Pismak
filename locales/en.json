@@ -1,5 +1,9 @@
 {
   "confirmPatterns": "Import unconfirmed suggestions? Check these characters against their samples first.",
+  "subset": "Only characters in the preview text",
+  "subsetCount": "Glyphs to export",
+  "subsetMissing": "Add the missing characters or change the preview text.",
+  "subsetEmpty": "Enter preview text to choose characters for export.",
   "personalMode": "My glyphs (experimental)",
   "personalHelp": "Write separated letters and digits already saved in this project. Add word spaces by hand. Review suggestions before accepting. Distinct reference characters",
   "needPatterns": "Save reviewed letters or digits in the editor first. Without reference glyphs, transcribe manually.",
