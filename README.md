@@ -22,7 +22,7 @@ Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Sav
 
 ## Create a font
 
-1. Combine character sets from 32 languages, select individual characters, add custom Unicode text or include symbols and ligatures. Shared letters appear once. You can request up to five forms of each character.
+1. Combine character sets from 40 languages, select individual characters, add custom Unicode text or include symbols and ligatures. Shared letters appear once. You can request up to five forms of each character.
 2. Choose 4 to 16 cells per A4 page (210 × 297 mm), portrait or landscape. With the writing exercise, the default 80 characters take 6 pages at 16 cells, 11 at 8 cells or 21 at 4 cells. Use **Print** (up to 20 pages) or download a PDF. Longer sets come in a ZIP containing PDFs of up to 20 pages each. Print on A4 at 100%.
 3. Write below each label in dark ink. Rest letters on the lowest guide, leaving room below for descenders. Keep borders clear. Photograph one flat sheet at a time in even light. Include all four corner markers and the QR code. You can reprint an individual page.
 4. Add JPEG, PNG or PDF files in any order. Each batch supports 20 pages, 48 MB and 32 megapixels per image. The QR identifies the page and its cells. For long custom selections, keep your project to recover the full selection across devices. The [six-page Polish A4 sample with 80 characters](Pismak-PL.pdf) also works.
@@ -63,6 +63,8 @@ In **Pages to print or download**, enter e.g. `1, 3–5` to select pages 1, 3, 4
 **Fit to paper** compares portrait and landscape. It keeps an explicit cell size and can change preset counts. The margin of 7–20 mm sets a minimum clearance. Some edges have more space to preserve marker proportions.
 
 Under **Print settings**, the **Calibration sheet** button lists up to six characters from your selection. It respects exclusions and looks for capitals, lowercase forms and accents. For a smaller selection it includes additional selected variants. Layout and cell dimensions match the final PDF. Print at 100%. The reference line should measure 50 mm. If it differs, disable printer scaling. Use version 0.14.2 or later to read new sheets with PS6 codes.
+
+There are 40 sheet languages. The first selected language supplies the practice passage. Choose one language to practise a particular passage. These sets are separate from the OCR language menu.
 
 ## Make a font from a handwritten page
 
@@ -170,7 +172,7 @@ npm test
 npm run check
 ```
 
-After building the app, run `npm run test:fonts` to check 20 fonts in Chromium. The full run `npm run test:fonts -- --full` covers 32 languages separately and one combined set across five profiles and four formats, producing 660 files in memory. It prints one JSON record per profile and set. The test checks font loading, glyph visibility and rendered advances at 96 px, allowing up to 2 px of rounding difference for CFF-based OTF relative to TTF. Outlines come from synthetic samples made with the bundled DejaVu Sans font.
+After building the app, run `npm run test:fonts` to check 20 fonts in Chromium. The full run `npm run test:fonts -- --full` covers 40 languages separately and one combined set across five profiles and four formats, producing 820 files in memory. It prints one JSON record per profile and set. The test checks font loading, glyph visibility and rendered advances at 96 px, allowing up to 2 px of rounding difference for CFF-based OTF relative to TTF. Outlines come from synthetic samples made with the bundled DejaVu Sans font.
 
 After building the app, optionally run `npm run test:scans`. The test generates synthetic grids with stems, detached dots and empty cells. Run `npm run test:scans -- --full` to cover four image variants for each language, orientation and cell count from 4 to 16. Add `--stress` to run seven more demanding conditions instead. Split longer runs with `--shard=1/2` and `--shard=2/2`. Use `--json` for one record per page on standard output. Unreadable pages, mapping errors, empty glyphs, missing second contours or ink in empty cells fail the run. Extra contours are reported separately. These tests measure synthetic stroke recovery and do not assess handwriting OCR accuracy.
 

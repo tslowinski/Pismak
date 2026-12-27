@@ -252,6 +252,14 @@ function practice(ctx, o, ch, x, y, side, factor) {
   ctx.restore();
 }
 const passages = {
+  bs: "Jutros smo šetali uz rijeku i slušali pjesmu ptica.",
+  cy: "Roedd y plant yn chwarae wrth y dŵr ar ddiwrnod braf.",
+  eu: "Gaur goizean txoriak entzun ditugu ibaiaren ondoan.",
+  ga: "Bhí an ghrian ag taitneamh ar an loch ar maidin.",
+  gd: "Bha a’ ghrian a’ deàrrsadh air an loch sa mhadainn.",
+  mk: "Утрово шетавме покрај реката и слушавме како пеат птиците.",
+  mt: "Dalgħodu mxejna ħdejn il-baħar u smajna l-għasafar.",
+  sq: "Sot në mëngjes ecëm pranë lumit dhe dëgjuam zogjtë.",
   pl: "W piątek Józek wziął łódź i popłynął na wyspę. Tuż przy brzegu bóbr ciągnął gałąź. W cieniu sosny ktoś zaczął grać na flecie. Echo niosło muzykę przez cały dzień. Wieczorem Ewa wygrała quiz o filmach Pixara i Marvela.",
   en: "The quick brown fox jumps over the lazy dog. Five boxing wizards jump quickly.",
   de: "Falsches Üben von Xylophonmusik quält jeden größeren Zwerg.",

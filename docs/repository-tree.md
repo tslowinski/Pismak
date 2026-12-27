@@ -76,8 +76,10 @@ Pismak/
 │   ├── languages/
 │   │   ├── be.json
 │   │   ├── bg.json
+│   │   ├── bs.json
 │   │   ├── ca.json
 │   │   ├── cs.json
+│   │   ├── cy.json
 │   │   ├── da.json
 │   │   ├── de.json
 │   │   ├── el.json
@@ -85,14 +87,19 @@ Pismak/
 │   │   ├── eo.json
 │   │   ├── es.json
 │   │   ├── et.json
+│   │   ├── eu.json
 │   │   ├── fi.json
 │   │   ├── fr.json
+│   │   ├── ga.json
+│   │   ├── gd.json
 │   │   ├── hr.json
 │   │   ├── hu.json
 │   │   ├── is.json
 │   │   ├── it.json
 │   │   ├── lt.json
 │   │   ├── lv.json
+│   │   ├── mk.json
+│   │   ├── mt.json
 │   │   ├── nl.json
 │   │   ├── no.json
 │   │   ├── pl.json
@@ -101,6 +108,7 @@ Pismak/
 │   │   ├── ru.json
 │   │   ├── sk.json
 │   │   ├── sl.json
+│   │   ├── sq.json
 │   │   ├── sr.json
 │   │   ├── sv.json
 │   │   ├── tr.json

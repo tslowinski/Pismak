@@ -3838,3 +3838,47 @@ test("merging a project fills empty slots only and can be cancelled or undone", 
   await expect.poll(async () => (await record(page)).ink).toEqual(orig.ink);
   expect((await record(page)).imported).toEqual(orig.imported);
 });
+
+test("eight additional sheet languages print diacritics in both cases and native practice text", async ({
+  page,
+}) => {
+  await start(page);
+  await expect(page.locator("#choices input")).toHaveCount(40);
+  for (const [code, marks, word] of [
+    ["bs", "đž", "šetali"],
+    ["cy", "ŵŷ", "dŵr"],
+    ["eu", "ñü", "txoriak"],
+    ["ga", "áí", "ghrian"],
+    ["gd", "àò", "deàrrsadh"],
+    ["mk", "ѓќѕ", "Утрово"],
+    ["mt", "ħż", "ħdejn"],
+    ["sq", "çë", "mëngjes"],
+  ]) {
+    const text = await page.evaluate((code) => {
+      const choices = document.querySelectorAll("#choices input");
+      for (const c of choices) c.checked = c.value === code;
+      choices[0].dispatchEvent(new Event("change"));
+      const draw = CanvasRenderingContext2D.prototype.fillText,
+        lines = [];
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+        lines.push(text);
+        return draw.call(this, text, ...args);
+      };
+      try {
+        const select = document.querySelector("#page");
+        select.selectedIndex = select.options.length - 1;
+        select.dispatchEvent(new Event("change"));
+        return lines.join(" ");
+      } finally {
+        CanvasRenderingContext2D.prototype.fillText = draw;
+      }
+    }, code);
+    expect(text).toContain(word);
+    for (const letter of marks) {
+      expect(text).toContain(letter);
+      expect(text).toContain(letter.toLocaleUpperCase(code));
+    }
+  }
+  const pdf = await download(page, "#one");
+  expectA4(pdf);
+});

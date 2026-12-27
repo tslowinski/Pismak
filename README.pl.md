@@ -22,7 +22,7 @@ Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A
 
 ## Tworzenie fontu
 
-1. Połącz zestawy z 32 języków, zaznacz pojedyncze znaki, wpisz własny tekst Unicode lub dodaj symbole i ligatury. Wspólne litery pojawią się raz. Możesz przygotować do pięciu wariantów każdego znaku.
+1. Połącz zestawy z 40 języków, zaznacz pojedyncze znaki, wpisz własny tekst Unicode lub dodaj symbole i ligatury. Wspólne litery pojawią się raz. Możesz przygotować do pięciu wariantów każdego znaku.
 2. Wybierz od 4 do 16 pól na stronie A4 (210 × 297 mm), w pionie lub poziomie. Z ćwiczeniem pisma ciągłego domyślne 80 znaków zajmuje 6 stron przy 16 polach, 11 przy 8 polach i 21 przy 4 polach. Użyj przycisku **Drukuj** (do 20 stron) albo pobierz PDF. Dłuższe zestawy otrzymasz w archiwum ZIP z plikami PDF po maksymalnie 20 stron. W drukarce ustaw A4 i skalę 100%.
 3. Pisz ciemnym pisakiem pod etykietami. Opieraj litery na dolnej linii, zostawiając pod nią miejsce na wydłużenia. Omijaj ramki. Fotografuj pojedyncze, płasko ułożone kartki w równym świetle. Uwzględnij cztery znaczniki narożne i kod QR. Możesz wydrukować ponownie wybraną stronę.
 4. Dodaj pliki JPEG, PNG lub PDF w dowolnej kolejności. Jedna partia może obejmować 20 stron i 48 MB, a pojedynczy obraz do 32 megapikseli. QR identyfikuje stronę i pola. Przy długich zestawach niestandardowych zachowaj projekt, aby odtworzyć pełny wybór na innym urządzeniu. Działa również [polski szablon A4 z 80 znakami na sześciu stronach](Pismak-PL.pdf).
@@ -63,6 +63,8 @@ W polu **Strony do wydruku lub pobrania** wpisz np. `1, 3–5`, aby wybrać stro
 **Dopasuj do papieru** porównuje pion i poziom. Przy własnym wymiarze zachowuje bok pola. Dla gotowych układów może zmienić liczbę pól. Margines 7–20 mm określa minimalny odstęp od krawędzi. Na niektórych bokach będzie większy, aby zachować proporcje znaczników.
 
 W **Ustawieniach wydruku** przycisk **Arkusz próbny** pokazuje do sześciu znaków z bieżącego zestawu. Pismak uwzględnia wykluczenia, wielkie i małe litery oraz akcenty. Przy mniejszym wyborze dobierze gotowe do druku warianty. Układ i rozmiar pól są takie same jak w docelowym PDF. Drukuj w skali 100%. Odcinek kontrolny powinien mierzyć 50 mm. Przy innym wyniku wyłącz skalowanie w opcjach drukarki. Do odczytu nowych arkuszy z kodem PS6 użyj wersji 0.14.2 lub nowszej.
+
+Do wyboru jest 40 języków arkusza. Tekst do przepisania pochodzi z pierwszego języka w zestawie. Aby przećwiczyć konkretny tekst, wybierz jeden język. Lista języków odczytu OCR jest osobna.
 
 ## Font ze zwykłej kartki
 
@@ -170,7 +172,7 @@ npm test
 npm run check
 ```
 
-Polecenie `npm run test:fonts` po zbudowaniu aplikacji sprawdza 20 fontów w Chromium. Pełny przebieg `npm run test:fonts -- --full` obejmuje 32 języki osobno i jeden zestaw łączny, pięć profili i cztery formaty, razem 660 plików. Test zapisuje po jednym wierszu JSON na profil i zestaw. Sprawdza wczytanie fontów, widoczność znaków i szerokości w przeglądarce przy rozmiarze 96 px. Dla OTF dopuszcza do 2 px różnicy względem TTF. Używa syntetycznych obrysów z lokalnego kroju DejaVu Sans.
+Polecenie `npm run test:fonts` po zbudowaniu aplikacji sprawdza 20 fontów w Chromium. Pełny przebieg `npm run test:fonts -- --full` obejmuje 40 języków osobno i jeden zestaw łączny, pięć profili i cztery formaty, razem 820 plików. Test zapisuje po jednym wierszu JSON na profil i zestaw. Sprawdza wczytanie fontów, widoczność znaków i szerokości w przeglądarce przy rozmiarze 96 px. Dla OTF dopuszcza do 2 px różnicy względem TTF. Używa syntetycznych obrysów z lokalnego kroju DejaVu Sans.
 
 Po zbudowaniu aplikacji uruchom opcjonalnie `npm run test:scans`. Test tworzy sztuczne arkusze z kreską i oddzielną kropką oraz pustymi kratkami. Polecenie `npm run test:scans -- --full` sprawdza cztery warianty obrazu dla każdego języka, obu orientacji i każdej liczby pól od 4 do 16. Dodaj `--stress`, by zamiast nich sprawdzić siedem trudniejszych warunków. Opcje `--shard=1/2` i `--shard=2/2` pozwalają rozdzielić długi test. Użyj `--json`, aby zapisać osobne wyniki stron ze standardowego wyjścia. Test zgłasza błąd przy nieczytelnej stronie, złym przypisaniu, pustym znaku, brakującym drugim konturze lub śladzie w pustym polu. Dodatkowe kontury są raportowane osobno. Wyniki dotyczą sztucznych kresek, bez oceny skuteczności OCR pisma odręcznego.
 
