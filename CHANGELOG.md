@@ -19,6 +19,7 @@
 - Add an offline regression benchmark for project patterns using a separately supplied UCI archive.
 - Repair five-pixel gaps in pale JPEG strokes only when the entire gap is within four levels of the ink threshold. Add horizontal and vertical gap tests.
 - Stage and verify replacement packages before replacing a live launcher. Add portable regression checks and bilingual beta and privacy notes.
+- Retry a difficult QR crop at 300 × 300 pixels and test an upside-down landscape sheet.
 
 ## 0.21.0 · 2026-12-26
 

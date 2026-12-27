@@ -82,7 +82,7 @@ function corners(gray, w, h) {
 // An alternate sampling grid can recover narrow QR modules on small phone photos.
 // Only retry a crop with plausible dark module coverage.
 function readCode(sample, w, h) {
-  for (const n of [400, 240, 200, 260, 340]) {
+  for (const n of [400, 240, 200, 260, 340, 300]) {
     const data = new Uint8ClampedArray(n * n * 4);
     let dark = 0;
     for (let y = 0; y < n; y++) {
