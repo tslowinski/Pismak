@@ -22,6 +22,8 @@ Try the demo in **Scans** or download the [Polish A4 sample](Pismak-PL.pdf). Sav
 
 [Try connected writing](docs/beta.md) with the same page in both modes. The [measurement guide](docs/recognition.md) covers synthetic joins, punctuation and an optional offline five-font comparison.
 
+[Polish illustrated guide](docs/Poradnik-PL.pdf) · [Blank starter project](examples/Start.pismak) · [Matching A4 worksheet](examples/Start-A4.pdf). Back up your work before opening the starter project.
+
 ## Create a font
 
 1. Combine character sets from 40 languages, select individual characters, add custom Unicode text or include symbols and ligatures. Shared letters appear once. You can request up to five forms of each character.

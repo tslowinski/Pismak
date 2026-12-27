@@ -15,6 +15,7 @@
 - Keep import errors and restored copy counts visible after an asynchronous library refresh.
 - Extend portable beta checks, document data handling and publish an optional five-font OCR comparison.
 - Announce both letters of a selected cut and show static single-letter previews without an inactive slider.
+- Include an editable blank A4 project and a four-page illustrated Polish guide in the beta package.
 
 ## 0.22.0 · 2026-12-27
 

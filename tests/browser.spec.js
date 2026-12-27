@@ -3017,6 +3017,9 @@ test("the two-page Polish starter restores the intended slots from QR without gh
     ),
   ).toBe("Zażółćgęśląjźń!?");
   const data = await record(page);
+  const starter = JSON.parse(readFileSync("examples/Start.pismak", "utf8"));
+  expect(data.id).toBe(starter.id);
+  expect(data.count).toBe(starter.count);
   expect(data.ink).toEqual({});
   expect(data.options).toMatchObject({
     size: "A4",
@@ -4362,4 +4365,31 @@ test("zoom cuts moves one pixel on narrow screens and keeps the selected pair on
   await input.fill("ma");
   await expect(row).toHaveAttribute("role", "slider");
   await expect(row).toHaveAttribute("aria-valuetext", /m \| a/);
+});
+
+test("the editable starter project opens with sixteen blank Polish slots", async ({
+  page,
+}) => {
+  await start(page);
+  page.on("dialog", (d) => d.accept());
+  await page.click("#project");
+  await page.setInputFiles("#open", "examples/Start.pismak");
+  await expect(page.locator("#manage")).not.toBeVisible();
+  await page.click("#project");
+  const saved = JSON.parse(await download(page, "#backup"));
+  expect(saved).toMatchObject({
+    id: JSON.parse(readFileSync("examples/Start.pismak", "utf8")).id,
+    count: 16,
+    ink: {},
+    options: {
+      author: "",
+      size: "A4",
+      custom: "Zażółćgęśląjźń!?",
+      marks: "drops",
+      squares: true,
+      shadows: true,
+      appendCopy: true,
+    },
+  });
+  expect(Object.keys(saved.ink)).toHaveLength(0);
 });

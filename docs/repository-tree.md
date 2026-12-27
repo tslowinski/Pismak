@@ -124,6 +124,7 @@ Pismak/
 │       ├── greek.json
 │       └── latin.json
 ├── docs/                          # Documentation / dokumentacja
+│   ├── Poradnik-PL.pdf
 │   ├── beta.md
 │   ├── beta.pl.md
 │   ├── licenses/
@@ -141,6 +142,7 @@ Pismak/
 │   └── third-party-licenses.pl.md
 ├── examples/                      # Synthetic handwriting / sztuczne próbki pisma
 │   ├── Start-A4.pdf               # Two-page A4 starter / dwustronicowy arkusz startowy A4
+│   ├── Start.pismak
 │   └── demo.json
 ├── locales/                       # Interface translations / tłumaczenia interfejsu
 │   ├── en.json

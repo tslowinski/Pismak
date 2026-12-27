@@ -22,6 +22,8 @@ Wypróbuj projekt demonstracyjny w kroku **Skany** lub pobierz [polski szablon A
 
 [Sprawdź pismo łączone](docs/beta.pl.md) na tej samej kartce w obu trybach. [Instrukcja pomiarów](docs/recognition.pl.md) obejmuje sztuczne połączenia, interpunkcję i opcjonalne porównanie pięciu krojów offline.
 
+[Poradnik ze zrzutami ekranu](docs/Poradnik-PL.pdf) · [Pusty projekt](examples/Start.pismak) · [Arkusz A4 do projektu](examples/Start-A4.pdf). Przed otwarciem pustego projektu zapisz kopię swojej pracy.
+
 ## Tworzenie fontu
 
 1. Połącz zestawy z 40 języków, zaznacz pojedyncze znaki, wpisz własny tekst Unicode lub dodaj symbole i ligatury. Wspólne litery pojawią się raz. Możesz przygotować do pięciu wariantów każdego znaku.
