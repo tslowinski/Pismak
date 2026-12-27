@@ -3510,6 +3510,16 @@ test("library backup validates every copy and merges without touching the active
     await upload(Buffer.from(JSON.stringify(bad)));
     await expect(status).toHaveText(require("../locales/pl.json").badfile);
     await expect(names).toHaveCount(0);
+    // Force a background refresh after the import error, even on fast machines.
+    // The list should update without erasing the result of the user's action.
+    await target.evaluate(() => {
+      const probe = document.createElement("li");
+      probe.id = "pendingRefresh";
+      document.getElementById("savedList").append(probe);
+      document.getElementById("library").dispatchEvent(new Event("toggle"));
+    });
+    await expect(target.locator("#pendingRefresh")).toHaveCount(0);
+    await expect(status).toHaveText(require("../locales/pl.json").badfile);
     target.on("dialog", (d) => d.accept());
     await upload(archive);
     await expect(status).toContainText("2 / 2");

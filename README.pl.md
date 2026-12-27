@@ -46,6 +46,8 @@ Podczas zapisu lokalnego czeka tylko najnowszy stan projektu. Zmiana języka int
 
 W menu **Projekt → Uzupełnij znaki z drugiego projektu** wybierz drugi plik `.pismak` i sprawdź liczbę dodawanych wzorów. Pismak kopiuje tylko aktywne rysunki. Znak i numer wariantu wskazują to samo pole w obu plikach. Zajęte pola i wykluczone znaki są pomijane. Projekt zachowuje ustawienia, nazwę i odstępy par. Import można cofnąć przed następną zmianą znaków.
 
+Po imporcie biblioteki sprawdź komunikat z błędem lub liczbą dodanych kopii. Ponowne otwarcie okna projektu czyści ten komunikat.
+
 ## Dopasowanie arkusza
 
 Wybierz gotowy profil lub dowolną liczbę całkowitą od 4 do 16 (domyślnie 16). Jeśli na ostatniej stronie zostałyby mniej niż cztery znaki, Pismak przeniesie wcześniejsze znaki, gdy to możliwe. Pola bez etykiety pozostaw puste. Skaner je pomija. **Własny bok pola** pozwala ustawić 10–35 mm co 0,5 mm niezależnie od liczby pól. Starsze skany zachowują układ przy odczycie. Po imporcie Pismak przelicza układ do wydruku na A4.

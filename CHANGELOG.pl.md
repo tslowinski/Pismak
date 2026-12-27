@@ -12,6 +12,7 @@
 - Opcjonalne odczyty trudnych wierszy z korektą grubości kreski, szerokości i pochylenia oraz porównaniem słów w tym samym miejscu.
 - Powiększenie i przyciski przesuwania granicy sąsiednich liter o piksel na małym ekranie.
 - Podział liter łączonych obok odrębnego znaku interpunkcyjnego i pomiar granic przed kropką.
+- Zachowanie błędu importu i liczby odtworzonych kopii po odświeżeniu biblioteki w tle.
 
 ## 0.22.0 · 2026-12-27
 

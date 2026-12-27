@@ -17,7 +17,8 @@ export function projectLibrary($, t, ui, current, replace, download) {
     dateStyle: "medium",
     timeStyle: "medium",
   });
-  let request = 0,
+  let notice = "",
+    request = 0,
     hasCopies = false,
     working = false;
   const backup = $("backupShelf"),
@@ -61,8 +62,7 @@ export function projectLibrary($, t, ui, current, replace, download) {
       valid = true;
       const count = await restoreLibrary(copies);
       await refresh();
-      status.textContent =
-        t("addedLibrary") + " " + count + " / " + copies.length;
+      message("addedLibrary", " " + count + " / " + copies.length);
     } catch (error) {
       message(
         valid
@@ -75,8 +75,9 @@ export function projectLibrary($, t, ui, current, replace, download) {
       busy(false);
     }
   };
-  function message(key) {
-    status.textContent = key ? t(key) : "";
+  function message(key, suffix = "") {
+    notice = key ? t(key) + suffix : "";
+    status.textContent = notice;
   }
   async function refresh(note) {
     const token = ++request;
@@ -87,9 +88,12 @@ export function projectLibrary($, t, ui, current, replace, download) {
       busy(working);
       $("savedCount").textContent = items.length || "";
       list.replaceChildren(...items.reverse().map(row));
-      message(note || (items.length ? "" : "noSaved"));
+      // A late list read must not overwrite an import error or a restore count.
+      // Wynik działania użytkownika ma pierwszeństwo do zamknięcia okna.
+      if (note) message(note);
+      else status.textContent = notice || (items.length ? "" : t("noSaved"));
     } catch {
-      if (token === request) message("dbError");
+      if (token === request && !notice) status.textContent = t("dbError");
     }
   }
   function row({ id, created, name, glyphs }) {

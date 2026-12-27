@@ -12,6 +12,7 @@
 - Add optional OCR passes for uncertain lines with stroke thinning, width and slant adjustment, and comparison of matching word boxes.
 - Add zoom and one-pixel controls for neighboring letters on narrow screens.
 - Keep joined letter cuts beside a separated punctuation mark and add a period benchmark.
+- Keep import errors and restored copy counts visible after an asynchronous library refresh.
 
 ## 0.22.0 · 2026-12-27
 
