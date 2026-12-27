@@ -3991,3 +3991,95 @@ test("joined words follow narrow bridges and keep manual cuts and real spaces", 
   expect(result.held).toBe(43);
   expect(result.fixed && result.order).toBe(true);
 });
+
+test("connected project writing reads joined shapes with a space offline and keeps cuts after undo", async ({
+  page,
+  context,
+}) => {
+  await start(page);
+  await loadDemo(page);
+  await expect(page.locator("#offline")).toHaveText("Gotowe do pracy offline", {
+    timeout: 30000,
+  });
+  await context.setOffline(true);
+  const { ink } = await record(page);
+  const image = await page.evaluate((ink) => {
+    const c = document.createElement("canvas");
+    c.width = 1100;
+    c.height = 560;
+    const d = c.getContext("2d");
+    d.fillStyle = "white";
+    d.fillRect(0, 0, c.width, c.height);
+    d.fillStyle = d.strokeStyle = "#142254";
+    let x = 80,
+      last;
+    for (const ch of "Pą Ża") {
+      if (ch === " ") {
+        x += 100;
+        last = null;
+        continue;
+      }
+      const paths = ink[JSON.stringify([ch, 0])].paths;
+      const points = paths.flat();
+      const min = Math.min(...points.map(([a]) => a)),
+        max = Math.max(...points.map(([a]) => a));
+      const edge = (side) =>
+        points.reduce((best, p) => {
+          const score = ([a, b]) =>
+            Math.abs(a - side) + Math.abs(b - 140) * 0.15;
+          return score(p) < score(best) ? p : best;
+        });
+      const offset = x - min;
+      d.save();
+      d.translate(offset, 100);
+      d.beginPath();
+      for (const path of paths) {
+        d.moveTo(...path[0]);
+        for (const pt of path.slice(1)) d.lineTo(...pt);
+        d.closePath();
+      }
+      d.fill("evenodd");
+      d.restore();
+      if (last) {
+        const [a, b] = edge(min);
+        d.beginPath();
+        d.lineWidth = 4;
+        d.moveTo(...last);
+        d.lineTo(offset + a, 100 + b);
+        d.stroke();
+      }
+      const [a, b] = edge(max);
+      last = [a + offset, b + 100];
+      x += max - min + 17;
+    }
+    return c.toDataURL().split(",")[1];
+  }, ink);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "joined");
+  await expect(page.locator("#personalHint")).toContainText("11");
+  await page.setInputFiles("#files", {
+    name: "joined.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(image, "base64"),
+  });
+  await page.click("#read");
+  const row = page.locator("#lines input");
+  await expect(row).toHaveValue("Pą Ża", { timeout: 15000 });
+  const slider = page.locator("#lines [role=slider]");
+  const original = await slider.getAttribute("aria-valuenow");
+  await slider.press("ArrowRight");
+  await expect(slider).not.toHaveAttribute("aria-valuenow", original);
+  await page.click("#undoLines");
+  await expect(slider).toHaveAttribute("aria-valuenow", original);
+  await page.click("#lines summary");
+  await expect(page.locator("#lines details button")).toHaveCount(4);
+  await page.locator("#lines details button").last().click();
+  await expect(row).toHaveValue(/^Pą Ż./u);
+  await page.click("#undoLines");
+  await expect(row).toHaveValue("Pą Ża");
+  await page.getByRole("button", { name: "Potwierdź tekst" }).click();
+  await expect(
+    page.locator("#sampleGrid").getByText(/Niepewny odczyt/),
+  ).toHaveCount(0);
+});

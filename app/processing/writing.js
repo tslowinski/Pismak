@@ -800,6 +800,22 @@ function splitLine(line, value) {
     n = chars.length,
     w = pixels.length;
   if (!n || n > w || n > 180) return { chars: [], cuts: [] };
+  // The matcher already located cuts in source coordinates. Reuse them
+  // for substitutions but recalculate if a character is inserted or removed.
+  if (line.joined && line.words.length === n) {
+    const cuts = [0];
+    for (let i = 1; i < n; i++) {
+      const before = line.words[i - 1],
+        after = line.words[i];
+      cuts.push(
+        Math.max(
+          cuts[i - 1] + 1,
+          Math.min(w - n + i, Math.round((before.x + before.w + after.x) / 2)),
+        ),
+      );
+    }
+    return { chars, cuts: [...cuts, w], vertical: true };
+  }
   if (n > 1 && chars.every((ch) => /^[\p{L}\p{Nd}]$/u.test(ch))) {
     const upright = gapCuts(pixels, n, 0, w);
     const original = gapCuts(line.columns, n, line.x, w);
@@ -813,7 +829,7 @@ function splitLine(line, value) {
   // boundaries, solve each separately to keep a long word from drifting.
   if (
     chars.every((ch) => /^\p{L}$/u.test(ch)) &&
-    !line.personal &&
+    (!line.personal || line.joined) &&
     !line.digits
   ) {
     const blocks =

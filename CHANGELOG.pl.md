@@ -6,6 +6,7 @@
 
 - Dodano powtarzalny pomiar łączeń cienkich, grubych i mieszanych oraz formularz zgłoszeń dla testerów pisma łączonego.
 - Wyznaczanie granic w obrębie połączonych słów na podstawie obrazu oryginalnego i wyprostowanego. Zachowano wyraźne przerwy i ręcznie ustawione cięcia.
+- Dodano eksperymentalny odczyt pisma łączonego z własnych wzorów, propozycje liter, odstępów i granic, zamienniki oraz potwierdzanie tekstu.
 
 ## 0.22.0 · 2026-12-27
 

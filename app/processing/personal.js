@@ -1,3 +1,4 @@
+import { readRun } from "./connected";
 // Compare a 16 × 16 ink map and local gradient orientations. Each part
 // contributes half of the cosine similarity. Keep the two best distinct labels.
 // Porównujemy gęstość kreski i kierunki krawędzi. Wzory istnieją tylko podczas odczytu.
@@ -107,7 +108,7 @@ export async function matcher(entries, paint, signal) {
     if (!bank.has(ch)) bank.set(ch, []);
     bank.get(ch).push(sample);
   }
-  return async (line) => {
+  return async (line, joined = false) => {
     signal?.throwIfAborted();
     if (!bank.size) return [];
     const { source, width, columns } = line;
@@ -115,27 +116,19 @@ export async function matcher(entries, paint, signal) {
       const i = y * width + x;
       return source[i >> 3] & (1 << (i % 8));
     };
-    const words = [];
-    for (let i = 0; i < columns.length;) {
-      if (!columns[i]) {
-        i++;
-        continue;
-      }
-      if (performance.now() - checkpoint > 40) await pause();
-      const left = i;
-      while (i < columns.length && columns[i]) i++;
+    function identify(left, right, minimum) {
       const height = line.end - line.start;
       let top = height,
         bottom = 0;
       for (let y = 0; y < height; y++)
-        for (let x = left; x < i; x++)
+        for (let x = left; x < right; x++)
           if (ink(x, y)) {
             top = Math.min(y, top);
             bottom = y + 1;
             break;
           }
-      const shape = descriptor(left, i, top, bottom, ink);
-      if (!shape || words.length >= 180 || bottom - top < 5) return [];
+      const shape = descriptor(left, right, top, bottom, ink);
+      if (!shape || bottom - top < minimum) return null;
       let text = "",
         runnerUp = "",
         best = 0,
@@ -154,15 +147,39 @@ export async function matcher(entries, paint, signal) {
           runnerUp = ch;
         }
       }
-      // An unusable component invalidates automatic labels for the whole line.
-      if (best < 0.5) return [];
-      words.push({
+      return {
         text,
         runnerUp,
         x: left - line.x,
-        w: i - left,
+        w: right - left,
         confidence: Math.min(100, 100 * best),
-      });
+      };
+    }
+    const words = [];
+    for (let i = 0; i < columns.length;) {
+      if (!columns[i]) {
+        i++;
+        continue;
+      }
+      if (performance.now() - checkpoint > 40) await pause();
+      const left = i;
+      while (i < columns.length && columns[i]) i++;
+      if (joined) {
+        const group = await readRun(line, left, i, identify, pause);
+        // Keep the entire row manual when a segment cannot be matched.
+        // Nie przesuwaj kolejnych podpisów po pominięciu fragmentu.
+        if (
+          !group.length ||
+          group.reduce((sum, w) => sum + w.confidence, 0) / group.length < 50
+        )
+          return [];
+        words.push(...group);
+      } else {
+        const match = identify(left, i, 5);
+        if (!match || match.confidence < 50) return [];
+        words.push(match);
+      }
+      if (words.length > 180) return [];
     }
     return words.map((w) => w.text).join("").length <= 180 ? words : [];
   };

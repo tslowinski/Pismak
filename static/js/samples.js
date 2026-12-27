@@ -48,6 +48,20 @@ export function reviewWriting(
       ? ""
       : (l.model ??
         l.words.map((a) => a.text).join(l.digits || l.personal ? "" : " "));
+    if (l.joined) {
+      const phrase = l.words
+        .map((word, i) => {
+          const prev = l.words[i - 1];
+          return (
+            (prev &&
+            word.x - prev.x - prev.w > Math.max(4, l.strip.height * 0.3)
+              ? " "
+              : "") + word.text
+          );
+        })
+        .join("");
+      if (phrase.length <= 180) l.value = phrase;
+    }
     Object.assign(l, segment(l, l.value));
     refineCuts(l);
   }
@@ -207,11 +221,13 @@ export function reviewWriting(
     count();
   }
   $("ocrWarning").textContent = t(
-    lines.some((l) => l.personal)
-      ? "personalEmpty"
-      : lines.some((l) => l.digits)
-        ? "digitsEmpty"
-        : "noOcr",
+    lines.some((l) => l.joined)
+      ? "joinedEmpty"
+      : lines.some((l) => l.personal)
+        ? "personalEmpty"
+        : lines.some((l) => l.digits)
+          ? "digitsEmpty"
+          : "noOcr",
   );
   $("ocrWarning").hidden =
     exercise || $("ocr").value === "off" || lines.some((l) => l.words.length);

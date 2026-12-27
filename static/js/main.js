@@ -850,7 +850,8 @@ $("drop").ondrop = (e) => {
 let continuous = false;
 $("ocr").onchange = () => {
   $("digitHint").hidden = $("ocr").value !== "digits";
-  const personal = $("ocr").value === "personal";
+  const joined = $("ocr").value === "joined";
+  const personal = joined || $("ocr").value === "personal";
   $("personalHint").hidden = !personal;
   if (personal) {
     const count = new Set(
@@ -859,7 +860,7 @@ $("ocr").onchange = () => {
         .map(([ch]) => ch),
     ).size;
     $("personalHint").textContent = count
-      ? t("personalHelp") + " " + count
+      ? t(joined ? "joinedHelp" : "personalHelp") + " " + count
       : t("needPatterns");
   }
 };
@@ -922,7 +923,8 @@ $("read").onclick = run(async () => {
   const skipped = [];
   const onSkip = (failure) => skipped.push(failure);
   if (continuous) {
-    const personal = $("ocr").value === "personal";
+    const joined = $("ocr").value === "joined";
+    const personal = joined || $("ocr").value === "personal";
     let match;
     let pixels = 0;
     const batch = await scanFiles(async (c, signal) => {
@@ -939,7 +941,8 @@ $("read").onclick = run(async () => {
           match ??= await matcher(ready(), paint, signal);
           for (const row of rows) {
             row.personal = true;
-            row.words = await match(row);
+            row.joined = joined;
+            row.words = await match(row, joined);
           }
         }
         return rows;

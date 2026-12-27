@@ -113,6 +113,8 @@ Large projects keep the full keyboard order in the editor. Thumbnails load as yo
 
 For a joined word, first check its transcription and spaces. Pismak now looks for narrow connections across the whole word. It keeps clear gaps between separate letters. Check the blue cuts before adding samples, especially near loops, dots and pairs such as `rn`.
 
+**My connected writing** compares multiple candidate cuts against your saved letters and digits. Start with several variants from the same person. Leave a wider gap between words. Check spaces, letters and the blue boundaries. A missing character may look like a different reference. Correct the proposal or enter the whole line, then confirm. All matching happens on this device.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.
