@@ -115,6 +115,8 @@ Przy słowie pisanym łącznie najpierw sprawdź tekst i spacje. Pismak wyszukuj
 
 **Moje pismo łączone** porównuje różne podziały słowa z zapisanymi literami i cyframi. Zacznij od kilku wariantów znaków tej samej osoby. Między słowami zostaw szerszy odstęp. Sprawdź spacje, litery i niebieskie granice. Znak, którego brakuje we wzorach, może zostać pomylony z innym. Popraw propozycję lub wpisz cały wiersz i potwierdź tekst. Porównanie odbywa się na urządzeniu.
 
+W porównywaniu kształtów uczestniczą tylko wzory bez ostrzeżeń. Zamienniki zawsze dotyczą różnych znaków. Dłuższy odczyt można zatrzymać bez zastępowania bieżącego projektu.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.

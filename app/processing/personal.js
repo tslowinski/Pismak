@@ -79,13 +79,21 @@ function template(c) {
       }
   return descriptor(left, right, top, bottom, ink);
 }
-function similarity(a, b) {
-  let score = 0;
-  for (let i = 0; i < a.vec.length; i++) score += a.vec[i] * b.vec[i];
-  return (
-    score *
-    Math.pow(Math.min(a.ratio, b.ratio) / Math.max(a.ratio, b.ratio), 0.22)
+function similarity(a, b, floor) {
+  const scale = Math.pow(
+    Math.min(a.ratio, b.ratio) / Math.max(a.ratio, b.ratio),
+    0.22,
   );
+  // Normalised vectors have a dot product at most one. Leave a margin
+  // for Float32 rounding before skipping an impossible top-two candidate.
+  // Pomiń wzory, które nawet przy idealnym kształcie nie wejdą do pierwszej dwójki.
+  if (scale * 1.00001 <= floor) return 0;
+  const left = a.vec,
+    right = b.vec,
+    n = left.length;
+  let score = 0;
+  for (let i = 0; i < n; i++) score += left[i] * right[i];
+  return score * scale;
 }
 export function usable([ch, , glyph]) {
   return !glyph.warn && /^[\p{L}\p{Nd}]$/u.test(ch);
@@ -116,19 +124,30 @@ export async function matcher(entries, paint, signal) {
       const i = y * width + x;
       return source[i >> 3] & (1 << (i % 8));
     };
+    const height = line.end - line.start;
+    // Candidate intervals overlap. Find each column's limits once.
+    // Wiele wycinków wykorzystuje tę samą kolumnę obrazu.
+    const topAt = new Uint32Array(width).fill(height);
+    const endAt = new Uint32Array(width);
+    for (let x = 0; x < width; x++)
+      if (columns[x]) {
+        let y = 0;
+        while (y < height && !ink(x, y)) y++;
+        topAt[x] = y;
+        y = height;
+        while (y > topAt[x] && !ink(x, y - 1)) y--;
+        endAt[x] = y;
+      }
     function identify(left, right, minimum) {
-      const height = line.end - line.start;
       let top = height,
         bottom = 0;
-      for (let y = 0; y < height; y++)
-        for (let x = left; x < right; x++)
-          if (ink(x, y)) {
-            top = Math.min(y, top);
-            bottom = y + 1;
-            break;
-          }
+      for (let x = left; x < right; x++) {
+        top = Math.min(top, topAt[x]);
+        bottom = Math.max(bottom, endAt[x]);
+      }
+      if (bottom - top < minimum) return null;
       const shape = descriptor(left, right, top, bottom, ink);
-      if (!shape || bottom - top < minimum) return null;
+      if (!shape) return null;
       let text = "",
         runnerUp = "",
         best = 0,
@@ -136,7 +155,10 @@ export async function matcher(entries, paint, signal) {
       for (const [ch, samples] of bank) {
         let score = 0;
         for (const entry of samples)
-          score = Math.max(score, similarity(shape, entry));
+          score = Math.max(
+            score,
+            similarity(shape, entry, Math.max(second, score)),
+          );
         if (score > best) {
           second = best;
           runnerUp = text;

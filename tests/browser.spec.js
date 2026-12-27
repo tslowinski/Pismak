@@ -4083,3 +4083,65 @@ test("connected project writing reads joined shapes with a space offline and kee
     page.locator("#sampleGrid").getByText(/Niepewny odczyt/),
   ).toHaveCount(0);
 });
+
+test("template matcher skips warnings, gives two distinct choices and supports cancellation", async ({
+  page,
+}) => {
+  const bundle = require("esbuild").buildSync({
+    stdin: {
+      contents: 'export {matcher} from "./app/processing/personal"',
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    format: "iife",
+    globalName: "matchTest",
+    write: false,
+  }).outputFiles[0].text;
+  await page.route("**/matcher-test.js", (r) =>
+    r.fulfill({ contentType: "application/javascript", body: bundle }),
+  );
+  await start(page);
+  await page.addScriptTag({ url: "/matcher-test.js" });
+  const result = await page.evaluate(async () => {
+    const n = 96;
+    const ink = new Uint8Array((n * n) / 8),
+      columns = new Uint16Array(n);
+    for (let y = 10; y < 86; y++)
+      for (let x = 28; x < 67; x++) {
+        const i = y * n + x;
+        ink[i >> 3] |= 1 << (i % 8);
+        columns[x]++;
+      }
+    const line = { source: ink, columns, width: n, start: 0, end: n, x: 28 };
+    const seen = [];
+    const paint = (glyph) => {
+      seen.push(glyph.id);
+      const c = document.createElement("canvas");
+      c.width = c.height = n;
+      c.getContext("2d").fillRect(28, 10, glyph.id === 3 ? 29 : 39, 76);
+      return c;
+    };
+    const items = [
+      ["l", 0, { id: 1 }],
+      ["l", 1, { id: 2 }],
+      ["ł", 0, { id: 3 }],
+      ["W", 0, { warn: true, id: 4 }],
+      ["fi", 0, { id: 5 }],
+    ];
+    const controller = new AbortController();
+    const read = await matchTest.matcher(items, paint, controller.signal);
+    const [first] = await read(line);
+    const [joined] = await read(line, true);
+    const none = await (
+      await matchTest.matcher(items.slice(3), paint)
+    )(line, true);
+    controller.abort();
+    const problem = await read(line, true).catch((e) => e.name);
+    return { seen, first, joined, none, problem };
+  });
+  expect(result.seen).toEqual([1, 2, 3]);
+  expect(result.first).toMatchObject({ text: "l", runnerUp: "ł", x: 0, w: 39 });
+  expect(result.joined).toEqual(result.first);
+  expect(result.none).toEqual([]);
+  expect(result.problem).toBe("AbortError");
+});
