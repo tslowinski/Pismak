@@ -1,4 +1,6 @@
 {
+  "clipNotice": "Part of the glyph is outside the canvas. Fit it before drawing or saving to avoid losing strokes.",
+  "fitInk": "Center and fit glyph",
   "textInstructions": "Download the current lines or load a UTF-8 TXT draft. Leave a blank line to skip a row. Choose “Match to lines” to apply changes.",
   "saveTranscript": "Download page text",
   "openTranscript": "Load TXT",

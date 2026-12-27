@@ -1986,3 +1986,13 @@ footer button {
 #bulk button {
   min-height: 44px;
 }
+
+#clipNotice {
+  color: #713a05;
+  background: #fff0d4;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+#fitInk {
+  min-height: 44px;
+}

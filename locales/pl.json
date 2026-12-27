@@ -1,4 +1,6 @@
 {
+  "clipNotice": "Część znaku wychodzi poza pole. Dopasuj go przed dalszym rysowaniem lub zapisem, aby nie stracić kreski.",
+  "fitInk": "Wyśrodkuj i zmieść znak",
   "textInstructions": "Pobierz bieżące wiersze lub wczytaj szkic TXT w UTF-8. Zostaw pustą linię, by pominąć wiersz. Zmiany zastosujesz przyciskiem „Dopasuj do wierszy”.",
   "saveTranscript": "Pobierz tekst strony",
   "openTranscript": "Wczytaj TXT",

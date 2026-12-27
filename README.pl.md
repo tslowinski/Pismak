@@ -93,6 +93,8 @@ Zmień pozycję pliku na liście przed odczytem. Strony wewnątrz PDF zachowają
 
 **Tekst strony.** W korekcie skanu rozwiń sekcję tekstu. Pobierz bieżące wiersze lub wczytaj plik TXT w UTF-8 do 256 KB. Dla każdej pomijanej próbki zostaw pusty wiersz. Sprawdź liczbę wierszy i zastosuj szkic. Jedno cofnięcie przywraca całą stronę. Pobrany TXT zawiera jawny tekst. Przechowuj go prywatnie.
 
+**Zachowaj kreski.** Gdy po zmianie geometrii pojawi się ostrzeżenie o przycięciu, przed dalszym rysowaniem wybierz **Wyśrodkuj i zmieść znak**. Edytor korzysta z nieprzyciętej kopii, zachowuje obrót i proporcje oraz zostawia co najmniej sześć pikseli marginesu. Cofnięcie przywraca ustawienia suwaków.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.

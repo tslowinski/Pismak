@@ -111,6 +111,37 @@ function metricStrip(c, paths, opts, metrics) {
   }
   d.restore();
 }
+// Project the actual ink instead of the four corners of the square pad.
+// Uwzględnij także pojedyncze kropki i akcenty poza głównym konturem.
+function inkBounds(image, matrix) {
+  const { a, b, c, d, e, f } = matrix;
+  const pixels = image.getContext("2d").getImageData(0, 0, 240, 240).data;
+  let left = Infinity,
+    top = Infinity,
+    right = -Infinity,
+    bottom = -Infinity;
+  for (let i = 3; i < pixels.length; i += 4) {
+    if (pixels[i] <= 100) continue;
+    const x = ((i >> 2) % 240) + 0.5,
+      y = Math.floor((i >> 2) / 240) + 0.5;
+    const u = a * x + c * y + e,
+      v = b * x + d * y + f;
+    left = Math.min(left, u);
+    right = Math.max(right, u);
+    top = Math.min(top, v);
+    bottom = Math.max(bottom, v);
+  }
+  if (!Number.isFinite(left)) return null;
+  const dx = (Math.abs(a) + Math.abs(c)) / 2,
+    dy = (Math.abs(b) + Math.abs(d)) / 2;
+  return {
+    left: left - dx,
+    top: top - dy,
+    right: right + dx,
+    bottom: bottom + dy,
+  };
+}
+
 export function editor($, t, commit) {
   const pad = $("pad"),
     ctx = pad.getContext("2d", { willReadFrequently: true });
@@ -186,6 +217,7 @@ export function editor($, t, commit) {
   function reset() {
     for (const k of transforms) $(k).value = k === "scale" ? 100 : 0;
     snapshot = null;
+    $("clipNotice").hidden = true;
     updateValues();
   }
   let baseImage,
@@ -213,7 +245,15 @@ export function editor($, t, commit) {
     $("redo").disabled = !redo.length;
   }
   function state() {
-    return { image: copy(), cleared, metrics, threshold: thresholdBefore };
+    return {
+      image: copy(),
+      cleared,
+      metrics,
+      threshold: thresholdBefore,
+      geometry: snapshot
+        ? { snapshot, values: transforms.map((id) => $(id).value) }
+        : null,
+    };
   }
   function save(metricsOnly = false) {
     undo.push(state());
@@ -233,6 +273,14 @@ export function editor($, t, commit) {
     showMetrics();
     setThreshold(previous.threshold);
     reset();
+    if (previous.geometry) {
+      snapshot = previous.geometry.snapshot;
+      transforms.forEach((id, i) => {
+        $(id).value = previous.geometry.values[i];
+      });
+      updateValues();
+      checkBounds();
+    }
     refresh();
   }
   $("clear").onclick = () => {
@@ -423,6 +471,54 @@ export function editor($, t, commit) {
       last = null;
     }
   };
+  function geometry() {
+    const scale = Number($("scale").value) / 100;
+    return new DOMMatrix()
+      .translate(120 + Number($("dx").value), 120 + Number($("dy").value))
+      .rotate(Number($("angle").value))
+      .scale(scale)
+      .translate(-120, -120);
+  }
+  function checkBounds() {
+    const bounds = inkBounds(snapshot, geometry());
+    $("clipNotice").hidden =
+      !bounds ||
+      (bounds.left >= -0.001 &&
+        bounds.top >= -0.001 &&
+        bounds.right <= 240.001 &&
+        bounds.bottom <= 240.001);
+  }
+  function drawTransform(image, matrix) {
+    ctx.clearRect(0, 0, 240, 240);
+    ctx.save();
+    ctx.setTransform(matrix);
+    ctx.drawImage(image, 0, 0);
+    ctx.restore();
+    redraw();
+  }
+  $("fitInk").onclick = () => {
+    if (activePointer != null) return;
+    const source = snapshot ?? pad;
+    const matrix = snapshot ? geometry() : new DOMMatrix();
+    const box = inkBounds(source, matrix);
+    if (!box) return;
+    // Use the uncut source. Fit inside a six-pixel margin without upscaling.
+    // Przesuń i ewentualnie zmniejsz znak z kopii sprzed przycięcia.
+    const factor = Math.min(
+      1,
+      228 / (box.right - box.left),
+      228 / (box.bottom - box.top),
+    );
+    const fit = new DOMMatrix()
+      .translate(120, 120)
+      .scale(factor)
+      .translate(-(box.left + box.right) / 2, -(box.top + box.bottom) / 2)
+      .multiply(matrix);
+    const original = canvas(240);
+    original.getContext("2d").drawImage(source, 0, 0);
+    save();
+    drawTransform(original, fit);
+  };
   for (const k of transforms)
     $(k).oninput = () => {
       if (!snapshot) {
@@ -433,15 +529,8 @@ export function editor($, t, commit) {
         snapshot.getContext("2d").drawImage(pad, 0, 0);
       }
       updateValues();
-      ctx.clearRect(0, 0, 240, 240);
-      ctx.save();
-      ctx.translate(120 + Number($("dx").value), 120 + Number($("dy").value));
-      ctx.rotate((+$("angle").value * Math.PI) / 180);
-      const s = +$("scale").value / 100;
-      ctx.scale(s, s);
-      ctx.drawImage(snapshot, -120, -120);
-      redraw();
-      ctx.restore();
+      drawTransform(snapshot, geometry());
+      checkBounds();
     };
   $("single").onchange = async (e) => {
     const f = e.target.files[0];

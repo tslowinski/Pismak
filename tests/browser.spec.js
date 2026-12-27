@@ -3341,3 +3341,65 @@ test("TXT drafts preserve blank lines and accents, reject invalid inputs and und
   await expect(inputs).toHaveCount(3, { timeout: 15000 });
   await expect(txt).toHaveValue("");
 });
+
+test("fitting a cropped, rotated glyph recovers ink from its source and supports undo", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await loadDemo(page);
+  await page.fill("#findGlyph", "ą");
+  await page.click("#glyphs button");
+  const image = () => page.locator("#pad").evaluate((c) => c.toDataURL());
+  const startImage = await image();
+  await page.click("#geometry summary");
+  await page.locator("#scale").press("End");
+  await page.locator("#dx").press("End");
+  await page.locator("#angle").evaluate((el) => {
+    el.value = "25";
+    el.dispatchEvent(new Event("input"));
+  });
+  await expect(page.locator("#clipNotice")).toBeVisible();
+  const clipped = await image();
+  await page.click("#fitInk");
+  await expect(page.locator("#clipNotice")).toBeHidden();
+  const fitted = await image();
+  const bounds = await page.locator("#pad").evaluate((c) => {
+    const d = c.getContext("2d").getImageData(0, 0, 240, 240).data;
+    let left = 240,
+      top = 240,
+      right = 0,
+      bottom = 0;
+    for (let i = 0; i < 240 * 240; i++)
+      if (d[4 * i + 3] > 100) {
+        const x = i % 240,
+          y = Math.floor(i / 240);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+    return { left, top, right, bottom };
+  });
+  expect(
+    Math.min(bounds.top, bounds.left, 239 - bounds.right, 239 - bounds.bottom),
+  ).toBeGreaterThanOrEqual(4);
+  expect(
+    Math.max(bounds.bottom - bounds.top, bounds.right - bounds.left),
+  ).toBeGreaterThan(220);
+  await page.click("#undo");
+  expect(await image()).toBe(clipped);
+  await expect(page.locator("#clipNotice")).toBeVisible();
+  await expect(page.locator("#angle")).toHaveValue("25");
+  await page.click("#redo");
+  expect(await image()).toBe(fitted);
+  await page.click("#undo");
+  await page.click("#undo");
+  expect(await image()).toBe(startImage);
+  await expect(page.locator("#clipNotice")).toBeHidden();
+  await page.click("#redo");
+  await page.click("#fitInk");
+  expect(await image()).toBe(fitted);
+  await page.click("#apply");
+  await expect(page.locator("#editor")).toBeHidden();
+});
