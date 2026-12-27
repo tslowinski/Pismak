@@ -2794,8 +2794,9 @@ test("line history restores text, cuts, splits, drafts and joins across notebook
   await first.fill("maz");
   await expect(
     page.getByRole("button", { name: "Przywróć podział liter" }),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
   await undo.click();
+  await expect(first).toHaveValue("m z\u0307");
   await expect(view).toHaveAttribute("aria-valuenow", String(x + 1));
 });
 test("fixed export variant uses the sheet number, with a fallback for gaps", async ({
@@ -4144,4 +4145,71 @@ test("template matcher skips warnings, gives two distinct choices and supports c
   expect(result.joined).toEqual(result.first);
   expect(result.none).toEqual([]);
   expect(result.problem).toBe("AbortError");
+});
+
+test("joined edits preserve unaffected manual cuts and leave valid space for inserted letters", async ({
+  page,
+}) => {
+  const bundle = require("esbuild").buildSync({
+    stdin: {
+      contents: 'export {retainCuts} from "./static/js/line-history"',
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    format: "iife",
+    globalName: "cutsTest",
+    write: false,
+  }).outputFiles[0].text;
+  await page.route("**/retained-test.js", (r) =>
+    r.fulfill({ contentType: "application/javascript", body: bundle }),
+  );
+  await start(page);
+  await page.addScriptTag({ url: "/retained-test.js" });
+  const result = await page.evaluate(() => {
+    const { retainCuts } = cutsTest;
+    const before = {
+      chars: [..."żamby"],
+      cuts: [0, 32, 55, 104, 121, 160],
+      fixed: new Set([4, 1, 3, 2]),
+    };
+    const replacement = retainCuts(before, {
+      chars: [..."żarnby"],
+      cuts: [0, 20, 45, 113, 115, 133, 160],
+    });
+    const back = retainCuts(replacement, {
+      chars: [..."żamby"],
+      cuts: [0, 20, 55, 99, 140, 160],
+    });
+    const inserted = retainCuts(before, {
+      chars: [..."żamiby"],
+      cuts: [0, 18, 44, 55, 84, 108, 160],
+    });
+    let valid = true;
+    for (let i = 0; i < 40; i++) {
+      const n = i + 1;
+      const changed = retainCuts(before, {
+        chars: [...("ża" + "r".repeat(n) + "by")],
+        cuts: Array.from({ length: n + 5 }, (_, k) =>
+          Math.floor((k * 160) / (n + 4)),
+        ),
+      });
+      if (changed.cuts.some((x, j, a) => j > 0 && x <= a[j - 1])) valid = false;
+    }
+    return {
+      original: before.cuts,
+      cuts: replacement.cuts,
+      fixed: [...replacement.fixed],
+      back: back.cuts,
+      inserted: [...inserted.fixed],
+      valid,
+    };
+  });
+  expect(result).toEqual({
+    original: [0, 32, 55, 104, 121, 160],
+    cuts: [0, 32, 55, 80, 104, 121, 160],
+    fixed: [1, 2, 4, 5],
+    back: [0, 32, 55, 104, 121, 160],
+    inserted: [1, 2, 5],
+    valid: true,
+  });
 });

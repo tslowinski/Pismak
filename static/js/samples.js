@@ -1,5 +1,5 @@
 import { transcriptTools } from "./transcript";
-import { lineHistory } from "./line-history";
+import { lineHistory, retainCuts } from "./line-history";
 import {
   wordSuggestions,
   segment,
@@ -584,12 +584,10 @@ export function reviewWriting(
         // Preserve the crop geometry when only labels change.
         // Sama zmiana opisów nie przesuwa ręcznie rozdzielonych próbek.
         const next = segment(l, input.value);
-        if (keepCuts && l.fixed?.size && l.chars.length === next.chars.length) {
-          l.chars = next.chars;
-        } else {
-          l.fixed = new Set();
-          Object.assign(l, next);
-        }
+        Object.assign(
+          l,
+          keepCuts ? retainCuts(l, next) : { ...next, fixed: new Set() },
+        );
         refineCuts(l);
         draw();
       }

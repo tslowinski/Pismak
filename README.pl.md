@@ -117,6 +117,8 @@ Przy słowie pisanym łącznie najpierw sprawdź tekst i spacje. Pismak wyszukuj
 
 W porównywaniu kształtów uczestniczą tylko wzory bez ostrzeżeń. Zamienniki zawsze dotyczą różnych znaków. Dłuższy odczyt można zatrzymać bez zastępowania bieżącego projektu.
 
+Po zmianie transkrypcji edytor zachowuje ręczne granice poza poprawianym fragmentem, jeśli wystarcza miejsca. Sprawdź podział przy dopisanych lub usuniętych znakach. Cofnięcie przywraca jednocześnie tekst i granice.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.

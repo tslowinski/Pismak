@@ -8,6 +8,7 @@
 - Place letter boundaries jointly inside connected words using the original and deskewed column densities. Keep explicit gaps and manually fixed cuts.
 - Add experimental connected handwriting recognition from local glyphs. Propose characters and cuts together, with word gaps, alternatives and explicit review.
 - Reuse per-column bounds and skip references that cannot reach the first two positions. Test cancellation, duplicate variants and excluded samples.
+- Keep manual cuts outside a corrected span when the number of characters changes.
 
 ## 0.22.0 · 2026-12-27
 
