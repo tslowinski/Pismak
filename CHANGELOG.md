@@ -17,6 +17,7 @@
 - Add A4 alphabets and practice sentences in Albanian, Basque, Bosnian, Irish, Macedonian, Maltese, Scottish Gaelic and Welsh.
 - Find sheet languages by local, English or Polish name or two-letter code. Preserve selection order across UI languages.
 - Add an offline regression benchmark for project patterns using a separately supplied UCI archive.
+- Repair five-pixel gaps in pale JPEG strokes only when the entire gap is within four levels of the ink threshold. Add horizontal and vertical gap tests.
 
 ## 0.21.0 · 2026-12-26
 

@@ -34,10 +34,17 @@ export function readInk(luma, threshold) {
     function bridge(q, step) {
       let left = 1,
         right = 1;
-      while (left <= 4 && luma[q - left * step] >= threshold) left++;
-      while (right <= 4 && luma[q + right * step] >= threshold) right++;
+      while (left <= 5 && luma[q - left * step] >= threshold) left++;
+      while (right <= 5 && luma[q + right * step] >= threshold) right++;
+      // A 10 mm cell can stretch one compressed pixel across five samples.
+      // Permit that extra sample only when the entire gap is almost ink.
+      // W małych polach nie łączymy jasnych prześwitów pomiędzy kreskami.
+      if (left + right > 6) return false;
+      if (left + right === 6) {
+        for (let i = 1 - left; i < right; i++)
+          if (luma[q + i * step] > threshold + 4) return false;
+      }
       return (
-        left + right <= 5 &&
         luma[q - (left + 1) * step] < threshold &&
         luma[q + (right + 1) * step] < threshold
       );

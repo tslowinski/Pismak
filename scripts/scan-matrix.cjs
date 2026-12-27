@@ -22,10 +22,11 @@ async function main() {
     );
     await page.goto("http://localhost/");
     await page.addScriptTag({ content: bundle });
+    await page.evaluate(() => window.checkInkGaps());
     const languageCount = await page.evaluate(() => window.languageCount);
     const full = process.argv.includes("--full");
     const stress = process.argv.includes("--stress");
-    const modes = stress
+    const group = stress
       ? [
           "darkLines",
           "small",
@@ -36,6 +37,11 @@ async function main() {
           "gradient",
         ]
       : ["high", "photo", "low", "faint"];
+    const filter = process.argv.find((arg) => arg.startsWith("--mode="));
+    const modes = filter
+      ? group.filter((mode) => mode === filter.slice(7))
+      : group;
+    if (!modes.length) throw Error("Choose a mode from " + group.join(", "));
     const total = languageCount * 13 * 2;
     const cases = full ? total : stress ? Math.min(total, 144) : languageCount;
     const shard =
@@ -80,7 +86,8 @@ async function main() {
           result.error ||
           result.loss ||
           result.ghost ||
-          result.dot
+          result.dot ||
+          result.extra
         )
           console.log(JSON.stringify(result));
       }

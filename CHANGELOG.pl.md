@@ -17,6 +17,7 @@
 - Arkusze A4 i zdania do przepisania po albańsku, baskijsku, bośniacku, irlandzku, macedońsku, maltańsku, gaelicku szkockim i walijsku.
 - Wyszukiwanie języków według nazw rodzimych, angielskich, polskich oraz kodów. Zachowanie kolejności przy zmianie interfejsu.
 - Powtarzalny test własnych wzorów z użyciem archiwum UCI dostarczonego oddzielnie.
+- Naprawianie pięciopikselowych ubytków po kompresji jasnej kreski przy różnicy do czterech poziomów od progu. Testy pionowych i poziomych przerw.
 
 ## 0.21.0 · 2026-12-26
 

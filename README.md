@@ -182,6 +182,8 @@ After building the app, optionally run `npm run test:scans`. The test generates 
 
 To compare project patterns locally, see [recognition tests](docs/recognition.md) and run `npm run test:patterns -- /path/to/character+trajectories.zip`. The optional test requires NumPy and SciPy. A normal installation does not need these packages.
 
+Recheck faint JPEG strokes with `npm run test:scans -- --full --stress --mode=light --json`. The command also checks that the original pixels are untouched and that a real white gap remains open. `extra` counts cells with more than two outlines, including holes or fragmented lines.
+
 ## Limits
 
 The grid position determines the character. Pismak cannot correct a letter written in the wrong cell. Empty cells are skipped. The preview may use a system font for missing characters. NFC normalization covers decomposed input with precomposed equivalents. Complex scripts and arbitrary combining sequences require additional shaping support. Automatic kerning covers selected pairs. Add manual pairs for other combinations. Automatic strokes connecting lowercase letters are experimental. Alternates and ligatures depend on OpenType support in the receiving application. Test a real print and scan before relying on a final font.

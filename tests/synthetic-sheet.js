@@ -1,3 +1,4 @@
+import { readInk } from "../app/processing/ink";
 import { geometry, draw } from "../app/templates/sheet";
 import { scan } from "../app/processing/scan";
 import { fresh, list, langs, settings } from "../static/js/project";
@@ -131,4 +132,36 @@ window.scanCase = async (n, mode) => {
     result.error = e.message;
   }
   return result;
+};
+
+// A small compression gap can split one stem. A white gap must remain open.
+// Ubytek po kompresji może przeciąć kreskę. Biały odstęp musi zostać.
+window.checkInkGaps = () => {
+  for (const [gap, shade, expected] of [
+    [5, 173, 1],
+    [5, 174, 2],
+    [5, 255, 2],
+    [6, 170, 2],
+    [4, 178, 1],
+  ]) {
+    for (const horizontal of [false, true]) {
+      const pixels = new Uint8Array(240 * 240).fill(255);
+      for (let y = 85; y < 155; y++)
+        for (let x = 112; x < 126; x++)
+          pixels[horizontal ? 240 * x + y : 240 * y + x] =
+            y >= 115 && y < 115 + gap ? shade : 160;
+      const before = pixels.slice();
+      const { paths } = readInk(pixels, 169);
+      if (paths.length !== expected || pixels.some((v, i) => v !== before[i]))
+        throw Error(
+          JSON.stringify({
+            gap,
+            shade,
+            horizontal,
+            expected,
+            found: paths.length,
+          }),
+        );
+    }
+  }
 };
