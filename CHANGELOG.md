@@ -11,6 +11,7 @@
 - Keep manual cuts outside a corrected span when the number of characters changes.
 - Add optional OCR passes for uncertain lines with stroke thinning, width and slant adjustment, and comparison of matching word boxes.
 - Add zoom and one-pixel controls for neighboring letters on narrow screens.
+- Keep joined letter cuts beside a separated punctuation mark and add a period benchmark.
 
 ## 0.22.0 · 2026-12-27
 

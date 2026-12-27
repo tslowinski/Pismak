@@ -1,4 +1,4 @@
-import { joinedCuts } from "./joins";
+import { wordCuts } from "./joins";
 import { readDigits } from "./digits";
 import { createWorker } from "tesseract.js";
 import { canvas, copyLayout } from "../templates/sheet";
@@ -938,10 +938,10 @@ function splitLine(line, value) {
   }
   const ctx = strip.getContext("2d");
   ctx.font = "48px Caveat, sans-serif";
-  // Preserve unambiguous gaps and punctuation. Where words have clear
-  // boundaries, solve each separately to keep a long word from drifting.
+  // Solve each word independently when visible gaps support the transcript.
+  // Wydziel słowa przy czytelnych odstępach, zanim zaczniesz dzielić litery.
   if (
-    chars.every((ch) => /^\p{L}$/u.test(ch)) &&
+    chars.some((ch) => /\p{L}/u.test(ch)) &&
     (!line.personal || line.joined) &&
     !line.digits
   ) {
@@ -951,13 +951,7 @@ function splitLine(line, value) {
       const result = [0];
       for (const [i, word] of words.entries()) {
         const { x, w: span } = blocks[i];
-        const widths = [...word].map((c) =>
-          Math.max(4, ctx.measureText(c).width),
-        );
-        const cuts =
-          widths.length === 1
-            ? [x, x + span]
-            : joinedCuts(line, widths, x, x + span);
+        const cuts = wordCuts(line, word, ctx, x, x + span);
         if (!cuts) break;
         result.push(...cuts.slice(1, -1));
         result.push(

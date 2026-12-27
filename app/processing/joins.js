@@ -84,3 +84,55 @@ export function joinedCuts(line, widths, left = 0, right = line.pixels.length) {
     cuts.unshift(left + node.x);
   return cuts;
 }
+
+// An isolated punctuation mark can contain far less ink than a letter.
+// Reserve it only when a clear gap and a plausible mark width agree.
+// Znaki na brzegu słowa oddzielamy tylko przy wyraźnej przerwie.
+function edgeMark(pixels, start, end, reverse, unit, mark) {
+  const size = end - start;
+  const at = (i) => pixels[reverse ? end - 1 - i : start + i];
+  let i = 0;
+  while (i < size && !at(i)) i++;
+  const first = i;
+  let ink = 0;
+  while (i < size && at(i)) ink += at(i++);
+  const last = i;
+  while (i < size && !at(i)) i++;
+  const max = /^[.,:;!]$/u.test(mark) ? 0.55 : 1;
+  if (
+    ink < 3 ||
+    last - first > unit * max ||
+    i === size ||
+    i - last < Math.max(2, unit * 0.06)
+  )
+    return;
+  const mid = Math.round((i + last) / 2);
+  return reverse
+    ? { cut: end - mid, edge: end - i }
+    : { cut: start + mid, edge: start + i };
+}
+
+export function wordCuts(line, word, ctx, start, end) {
+  const match = word.match(/^([(„“«"‘']?)(\p{L}+)([.,!?;:…»”"’)']?)$/u);
+  if (!match) return;
+  const [, before, text, after] = match,
+    unit = (end - start) / [...word].length;
+  const prefix =
+    before && edgeMark(line.pixels, start, end, false, unit, before);
+  const suffix = after && edgeMark(line.pixels, start, end, true, unit, after);
+  if ((before && !prefix) || (after && !suffix)) return;
+  const left = prefix ? prefix.edge : start,
+    right = suffix ? suffix.edge : end;
+  if (right <= left) return;
+  const widths = [...text].map((c) => Math.max(4, ctx.measureText(c).width));
+  const result =
+    widths.length === 1 ? [left, right] : joinedCuts(line, widths, left, right);
+  if (!result) return;
+  return [
+    start,
+    ...(prefix ? [prefix.cut] : []),
+    ...result.slice(1, -1),
+    ...(suffix ? [suffix.cut] : []),
+    end,
+  ];
+}

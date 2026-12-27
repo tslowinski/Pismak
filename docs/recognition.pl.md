@@ -22,6 +22,8 @@ Wyniki 0.23.0 dla trybu **Moje pismo łączone** przy pięciu wzorach na literę
 
 Nawet przy takich kontrolowanych łączeniach większość wierszy wymaga korekty. Przy grubej kresce warto zacząć od gotowej transkrypcji, jeśli ją masz. Przed importem sprawdź zachodzące na siebie litery i drobne znaki.
 
+Zamień `--joined` na `--punctuation`, by dodać syntetyczną kropkę do tych samych wierszy. Przy znanej transkrypcji pole `dots` zlicza końcowe granice w przerwie między ostatnią kreską a kropką. Test nie mierzy rozpoznawania interpunkcji.
+
 ## Moje znaki w 0.22.0
 
 Ten tryb porównuje osobne znaki z literami i cyframi w projekcie bez ostrzeżeń. Uwzględnia wypełnienie, kierunki krawędzi i proporcje. Podobieństwo w skali do 100 nie oznacza prawdopodobieństwa. Brakująca litera może zostać pomylona z inną, a litery stykające się mogą dać jedną propozycję. Puste wiersze uzupełnij ręcznie. Przed potwierdzeniem sprawdź zamienniki i dopisz spacje.

@@ -3976,17 +3976,42 @@ test("joined words follow narrow bridges and keep manual cuts and real spaces", 
     Object.assign(l, segment(l, "mał ia"));
     refineCuts(l);
     const auto = l.cuts.slice();
+    function punctuated(prefix, suffix) {
+      const strip = document.createElement("canvas");
+      strip.width = 256 + (prefix ? 21 : 0) + (suffix ? 22 : 0);
+      strip.height = 70;
+      const pixels = new Uint16Array(strip.width);
+      if (prefix) pixels.fill(14, 0, 9);
+      pixels.set(l.pixels, prefix ? 21 : 0);
+      if (suffix) pixels.fill(7, pixels.length - 8);
+      return segment(
+        { ...l, strip, pixels, columns: pixels.slice() },
+        prefix + "mał ia" + suffix,
+      ).cuts;
+    }
+    const sentence = punctuated("", ".");
+    const quoted = punctuated("„", "”");
     l.cuts[1] = 43;
     l.fixed = new Set([1]);
     refineCuts(l);
     return {
       auto,
+      sentence,
+      quoted,
       held: l.cuts[1],
       fixed: !l.seams.has(1),
       order: l.cuts.every((x, i, a) => i === 0 || x > a[i - 1]),
     };
   });
   expect(result.auto).toHaveLength(6);
+  expect(result.sentence).toEqual([...result.auto.slice(0, -1), 263, 278]);
+  expect(result.quoted).toEqual([
+    0,
+    15,
+    ...result.auto.slice(1, -1).map((x) => x + 21),
+    284,
+    299,
+  ]);
   for (const [i, x] of [60, 104, 159, 199].entries())
     expect(Math.abs(result.auto[i + 1] - x)).toBeLessThan(8);
   expect(result.held).toBe(43);

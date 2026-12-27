@@ -123,6 +123,8 @@ Po wybraniu języka OCR możesz przed skanowaniem włączyć dwa dodatkowe odczy
 
 Kliknij **Powiększ podział** pod wierszem, żeby zobaczyć wybraną parę liter. Przyciskami „Poprzednia” i „Następna” wybierz granicę. Przesuń ją w lewo lub w prawo o jeden piksel próbki. Po cofnięciu lub ponowieniu zmiany nadal widzisz wybraną parę.
 
+Przy pisaniu zdania zostaw małą przerwę między ostatnią literą i kropką. W słowach ujętych w cudzysłów sprawdź oba znaki.
+
 ## Korekta i kontrola tekstu
 
 **Odczyt partii.** Jeśli jedno zdjęcie lub strona PDF ma nieczytelne znaczniki, przejrzyj listę pominiętych stron. Wybierz **Wróć do plików**, aby poprawić zestaw, albo **Użyj odczytanych stron**, aby kontynuować. Pominięte strony nadal liczą się do limitu 20. Dotyczy to także trybu tekstu ciągłego. Uszkodzone zdjęcie lub plik PDF, którego nie można otworzyć albo który wymaga hasła, zajmuje jedną pozycję. Puste strony tekstu są pomijane z zachowaniem numeracji. Przekroczone limity, błąd renderowania strony PDF lub przerwanie odczytu zatrzymują partię. Przycisk **Przerwij odczyt** pozostawia listę plików i zapisany projekt bez zmian.

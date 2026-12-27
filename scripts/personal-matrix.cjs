@@ -42,7 +42,8 @@ async function main() {
     await page.route("**/*", (route) => route.abort());
     await page.addScriptTag({ content: script });
     await page.evaluate((arr) => window.preparePatterns(arr), references);
-    const linked = process.argv.includes("--joined");
+    const marks = process.argv.includes("--punctuation");
+    const linked = marks || process.argv.includes("--joined");
     if (linked) {
       const font = require("node:fs")
         .readFileSync("dist/Caveat.ttf")
@@ -61,19 +62,23 @@ async function main() {
     for (const mode of linked
       ? ["joined", "mixed", "thick"]
       : ["clear", "close", "thin", "bold"]) {
-      const totals = (linked ? [5] : [1, 3, 5]).map((count) => ({
-        mode,
-        count,
-        total: test.length,
-        correct: 0,
-        topTwo: 0,
-        unaligned: 0,
-        ...(linked ? { edits: 0, exact: 0, near: 0, boundaries: 0 } : {}),
-      }));
+      const totals = (linked ? [5] : [1, 3, 5]).map((count) =>
+        marks
+          ? { mode, rows: 0, dots: 0, near: 0, boundaries: 0 }
+          : {
+              mode,
+              count,
+              total: test.length,
+              correct: 0,
+              topTwo: 0,
+              unaligned: 0,
+              ...(linked ? { edits: 0, exact: 0, near: 0, boundaries: 0 } : {}),
+            },
+      );
       for (let i = 0; i < test.length; i += 150) {
         const batch = await page.evaluate(
           (args) => window.comparePatterns(args),
-          [test.slice(i, i + 150), mode],
+          [test.slice(i, i + 150), mode, marks],
         );
         batch.forEach((result, j) => {
           for (const key of Object.keys(result)) totals[j][key] += result[key];

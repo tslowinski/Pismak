@@ -22,6 +22,8 @@ Results for 0.23.0 with **My connected writing** and five examples per letter. T
 
 Even on these controlled joins, most lines require a correction. For thick strokes, start with the transcript if available. Inspect overlapping letters and small marks before importing.
 
+Replace `--joined` with `--punctuation` for the same rows with a synthetic period. With a known transcript, `dots` counts final boundaries in the gap between the last stroke and the period. This test does not measure recognition of punctuation.
+
 ## My glyphs in 0.22.0
 
 This optional mode matches separate marks against existing project letters and digits without warning flags. It compares ink coverage, edge directions and aspect ratio. Similarity out of 100 is not a probability. A character absent from the reference set can be mistaken for another. Touching letters can become one suggestion. An empty result can be transcribed manually. Check alternatives and add word spaces before confirming.

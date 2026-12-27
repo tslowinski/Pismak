@@ -11,6 +11,7 @@
 - Zachowanie ręcznych granic poza poprawianym fragmentem po zmianie liczby znaków.
 - Opcjonalne odczyty trudnych wierszy z korektą grubości kreski, szerokości i pochylenia oraz porównaniem słów w tym samym miejscu.
 - Powiększenie i przyciski przesuwania granicy sąsiednich liter o piksel na małym ekranie.
+- Podział liter łączonych obok odrębnego znaku interpunkcyjnego i pomiar granic przed kropką.
 
 ## 0.22.0 · 2026-12-27
 

@@ -59,7 +59,7 @@ function join(ctx, from, to, weight) {
   ctx.stroke();
   ctx.restore();
 }
-window.comparePatterns = async ([data, mode]) => {
+window.comparePatterns = async ([data, mode, period = false]) => {
   const c = document.createElement("canvas");
   c.width = 1500;
   c.height = 1750;
@@ -68,7 +68,8 @@ window.comparePatterns = async ([data, mode]) => {
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.lineWidth = mode === "thin" ? 3 : mode === "bold" ? 10 : 6;
   ctx.strokeStyle = mode === "thin" ? "#777" : "#112235";
-  const rows = [],
+  const dots = [],
+    rows = [],
     boundaries = [];
   const linked = ["joined", "mixed", "thick"].includes(mode);
   for (let i = 0; i < data.length; i += 10) {
@@ -106,36 +107,52 @@ window.comparePatterns = async ([data, mode]) => {
             ? 8
             : 22);
     }
+    if (period) {
+      ctx.fillStyle = "#112235";
+      ctx.fillRect(x + 4, 38 + rows.length * 116 + 66, 9, 10);
+      dots.push({ left: previous.end + 3, right: x + 4 });
+    }
     boundaries.push(marks);
     rows.push(row.map(([letter]) => letter));
   }
   const lines = await inspect(c, "off", false);
   return Promise.all(
     (linked ? readers.slice(-1) : readers).map(async (read) => {
-      const result = { correct: 0, topTwo: 0, unaligned: 0 };
-      if (linked)
+      const result = period
+        ? { rows: rows.length, dots: 0, near: 0, boundaries: 0 }
+        : { correct: 0, topTwo: 0, unaligned: 0 };
+      if (linked && !period)
         Object.assign(result, { edits: 0, exact: 0, near: 0, boundaries: 0 });
       for (const [j, letters] of rows.entries()) {
         const line = lines.find(
           (r) => r.start >= j * 116 + 22 && r.end < j * 116 + 143,
         );
-        const words = line ? await read(line, linked) : [];
+        const words = line && !period ? await read(line, linked) : [];
         if (linked) {
-          const errors = edits(
-            letters,
-            words.map((w) => w.text),
-          );
-          result.edits += errors;
-          if (!errors) result.exact++;
+          if (!period) {
+            const errors = edits(
+              letters,
+              words.map((w) => w.text),
+            );
+            result.edits += errors;
+            if (!errors) result.exact++;
+          }
           result.boundaries += boundaries[j].length;
           if (line) {
             // Evaluate cuts separately with the correct transcript, without OCR hints.
             const known = {
               ...line,
               words: [],
-              ...segment({ ...line, words: [] }, letters.join("")),
+              ...segment(
+                { ...line, words: [] },
+                letters.join("") + (period ? "." : ""),
+              ),
             };
             refineCuts(known);
+            if (period) {
+              const cut = known.cuts[letters.length] + line.x;
+              if (cut >= dots[j].left && cut <= dots[j].right) result.dots++;
+            }
             for (const [k, target] of boundaries[j].entries()) {
               const x =
                 known.seams.get(k + 1)?.[Math.floor(line.strip.height / 2)] ??
@@ -144,6 +161,7 @@ window.comparePatterns = async ([data, mode]) => {
             }
           }
         }
+        if (period) continue;
         if (words.length !== letters.length) {
           result.unaligned += letters.length;
           continue;
