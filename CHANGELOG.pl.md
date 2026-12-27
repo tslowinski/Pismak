@@ -5,6 +5,7 @@
 ## 0.22.0 · 2026-12-27
 
 - Dodano zmianę kolejności plików, zapis kartek ekranowych do PNG i ostrzeżenia przed ich usunięciem.
+- Wprowadzono zapis i odczyt transkrypcji strony w TXT z podglądem szkicu, kontrolą długości i cofaniem.
 
 ## 0.21.0 · 2026-12-26
 

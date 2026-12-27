@@ -155,6 +155,7 @@ Pismak/
 │   ├── js/
 │   │   ├── base.js
 │   │   ├── diagnostics.js
+│   │   ├── download.js
 │   │   ├── draw.js
 │   │   ├── library.js
 │   │   ├── line-history.js
@@ -164,6 +165,7 @@ Pismak/
 │   │   ├── project.js
 │   │   ├── samples.js
 │   │   ├── sw.js
+│   │   ├── transcript.js
 │   │   └── web.js
 │   └── manifest.webmanifest
 └── tests/                         # Browser and font tests / testy przeglądarki i fontów

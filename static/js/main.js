@@ -1,3 +1,4 @@
+import { download } from "./download";
 import { notebook } from "./notebook";
 import { diagnostics } from "./diagnostics";
 import { webExample } from "./web";
@@ -191,14 +192,6 @@ $("busy").oncancel = (e) => {
   if (!$("cancelFont").hidden) $("cancelFont").click();
   else if (!$("cancelScan").hidden) $("cancelScan").click();
 };
-function download(data, name, type = "application/octet-stream") {
-  const a = document.createElement("a"),
-    link = URL.createObjectURL(new Blob([data], { type }));
-  a.href = link;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(link), 60000);
-}
 function button(text, fn) {
   const b = document.createElement("button");
   b.textContent = text;

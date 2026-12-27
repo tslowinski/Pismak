@@ -1979,3 +1979,10 @@ footer button {
 #writeHere {
   min-height: 44px;
 }
+#textStatus {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#bulk button {
+  min-height: 44px;
+}

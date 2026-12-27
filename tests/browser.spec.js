@@ -3293,3 +3293,51 @@ test("reorder input files before recognition without changing PDF page order", a
   await page.selectOption("#writingPage", { value: "2" });
   await expect(page.locator("#lines input")).toHaveCount(1);
 });
+
+test("TXT drafts preserve blank lines and accents, reject invalid inputs and undo as a group", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  await handwrittenPage(page, ["ma", "pa", "za"]);
+  const inputs = page.locator("#lines input");
+  await expect(inputs).toHaveCount(3, { timeout: 15000 });
+  await inputs.nth(1).fill("pa");
+  await page.click("#bulk summary");
+  const txt = page.locator("#transcript");
+  const load = (buffer) =>
+    page.setInputFiles("#textFile", {
+      name: "p.txt",
+      mimeType: "text/plain",
+      buffer,
+    });
+  await load(Buffer.from([0xff, 0xff]));
+  await expect(page.locator("#textStatus")).toContainText("UTF-8");
+  await load(Buffer.from("ma\0pa"));
+  await expect(txt).toHaveValue("");
+  await load(Buffer.from("\ufeffma\r\n\r\nz\u0307a\r\n"));
+  await expect(page.locator("#textStatus")).toContainText("3 / 3");
+  await expect(inputs.nth(1)).toHaveValue("pa");
+  await page.click("#pasteText");
+  await expect(inputs.nth(1)).toHaveValue("");
+  await expect(inputs.nth(2)).toHaveValue("ża");
+  await page.click("#bulk summary");
+  expect((await download(page, "#saveTranscript")).toString()).toBe(
+    "ma\r\n\r\nża\r\n",
+  );
+  await page.click("#undoLines");
+  await expect(inputs.nth(1)).toHaveValue("pa");
+  await expect(inputs.nth(2)).toHaveValue("");
+  await txt.fill("ma\npa\n" + "z".repeat(181));
+  await expect(page.locator("#pasteText")).toBeDisabled();
+  await expect(page.locator("#textStatus")).toContainText("180");
+  await txt.fill("ma\npa");
+  await expect(page.locator("#pasteText")).toBeDisabled();
+  await page.click("#samples .close");
+  await page.click("#read");
+  await expect(inputs).toHaveCount(3, { timeout: 15000 });
+  await expect(txt).toHaveValue("");
+});

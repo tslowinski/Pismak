@@ -5,6 +5,7 @@
 ## 0.22.0 · 2026-12-27
 
 - Added input reordering, PNG downloads for on-screen notes and warnings before discarding them.
+- Page transcripts now round-trip through UTF-8 TXT with a draft preview, length checks and one-step undo.
 
 ## 0.21.0 · 2026-12-26
 

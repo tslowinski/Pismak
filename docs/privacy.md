@@ -13,3 +13,5 @@ Free handwriting recognition runs locally. The project does not store transcript
 If browser storage is blocked, you can still draw and export fonts. Use **Save project .pismak** in the warning before closing the tab. Theme changes apply in the current tab.
 
 The Help compatibility check uses digits drawn by the app. Its TXT report contains the version, browser feature availability, test outcome and offline status. You can preview and download it locally. Pismak does not transmit the report. The issue link opens GitHub, an external site where issues are public.
+
+Downloading a PNG page or TXT transcript creates a separate unencrypted file on your device. It contains the handwriting or the page transcript respectively. Delete downloaded files separately on shared devices. Closing review clears the TXT drafts from the dialog.

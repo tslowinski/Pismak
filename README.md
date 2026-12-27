@@ -91,6 +91,8 @@ If the first readings are uncertain, Pismak tries a slightly slanted copy withou
 
 Use the position selector next to each file to reorder scans before reading. Pages within a PDF keep their order. Save any on-screen notes as PNG before accepting the import, switching languages or leaving the page. A browser may suppress its exit warning.
 
+**Page transcripts.** Under the scanned page, open the transcript section. Download the current lines or load a UTF-8 text file up to 256 KB. Keep a blank line for each skipped row. Check the line count and apply the draft. One undo restores the entire page. The TXT file contains readable text. Store it privately.
+
 ## Review and text checks
 
 **Batch import.** When a photo or PDF page has unreadable markers, review the list of skipped pages. Choose **Back to files** to adjust the selection or **Use readable pages** to continue. Skipped pages still count towards the 20-page limit. This also works for continuous handwriting. A corrupt photo, invalid PDF or password-protected document counts as one slot. Blank pages are skipped with their positions preserved. Resource limits, PDF rendering errors and cancellation stop the batch. **Stop reading** preserves the file list and saved project.

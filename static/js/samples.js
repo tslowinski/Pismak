@@ -1,3 +1,4 @@
+import { transcriptTools } from "./transcript";
 import { lineHistory } from "./line-history";
 import {
   wordSuggestions,
@@ -613,15 +614,7 @@ export function reviewWriting(
       list.append(wrap);
     }
     const inputs = [...list.querySelectorAll("input")];
-    $("pasteText").onclick = () => {
-      const text = $("transcript")
-        .value.trim()
-        .split(/\r?\n/)
-        .filter((s) => s.trim());
-      if (text.length !== inputs.length || text.some((s) => s.length > 180)) {
-        alert(t("lineMismatch") + " " + inputs.length);
-        return;
-      }
+    transcriptTools($, t, inputs, Number(activePage) + 1, (text) => {
       remember(current);
       bulk = true;
       inputs.forEach((field, i) => {
@@ -631,7 +624,7 @@ export function reviewWriting(
       bulk = false;
       render();
       $("bulk").open = false;
-    };
+    });
     render();
   }
   $("writingPage").onchange = showPage;
@@ -666,6 +659,10 @@ export function reviewWriting(
     $("undoLines").onclick =
       $("redoLines").onclick =
       $("gridsOnly").onclick =
+      $("textFile").onchange =
+      $("transcript").oninput =
+      $("openTranscript").onclick =
+      $("saveTranscript").onclick =
       $("pasteText").onclick =
       $("acceptSamples").onclick =
       dialog.onclose =

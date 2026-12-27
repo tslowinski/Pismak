@@ -710,13 +710,22 @@
     ></label>
     <details id="bulk">
       <summary>{{bulkText}}</summary>
+      <p>{{textInstructions}}</p>
+      <div class="rowTools">
+        <button id="saveTranscript">{{saveTranscript}}</button>
+        <button id="openTranscript">{{openTranscript}}</button>
+        <input id="textFile" type="file" accept=".txt,text/plain" hidden />
+      </div>
       <textarea
         id="transcript"
         rows="5"
-        maxlength="18100"
+        spellcheck="false"
+        autocomplete="off"
+        aria-describedby="textStatus"
         aria-label="{{bulkText}}"
         placeholder="{{pasteHint}}"
       ></textarea>
+      <small id="textStatus" role="status"></small>
       <button class="link" id="pasteText">{{applyText}}</button>
     </details>
     <div class="rowTools">
