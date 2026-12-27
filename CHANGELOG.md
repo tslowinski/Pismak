@@ -2,6 +2,10 @@
 
 **English** · [Polski](CHANGELOG.pl.md)
 
+## 0.22.0 · 2026-12-27
+
+- Added input reordering, PNG downloads for on-screen notes and warnings before discarding them.
+
 ## 0.21.0 · 2026-12-26
 
 - For separated handwritten letters, match gaps on both the original and the deskewed line before estimating character widths.

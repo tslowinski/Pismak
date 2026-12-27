@@ -1,4 +1,7 @@
 {
+  "filePosition": "File position",
+  "discardPages": "The list includes pages written on screen. They will be lost. Go back to download them as PNG, or confirm removal.",
+  "savePagePNG": "Download PNG",
   "writeHere": "Write on screen",
   "noteHelp": "Write up to three lines with a finger, stylus or mouse. Add this page to the list, then start recognition. The guides will disappear.",
   "notePaper": "Handwriting pad",

@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · **Polski**
 
+## 0.22.0 · 2026-12-27
+
+- Dodano zmianę kolejności plików, zapis kartek ekranowych do PNG i ostrzeżenia przed ich usunięciem.
+
 ## 0.21.0 · 2026-12-26
 
 - Przy rozdzielnych literach Pismak sprawdza przerwy w oryginalnym i wyprostowanym wierszu, zanim zacznie szacować szerokości znaków.

@@ -1,4 +1,4 @@
-# Pismak 0.21.0 · beta tests
+# Pismak 0.22.0 · beta tests
 
 **English** · [Polski](beta.pl.md) · [Getting started](../README.md) · [Privacy](privacy.md)
 

@@ -1,4 +1,7 @@
 {
+  "filePosition": "Pozycja pliku",
+  "discardPages": "Lista zawiera kartki napisane na ekranie. Po tej operacji znikną. Wróć i pobierz je jako PNG lub potwierdź usunięcie.",
+  "savePagePNG": "Pobierz PNG",
   "writeHere": "Napisz na ekranie",
   "noteHelp": "Napisz do trzech wierszy palcem, rysikiem lub myszą. Dodaj stronę do listy, a potem uruchom odczyt. Linie pomocnicze znikną.",
   "notePaper": "Kartka do pisania",

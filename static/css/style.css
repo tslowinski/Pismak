@@ -1653,6 +1653,16 @@ footer button {
   word-break: normal;
   flex-wrap: nowrap;
 }
+#list select {
+  flex: none;
+  width: 66px;
+  min-height: 44px;
+  padding: 5px;
+}
+#list span {
+  flex: 1;
+  min-width: 0;
+}
 #list button {
   order: 1;
   flex: none;

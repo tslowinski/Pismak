@@ -3234,6 +3234,15 @@ test("screen notebook keeps strokes in the local queue for OCR and review", asyn
   ]);
   await save.click();
   await expect(page.locator("#list")).toContainText("Pismak-1.png");
+  const png = await download(page, '#list [aria-label^="Pobierz PNG"]');
+  expect(png.readUInt32BE(16)).toBe(1300);
+  expect(png.readUInt32BE(20)).toBe(940);
+  page.once("dialog", (d) => d.dismiss());
+  await page.selectOption("#ui", "en");
+  await expect(page.locator("#ui")).toHaveValue("pl");
+  page.once("dialog", (d) => d.dismiss());
+  await page.click("#clearFiles");
+  await expect(page.locator("#list")).toContainText("Pismak-1.png");
   await page.click("#writeHere");
   await expect(save).toBeDisabled();
   await page.click("#notebook .close");
@@ -3245,4 +3254,42 @@ test("screen notebook keeps strokes in the local queue for OCR and review", asyn
   await expect(page.locator("#sampleCount")).toHaveText("2 / 2");
   await page.click("#acceptSamples");
   await expect(page.locator("#scanGrid button")).toHaveCount(2);
+});
+
+test("reorder input files before recognition without changing PDF page order", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await start(page);
+  await page.click('nav [data-step="1"]');
+  await page.click("#writing");
+  await page.selectOption("#ocr", "off");
+  const { jsPDF } = require("jspdf");
+  function make(name, n) {
+    const pdf = new jsPDF();
+    for (let i = 0; i < n; i++) {
+      if (i) pdf.addPage();
+      pdf.setFontSize(40);
+      for (let j = 0; j <= n + i - 1; j++) pdf.text("ma", 30, 60 + 24 * j);
+    }
+    return {
+      name,
+      mimeType: "application/pdf",
+      buffer: Buffer.from(pdf.output("arraybuffer")),
+    };
+  }
+  await page.setInputFiles("#files", [make("a.pdf", 1), make("b.pdf", 2)]);
+  const order = page.locator("#list select");
+  await order.last().selectOption("0");
+  await expect(order.first()).toBeFocused();
+  await expect(page.locator("#list span")).toHaveText(["b.pdf", "a.pdf"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await page.click("#read");
+  await expect(page.locator("#lines input")).toHaveCount(2, { timeout: 15000 });
+  await page.selectOption("#writingPage", { value: "1" });
+  await expect(page.locator("#lines input")).toHaveCount(3);
+  await page.selectOption("#writingPage", { value: "2" });
+  await expect(page.locator("#lines input")).toHaveCount(1);
 });

@@ -570,7 +570,7 @@ all(".close").forEach((b) => {
 });
 $("ui").value = ui;
 $("ui").onchange = async () => {
-  if (!(await persist())) {
+  if (!canDiscardPages() || !(await persist())) {
     $("ui").value = ui;
     return;
   }
@@ -614,6 +614,7 @@ function clearScans() {
   $("scanView").hidden = true;
 }
 function replace(next, ask = false) {
+  if (!canDiscardPages()) return false;
   if ((ask || Object.keys(p.ink).length) && !confirm(t("replace")))
     return false;
   previous = null;
@@ -657,19 +658,60 @@ $("open").onchange = async (e) => {
     alert(t("badfile"));
   }
 };
+const writtenPages = new WeakSet();
+function canDiscardPages(batch = files) {
+  return (
+    !batch.some((file) => writtenPages.has(file)) || confirm(t("discardPages"))
+  );
+}
+function pendingPageWarning(event) {
+  event.preventDefault();
+  event.returnValue = true;
+}
 function fileList() {
+  window.removeEventListener("beforeunload", pendingPageWarning);
+  if (files.some((file) => writtenPages.has(file)))
+    window.addEventListener("beforeunload", pendingPageWarning);
   $("scanStopped").hidden = true;
-  $("list").replaceChildren();
+  const list = $("list");
+  list.replaceChildren();
   files.forEach((f, i) => {
     const row = document.createElement("div");
-    row.append(
-      button(t("remove"), () => {
+    const name = document.createElement("span");
+    name.textContent = f.name;
+    if (files.length > 1 && files.length <= 20) {
+      const order = document.createElement("select");
+      order.setAttribute("aria-label", t("filePosition") + " " + f.name);
+      files.forEach((_, j) => order.add(new Option(String(j + 1), String(j))));
+      order.value = String(i);
+      order.onchange = () => {
+        const to = Number(order.value);
         files.splice(i, 1);
+        files.splice(to, 0, f);
         fileList();
-      }),
-      document.createTextNode(f.name),
-    );
-    $("list").append(row);
+        list.children[to].querySelector("select").focus();
+      };
+      row.append(order);
+    }
+    row.append(name);
+    if (writtenPages.has(f)) {
+      const save = button("PNG", () => download(f, f.name, f.type));
+      save.setAttribute("aria-label", t("savePagePNG") + " " + f.name);
+      save.title = t("savePagePNG");
+      row.append(save);
+    }
+    const remove = button(t("remove"), () => {
+      if (!canDiscardPages([f])) return;
+      files.splice(i, 1);
+      fileList();
+      (
+        list.children[Math.min(i, files.length - 1)]?.lastElementChild ??
+        $("files")
+      ).focus();
+    });
+    remove.setAttribute("aria-label", t("remove") + " " + f.name);
+    row.append(remove);
+    list.append(row);
   });
   $("read").disabled = !files.length;
   $("fileStats").hidden = !files.length;
@@ -691,10 +733,12 @@ notebook($, t, (file) => {
     files.reduce((total, f) => total + f.size, file.size) > 48 * 1024 ** 2
   )
     throw Error("limit");
+  writtenPages.add(file);
   files.push(file);
   fileList();
 });
 $("clearFiles").onclick = () => {
+  if (!canDiscardPages()) return;
   files = [];
   fileList();
 };
